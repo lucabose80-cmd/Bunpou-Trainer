@@ -5,9 +5,6 @@ import {
   getRedirectResult,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
   User,
 } from 'firebase/auth';
 import { BookOpen, Home, Languages, Settings } from 'lucide-react';
@@ -19,7 +16,8 @@ import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
 import { VocabView } from './components/VocabView';
-import { auth, googleProvider } from './firebase';
+import { auth } from './firebase';
+import { signInWithGoogleUnified, signOutUnified } from './utils/nativeAuth';
 import {
   AppSettings,
   Exercise,
@@ -280,23 +278,11 @@ export function App() {
   };
 
   const handleSignInGoogle = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      const code = (err as { code?: string })?.code ?? '';
-      if (
-        code === 'auth/popup-blocked' ||
-        code === 'auth/operation-not-supported-in-this-environment'
-      ) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
-      throw err;
-    }
+    await signInWithGoogleUnified();
   };
 
   const handleSignOut = async () => {
-    await signOut(auth);
+    await signOutUnified();
   };
 
   const handleVocabLookup = useCallback((key: string) => {

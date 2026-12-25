@@ -1,6 +1,7 @@
 import { JlptLevel } from '../types/grammar';
 import { AdjInput, VerbInput } from '../utils/japaneseConjugator';
 import { CORE_VOCAB_LIST } from './coreVocab';
+import { CORE_VOCAB_EXTRA } from './coreVocabExtra';
 
 export interface VocabItem {
   id: string;
@@ -452,6 +453,7 @@ export const VOCAB_DICTIONARY: VocabItem[] = (() => {
     ...TIME_ITEMS,
     ...Object.values(OBJ),
     ...CORE_VOCAB_LIST,
+    ...CORE_VOCAB_EXTRA,
   ]) {
     if (!byJp.has(item.jp)) byJp.set(item.jp, item);
   }

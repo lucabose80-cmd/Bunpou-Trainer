@@ -696,7 +696,7 @@ export function generateExerciseForGrammar(
     };
   }
 
-  const extra = generateExtraGrammarExercise(grammarId, rng);
+  const extra = generateExtraGrammarExercise(grammarId, rng, preferredType);
   if (extra) return extra;
 
   // Standard verb conjugation templates with STRICT ActionTag filtering
@@ -765,7 +765,70 @@ export function generateExerciseForGrammar(
   };
 }
 
-function generateExtraGrammarExercise(grammarId: string, rng: () => number): Exercise | null {
+function rubyToPlainKana(rubyStr: string): { dict: string; kana: string } {
+  const dict = rubyStr.replace(/\[([^\]]+)\]/g, '').replace(/[。、\s]+/g, '');
+  const kana = rubyStr
+    .replace(/([\u4e00-\u9faf\u3400-\u4dbf々]+)\[([^\]]+)\]/g, '$2')
+    .replace(/\[([^\]]+)\]/g, '$1')
+    .replace(/[。、\s]+/g, '');
+  return { dict, kana };
+}
+
+function maybeVaryExercise(
+  ex: Exercise | null,
+  rng: () => number,
+  preferredType?: ExerciseType,
+): Exercise | null {
+  if (!ex || ex.type !== 'cloze') return ex;
+  const chosen: ExerciseType =
+    preferredType && ['cloze', 'translate', 'puzzle'].includes(preferredType)
+      ? preferredType
+      : pick(['cloze', 'translate', 'puzzle'], rng);
+  if (chosen === 'cloze') return ex;
+
+  const fullRuby = `${ex.sentenceBefore}${ex.displayAnswer}${ex.sentenceAfter}`;
+  const { dict: fullDict, kana: fullKana } = rubyToPlainKana(fullRuby);
+
+  if (chosen === 'translate') {
+    return {
+      id: makeId(ex.grammarId, 'translate', rng),
+      grammarId: ex.grammarId,
+      type: 'translate',
+      isGenerated: true,
+      promptDe: `Schreibe auf Japanisch: ${ex.promptDe}`,
+      vocabHints: [{ jp: ex.cue, de: 'Zielstruktur' }],
+      acceptedAnswers: [fullDict, fullKana],
+      acceptedKana: [fullKana],
+      displayAnswer: fullRuby,
+      hint: ex.hint,
+      explanationDe: ex.explanationDe,
+    };
+  }
+
+  const tokens = [ex.sentenceBefore, ex.displayAnswer, ex.sentenceAfter].filter((t) => t.trim().length > 0);
+  if (tokens.length < 2) return ex;
+  return {
+    id: makeId(ex.grammarId, 'puzzle', rng),
+    grammarId: ex.grammarId,
+    type: 'puzzle',
+    isGenerated: true,
+    promptDe: `Baue den Satz: ${ex.promptDe}`,
+    tokens,
+    distractor: 'は',
+    hint: ex.hint,
+    explanationDe: ex.explanationDe,
+  };
+}
+
+function generateExtraGrammarExercise(
+  grammarId: string,
+  rng: () => number,
+  preferredType?: ExerciseType,
+): Exercise | null {
+  return maybeVaryExercise(generateExtraCloze(grammarId, rng), rng, preferredType);
+}
+
+function generateExtraCloze(grammarId: string, rng: () => number): Exercise | null {
   const safeFrame = (tag: ActionTag) => pick(ACTION_FRAMES.filter((f) => f.tags.includes(tag)), rng);
   const adjFrame = () => pick(ADJ_FRAMES, rng);
   const place = () => pick(PLACE_ITEMS, rng);

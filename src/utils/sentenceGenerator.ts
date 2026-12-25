@@ -4,6 +4,9 @@ import {
   ActionTag,
   ADJ_FRAMES,
   AdjFrame,
+  CAUSATIVE_SCENARIOS,
+  COMPARISON_PAIRS,
+  EXISTENCE_SCENARIOS,
   FAVOR_SCENARIOS,
   PASSIVE_SCENARIOS,
   PLACE_BY_ID,
@@ -693,6 +696,9 @@ export function generateExerciseForGrammar(
     };
   }
 
+  const extra = generateExtraGrammarExercise(grammarId, rng);
+  if (extra) return extra;
+
   // Standard verb conjugation templates with STRICT ActionTag filtering
   const spec = VERB_GRAMMAR_FORMS[grammarId];
   if (!spec) return null;
@@ -757,4 +763,525 @@ export function generateExerciseForGrammar(
     hint: spec.hint,
     explanationDe: spec.explanation(frame, phrase.verb.dict),
   };
+}
+
+function generateExtraGrammarExercise(grammarId: string, rng: () => number): Exercise | null {
+  const safeFrame = (tag: ActionTag) => pick(ACTION_FRAMES.filter((f) => f.tags.includes(tag)), rng);
+  const adjFrame = () => pick(ADJ_FRAMES, rng);
+  const place = () => pick(PLACE_ITEMS, rng);
+  const time = () => pick(TIME_ITEMS, rng);
+
+  switch (grammarId) {
+    case 'n5-desu-janai': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Das ist nicht (${p.de}).“`, sentenceBefore: `ここは${p.ruby}`, sentenceAfter: '。',
+        cue: 'nicht sein (Alltag, höflich)', acceptedAnswers: ['じゃないです', 'ではありません'], acceptedKana: ['じゃないです', 'ではありません'],
+        displayAnswer: 'じゃないです', hint: 'Nomen + じゃないです.', explanationDe: `Verneinung von です im Alltag: ${p.jp}じゃないです.`,
+      };
+    }
+    case 'n5-deshita': {
+      const t = time();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${t.de} war frei.“`, sentenceBefore: `${t.ruby}は休[やす]み`, sentenceAfter: '。',
+        cue: 'war (höflich)', acceptedAnswers: ['でした'], acceptedKana: ['でした'],
+        displayAnswer: 'でした', hint: 'Vergangenheit von です.', explanationDe: `Nomen + でした bildet die Vergangenheit.`,
+      };
+    }
+    case 'n5-ka-question': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Wo ist (${p.de})?“`, sentenceBefore: `${p.ruby}はどこです`, sentenceAfter: '。',
+        cue: 'Fragepartikel', acceptedAnswers: ['か'], acceptedKana: ['か'],
+        displayAnswer: 'か', hint: 'Am Satzende anhängen.', explanationDe: `Mit か wird die Aussage zur Frage.`,
+      };
+    }
+    case 'n5-no-possession': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Der Bahnhof in der Nähe von ${p.de}.“`, sentenceBefore: `${p.ruby}`, sentenceAfter: '近[ちか]くの駅[えき]です。',
+        cue: 'Verbindungspartikel', acceptedAnswers: ['の'], acceptedKana: ['の'],
+        displayAnswer: 'の', hint: 'Verbindet zwei Nomen.', explanationDe: `の verbindet ${p.jp} mit 近く.`,
+      };
+    }
+    case 'n5-mo': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich gehe auch zu/ins ${p.de}.“`, sentenceBefore: `${p.ruby}`, sentenceAfter: '行[い]きます。',
+        cue: 'auch / ebenfalls', acceptedAnswers: ['にも', 'へも', 'も'], acceptedKana: ['にも', 'へも', 'も'],
+        displayAnswer: 'にも', hint: 'も drückt „auch“ aus.', explanationDe: `Mit にも/も wird „auch“ ausgedrückt.`,
+      };
+    }
+    case 'n5-to-ya': {
+      const a = place();
+      const b = pick(PLACE_ITEMS.filter((x) => x.id !== a.id), rng);
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${a.de} und ${b.de}“ (vollständig)`, sentenceBefore: `${a.ruby}`, sentenceAfter: `${b.ruby}へ行[い]きました。`,
+        cue: 'und (vollständig)', acceptedAnswers: ['と'], acceptedKana: ['と'],
+        displayAnswer: 'と', hint: 'Vollständige Aufzählung mit と.', explanationDe: `${a.jp}と${b.jp} = genau diese beiden.`,
+      };
+    }
+    case 'n5-kara-made': {
+      const a = place();
+      const b = pick(PLACE_ITEMS.filter((x) => x.id !== a.id), rng);
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Von ${a.de} bis ${b.de}.“`, sentenceBefore: `${a.ruby}から${b.ruby}`, sentenceAfter: '歩[ある]きます。',
+        cue: 'bis', acceptedAnswers: ['まで'], acceptedKana: ['まで'],
+        displayAnswer: 'まで', hint: 'Endpunkt mit まで.', explanationDe: `AからBまで = von A bis B.`,
+      };
+    }
+    case 'n5-ko-so-a-do': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Dieser Ort (${p.de}) ist schön.“`, sentenceBefore: '', sentenceAfter: `${p.ruby}はきれいです。`,
+        cue: 'dieser (+ Nomen)', acceptedAnswers: ['この'], acceptedKana: ['この'],
+        displayAnswer: 'この', hint: 'Vor einem Nomen steht この.', explanationDe: `この${p.jp} ist korrekt.`,
+      };
+    }
+    case 'n5-arimasu-imasu': {
+      const s = pick(EXISTENCE_SCENARIOS, rng);
+      const ans = s.animate ? 'います' : 'あります';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${s.placeDe} ist/gibt es ${s.subjectDe}.“`, sentenceBefore: `${s.placeRuby}に${s.subjectRuby}が`, sentenceAfter: '。',
+        cue: s.animate ? 'existieren (Lebewesen)' : 'existieren (Gegenstand)',
+        acceptedAnswers: [ans], acceptedKana: [ans], displayAnswer: ans,
+        hint: s.animate ? 'Menschen & Tiere → います.' : 'Dinge & Orte → あります.',
+        explanationDe: `${s.subjectJp} ist ${s.animate ? 'belebt → います' : 'unbelebt → あります'}.`,
+      };
+    }
+    case 'n5-masu-neg': {
+      const f = safeFrame('habit');
+      const v = conjugateVerb(f.verb, 'masen');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Verneine höflich: ${f.infinitiveDe}.`, sentenceBefore: objR, sentenceAfter: '。',
+        cue: `${f.verb.dict} → 〜ません`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
+        displayAnswer: v.ruby, hint: 'Verb-Stamm + ません.', explanationDe: `${f.verb.dict} → ${v.dict}.`,
+      };
+    }
+    case 'n5-mashou': {
+      const f = safeFrame('plan');
+      const v = conjugateVerb(f.verb, 'mashou');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Lass uns ${f.infinitiveDe}!“`, sentenceBefore: `一緒[いっしょ]に${objR}`, sentenceAfter: '。',
+        cue: `${f.verb.dict} → 〜ましょう`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
+        displayAnswer: v.ruby, hint: 'Verb-Stamm + ましょう.', explanationDe: `${f.verb.dict} → ${v.dict}.`,
+      };
+    }
+    case 'n5-masen-ka': {
+      const f = safeFrame('desirable');
+      const v = conjugateVerb(f.verb, 'masen');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Einladung: „Möchtest du ${f.infinitiveDe}?“`, sentenceBefore: `一緒[いっしょ]に${objR}`, sentenceAfter: 'か。',
+        cue: `${f.verb.dict} → 〜ませんか`, acceptedAnswers: [v.dict, v.kana, `${v.dict}か`, `${v.kana}か`], acceptedKana: [v.kana, `${v.kana}か`],
+        displayAnswer: v.ruby, hint: 'Verb-Stamm + ませんか.', explanationDe: `Mit ${v.dict}か lädst du höflich ein.`,
+      };
+    }
+    case 'n5-ga-but': {
+      const a = adjFrame();
+      const b = pick(ADJ_FRAMES.filter((x) => x.id !== a.id), rng);
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Verbinde mit „aber“: ${a.de}, aber ${b.de}.`, sentenceBefore: `${a.adj.ruby}です`, sentenceAfter: `、${b.adj.ruby}です。`,
+        cue: 'aber / jedoch', acceptedAnswers: ['が', 'けど'], acceptedKana: ['が', 'けど'],
+        displayAnswer: 'が', hint: 'が oder けど.', explanationDe: `が / けど drückt Kontrast aus.`,
+      };
+    }
+    case 'n5-suki-kirai': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich mag (${p.de}).“`, sentenceBefore: `${p.ruby}`, sentenceAfter: '好[す]きです。',
+        cue: 'Partikel vor 好き', acceptedAnswers: ['が'], acceptedKana: ['が'],
+        displayAnswer: 'が', hint: 'Vor 好き/嫌い steht が.', explanationDe: `${p.jp}が好きです.`,
+      };
+    }
+    case 'n5-jouzu-heta': {
+      const f = safeFrame('skill');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Er/Sie ist gut in: ${f.infinitiveDe}.“`, sentenceBefore: `${f.verb.ruby}のが`, sentenceAfter: 'です。',
+        cue: 'gut / geschickt', acceptedAnswers: ['上手', 'じょうず'], acceptedKana: ['じょうず'],
+        displayAnswer: '上手[じょうず]', hint: 'Gegenteil von 下手.', explanationDe: `上手 bedeutet „gut in“.`,
+      };
+    }
+    case 'n5-hoshii': {
+      const f = safeFrame('desirable');
+      const target = f.object ?? { jp: '時間', ruby: '時間[じかん]', reading: 'じかん', de: 'Zeit' };
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich möchte ${target.de} haben.“`, sentenceBefore: `${target.ruby}が`, sentenceAfter: 'です。',
+        cue: 'haben wollen', acceptedAnswers: ['ほしい', '欲しい'], acceptedKana: ['ほしい'],
+        displayAnswer: 'ほしい', hint: 'Nomen + がほしいです.', explanationDe: `Für Dinge nutzt man ほしい.`,
+      };
+    }
+    case 'n5-yori-no-hou': {
+      const c = pick(COMPARISON_PAIRS, rng);
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${c.bDe} ist ${c.adjDe} als ${c.aDe}.“`, sentenceBefore: `${c.aRuby}`, sentenceAfter: `${c.bRuby}のほうが${c.adjRuby}。`,
+        cue: 'als (Vergleich)', acceptedAnswers: ['より'], acceptedKana: ['より'],
+        displayAnswer: 'より', hint: 'AよりBのほうが〜.', explanationDe: `${c.aJp}より = im Vergleich zu ${c.aDe}.`,
+      };
+    }
+    case 'n5-ichiban': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich mag (${p.de}) am liebsten.“`, sentenceBefore: `${p.ruby}が`, sentenceAfter: '好[す]きです。',
+        cue: 'am meisten', acceptedAnswers: ['一番', 'いちばん'], acceptedKana: ['いちばん'],
+        displayAnswer: '一番[いちばん]', hint: 'Superlativ-Wort.', explanationDe: `が一番好きです = am liebsten.`,
+      };
+    }
+    case 'n5-ni-iku': {
+      const f = safeFrame('plan');
+      const v = conjugateVerb(f.verb, 'masuStem');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich gehe, um zu ${f.infinitiveDe}.“`, sentenceBefore: `${objR}${v.ruby}`, sentenceAfter: '行[い]きます。',
+        cue: 'Zweckpartikel', acceptedAnswers: ['に'], acceptedKana: ['に'],
+        displayAnswer: 'に', hint: 'Verb-Stamm + に行きます.', explanationDe: `に gibt den Zweck der Bewegung an.`,
+      };
+    }
+    case 'n5-te-kara': {
+      const f = safeFrame('habit');
+      const v = conjugateVerb(f.verb, 'te');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Nachdem ich: ${f.pastDe}, gehe ich schlafen.“`, sentenceBefore: `${objR}${v.ruby}`, sentenceAfter: '、寝[ね]ます。',
+        cue: 'nachdem', acceptedAnswers: ['から'], acceptedKana: ['から'],
+        displayAnswer: 'から', hint: 'て-Form + から.', explanationDe: `${v.dict}から = erst danach.`,
+      };
+    }
+    case 'n5-tari-tari': {
+      const a = safeFrame('habit');
+      const b = pick(ACTION_FRAMES.filter((x) => x.tags.includes('habit') && x.id !== a.id), rng);
+      const va = conjugateVerb(a.verb, 'ta');
+      const vb = conjugateVerb(b.verb, 'ta');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich tue u. a. ${a.infinitiveDe} und ${b.infinitiveDe}.“`, sentenceBefore: `${va.ruby}り、${vb.ruby}`, sentenceAfter: 'します。',
+        cue: '〜たり (2. Verb)', acceptedAnswers: ['り'], acceptedKana: ['り'],
+        displayAnswer: 'り', hint: 'た-Form + り.', explanationDe: `${va.dict}り、${vb.dict}りします.`,
+      };
+    }
+    case 'n5-no-ga-verb': {
+      const f = safeFrame('desirable');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich mag es: ${f.infinitiveDe}.“`, sentenceBefore: `${f.verb.ruby}`, sentenceAfter: 'が好[す]きです。',
+        cue: 'Nominalisierer', acceptedAnswers: ['の', 'こと'], acceptedKana: ['の', 'こと'],
+        displayAnswer: 'の', hint: 'Verb + の + が好きです.', explanationDe: `の macht das Verb zum Nomen.`,
+      };
+    }
+    case 'n5-plain-to-omou': {
+      const a = adjFrame();
+      const body = a.adj.adjClass === 'na' ? `${a.adj.dict}だ` : a.adj.dict;
+      const bodyR = a.adj.adjClass === 'na' ? `${a.adj.ruby}だ` : a.adj.ruby;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich denke, ${a.subject.de} ist ${a.de}.“`, sentenceBefore: `${a.subject.ruby}は${bodyR}`, sentenceAfter: '思[おも]います。',
+        cue: 'Zitatpartikel', acceptedAnswers: ['と'], acceptedKana: ['と'],
+        displayAnswer: 'と', hint: 'Grundform + と思います.', explanationDe: `${body}と思います.`,
+      };
+    }
+    case 'n5-toki': {
+      const t = time();
+      const a = adjFrame();
+      const mod = a.adj.adjClass === 'na' ? `${a.adj.ruby}な` : a.adj.ruby;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Wenn ${a.subject.de} ${a.de} ist …“ (${t.de})`, sentenceBefore: `${a.subject.ruby}が${mod}`, sentenceAfter: '、休[やす]みます。',
+        cue: 'wenn / als', acceptedAnswers: ['とき', '時'], acceptedKana: ['とき'],
+        displayAnswer: 'とき', hint: 'Grundform / な + とき.', explanationDe: `とき gibt den Zeitpunkt an.`,
+      };
+    }
+    case 'n5-dake-shika': {
+      const isShika = rng() > 0.5;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: isShika ? '„Ich habe leider nur 5 Minuten.“' : '„Bitte warte nur 5 Minuten.“',
+        sentenceBefore: '五分[ごふん]', sentenceAfter: isShika ? 'ありません。' : '待[ま]ってください。',
+        cue: isShika ? 'nur (mit Verneinung)' : 'nur (positiv)',
+        acceptedAnswers: [isShika ? 'しか' : 'だけ'], acceptedKana: [isShika ? 'しか' : 'だけ'],
+        displayAnswer: isShika ? 'しか' : 'だけ',
+        hint: isShika ? 'Bei ありません → しか.' : 'Positiv → だけ.',
+        explanationDe: isShika ? 'しか verlangt eine Verneinung.' : 'だけ steht in positiven Sätzen.',
+      };
+    }
+    case 'n4-to-iu': {
+      const a = adjFrame();
+      const bodyR = a.adj.adjClass === 'na' ? `${a.adj.ruby}だ` : a.adj.ruby;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Er sagte, ${a.subject.de} ist ${a.de}.“`, sentenceBefore: `${a.subject.ruby}は${bodyR}`, sentenceAfter: '言[い]いました。',
+        cue: 'dass (indirekte Rede)', acceptedAnswers: ['と'], acceptedKana: ['と'],
+        displayAnswer: 'と', hint: 'Grundform + と言いました.', explanationDe: `と leitet das Zitat ein.`,
+      };
+    }
+    case 'n4-to-conditional': {
+      const a = adjFrame();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Immer wenn man hier drückt, passiert es.“ (${a.de})`, sentenceBefore: '春[はる]になる', sentenceAfter: `、${a.adj.ruby}くなります。`,
+        cue: 'immer wenn', acceptedAnswers: ['と'], acceptedKana: ['と'],
+        displayAnswer: 'と', hint: 'Grundform + と.', explanationDe: `Natürliche Folge mit と.`,
+      };
+    }
+    case 'n4-nagara': {
+      const pairs = [
+        { a: { dict: '音楽を聞く', ruby: '音楽[おんがく]を聞[き]', kana: 'おんがくをき' }, b: '勉強[べんきょう]します', de: 'Ich lerne, während ich Musik höre.' },
+        { a: { dict: 'コーヒーを飲む', ruby: 'コーヒーを飲[の]み', kana: 'こーひーをのみ' }, b: '新聞[しんぶん]を読[よ]みます', de: 'Ich lese Zeitung, während ich Kaffee trinke.' },
+        { a: { dict: '歩く', ruby: '歩[ある]き', kana: 'あるき' }, b: '話[はな]します', de: 'Ich spreche beim Gehen.' },
+      ];
+      const p = pick(pairs, rng);
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: p.de, sentenceBefore: p.a.ruby, sentenceAfter: p.b + '。',
+        cue: 'während / gleichzeitig', acceptedAnswers: ['ながら'], acceptedKana: ['ながら'],
+        displayAnswer: 'ながら', hint: 'ます-Stamm + ながら.', explanationDe: `ながら verbindet zwei gleichzeitige Handlungen.`,
+      };
+    }
+    case 'n4-yasui-nikui': {
+      const f = safeFrame('skill');
+      const v = conjugateVerb(f.verb, 'masuStem');
+      const isEasy = rng() > 0.4;
+      const ans = isEasy ? 'やすい' : 'にくい';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Es ist ${isEasy ? 'leicht' : 'schwer'}, zu ${f.infinitiveDe}.“`, sentenceBefore: `${v.ruby}`, sentenceAfter: 'です。',
+        cue: isEasy ? 'leicht zu …' : 'schwer zu …', acceptedAnswers: [ans], acceptedKana: [ans],
+        displayAnswer: ans, hint: 'Stamm + やすい / にくい.', explanationDe: `${v.dict}${ans}です.`,
+      };
+    }
+    case 'n4-sugiru': {
+      const a = adjFrame();
+      const stem = a.adj.adjClass === 'i' ? a.adj.ruby.slice(0, -1) : a.adj.ruby;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${a.subject.de} ist zu ${a.de}.“`, sentenceBefore: `${a.subject.ruby}は${stem}`, sentenceAfter: 'ます。',
+        cue: 'zu sehr', acceptedAnswers: ['すぎ', '過ぎ'], acceptedKana: ['すぎ'],
+        displayAnswer: 'すぎ', hint: 'Stamm + すぎます.', explanationDe: `Drückt Übermaß aus.`,
+      };
+    }
+    case 'n4-koto-ni-suru': {
+      const f = safeFrame('plan');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich habe beschlossen: ${f.infinitiveDe}.“`, sentenceBefore: `${objR}${f.verb.ruby}`, sentenceAfter: '。',
+        cue: 'eigene Entscheidung', acceptedAnswers: ['ことにしました', 'ことにします'], acceptedKana: ['ことにしました', 'ことにします'],
+        displayAnswer: 'ことにしました', hint: 'Grundform + ことにしました.', explanationDe: `Persönlicher Entschluss.`,
+      };
+    }
+    case 'n4-koto-ni-naru': {
+      const f = safeFrame('plan');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Es wurde entschieden: ${f.infinitiveDe}.“`, sentenceBefore: `${objR}${f.verb.ruby}`, sentenceAfter: '。',
+        cue: 'äußere Entscheidung', acceptedAnswers: ['ことになりました', 'ことになります'], acceptedKana: ['ことになりました', 'ことになります'],
+        displayAnswer: 'ことになりました', hint: 'Grundform + ことになりました.', explanationDe: `Entschluss von außen.`,
+      };
+    }
+    case 'n4-hazu': {
+      const a = adjFrame();
+      const mod = a.adj.adjClass === 'na' ? `${a.adj.ruby}な` : a.adj.ruby;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${a.subject.de} müsste eigentlich ${a.de} sein.“`, sentenceBefore: `${a.subject.ruby}は${mod}`, sentenceAfter: '。',
+        cue: 'müsste eigentlich', acceptedAnswers: ['はずです', 'はずだ'], acceptedKana: ['はずです', 'はずだ'],
+        displayAnswer: 'はずです', hint: 'Begründete Erwartung.', explanationDe: `${mod}はずです.`,
+      };
+    }
+    case 'n4-kamoshirenai': {
+      const a = adjFrame();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${a.subject.de} ist vielleicht ${a.de}.“`, sentenceBefore: `${a.subject.ruby}は${a.adj.ruby}`, sentenceAfter: '。',
+        cue: 'vielleicht', acceptedAnswers: ['かもしれません', 'かもしれない'], acceptedKana: ['かもしれません', 'かもしれない'],
+        displayAnswer: 'かもしれません', hint: 'Kein だ vor かもしれません.', explanationDe: `Drückt Unsicherheit aus.`,
+      };
+    }
+    case 'n4-sou-hearsay': {
+      const a = adjFrame();
+      const bodyR = a.adj.adjClass === 'na' ? `${a.adj.ruby}だ` : a.adj.ruby;
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Man sagt, ${a.subject.de} ist ${a.de}.“`, sentenceBefore: `${a.subject.ruby}は${bodyR}`, sentenceAfter: '。',
+        cue: 'Hörensagen', acceptedAnswers: ['そうです', 'そうだ'], acceptedKana: ['そうです', 'そうだ'],
+        displayAnswer: 'そうです', hint: 'Grundform + そうです.', explanationDe: `Information aus zweiter Hand.`,
+      };
+    }
+    case 'n4-mitai': {
+      const a = adjFrame();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${a.subject.de} scheint ${a.de} zu sein.“`, sentenceBefore: `${a.subject.ruby}は${a.adj.ruby}`, sentenceAfter: '。',
+        cue: 'scheint (Alltag)', acceptedAnswers: ['みたいです', 'みたいだ'], acceptedKana: ['みたいです', 'みたいだ'],
+        displayAnswer: 'みたいです', hint: 'Ohne だ + みたいです.', explanationDe: `Alltagsform von ようです.`,
+      };
+    }
+    case 'n4-temo': {
+      const f = safeFrame('plan');
+      const v = conjugateVerb(f.verb, 'te');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Selbst wenn ich: ${f.presentDe} …“`, sentenceBefore: `${v.ruby}`, sentenceAfter: '、大丈夫[だいじょうぶ]です。',
+        cue: 'selbst wenn', acceptedAnswers: ['も'], acceptedKana: ['も'],
+        displayAnswer: 'も', hint: 'て-Form + も.', explanationDe: `${v.dict}も = auch wenn.`,
+      };
+    }
+    case 'n4-tame-ni': {
+      const f = safeFrame('plan');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Um zu ${f.infinitiveDe}, spare ich Geld.“`, sentenceBefore: `${objR}${f.verb.ruby}`, sentenceAfter: '、貯金[ちょきん]しています。',
+        cue: 'um zu (Zweck)', acceptedAnswers: ['ために', 'ため'], acceptedKana: ['ために', 'ため'],
+        displayAnswer: 'ために', hint: 'Grundform + ために.', explanationDe: `Bewusster Zweck mit ために.`,
+      };
+    }
+    case 'n4-you-ni-purpose': {
+      const f = safeFrame('skill');
+      const v = conjugateVerb(f.verb, 'potential');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich übe, damit ich ${f.infinitiveDe} kann.“`, sentenceBefore: `${v.ruby}`, sentenceAfter: '、練習[れんしゅう]します。',
+        cue: 'damit (Potential)', acceptedAnswers: ['ように'], acceptedKana: ['ように'],
+        displayAnswer: 'ように', hint: 'Potentialform + ように.', explanationDe: `Bei Potential steht immer ように.`,
+      };
+    }
+    case 'n4-ba-hodo': {
+      const f = safeFrame('skill');
+      const vBa = conjugateVerb(f.verb, 'ba');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Je mehr man es tut (${f.infinitiveDe}), desto besser.“`, sentenceBefore: `${vBa.ruby}${f.verb.ruby}`, sentenceAfter: '上手[じょうず]になります。',
+        cue: 'desto', acceptedAnswers: ['ほど'], acceptedKana: ['ほど'],
+        displayAnswer: 'ほど', hint: '〜ば〜ほど.', explanationDe: `${vBa.dict}${f.verb.dict}ほど.`,
+      };
+    }
+    case 'n4-te-aru': {
+      const f = safeFrame('preparable');
+      const v = conjugateVerb(f.verb, 'te');
+      const objR = f.object ? `${f.object.ruby}が` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Absichtlicher Zustand: „Es ist vorbereitet (${f.infinitiveDe}).“`, sentenceBefore: `${objR}${v.ruby}`, sentenceAfter: '。',
+        cue: 'て-Form + Zustand', acceptedAnswers: ['あります', 'ある'], acceptedKana: ['あります', 'ある'],
+        displayAnswer: 'あります', hint: 'Immer あります.', explanationDe: `${v.dict}あります drückt einen vorbereiteten Zustand aus.`,
+      };
+    }
+    case 'n4-tokoro': {
+      const f = safeFrame('continuous');
+      const v = conjugateVerb(f.verb, 'ta');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich habe gerade eben: ${f.pastDe}.“`, sentenceBefore: `今[いま]${objR}${v.ruby}`, sentenceAfter: 'です。',
+        cue: 'gerade eben', acceptedAnswers: ['ところ'], acceptedKana: ['ところ'],
+        displayAnswer: 'ところ', hint: 'た-Form + ところです.', explanationDe: `${v.dict}ところです.`,
+      };
+    }
+    case 'n4-bakari': {
+      const f = safeFrame('plan');
+      const v = conjugateVerb(f.verb, 'ta');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich habe gerade erst: ${f.pastDe}.“`, sentenceBefore: `さっき${objR}${v.ruby}`, sentenceAfter: 'です。',
+        cue: 'gerade erst', acceptedAnswers: ['ばかり'], acceptedKana: ['ばかり'],
+        displayAnswer: 'ばかり', hint: 'た-Form + ばかりです.', explanationDe: `${v.dict}ばかりです.`,
+      };
+    }
+    case 'n4-ka-dou-ka': {
+      const a = adjFrame();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Ich weiß nicht, ob ${a.subject.de} ${a.de} ist.“`, sentenceBefore: `${a.subject.ruby}が${a.adj.ruby}`, sentenceAfter: '分[わ]かりません。',
+        cue: 'ob oder nicht', acceptedAnswers: ['かどうか'], acceptedKana: ['かどうか'],
+        displayAnswer: 'かどうか', hint: 'Grundform + かどうか.', explanationDe: `Eingebettete Ja/Nein-Frage.`,
+      };
+    }
+    case 'n4-question-ka': {
+      const p = place();
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Bitte sag mir, wo (${p.de}) ist.“`, sentenceBefore: `${p.ruby}がどこにある`, sentenceAfter: '教[おし]えてください。',
+        cue: 'Frage-Einbettung', acceptedAnswers: ['か'], acceptedKana: ['か'],
+        displayAnswer: 'か', hint: 'W-Frage + か.', explanationDe: `Eingebettete W-Frage.`,
+      };
+    }
+    case 'n4-causative-passive': {
+      const s = pick(CAUSATIVE_SCENARIOS, rng);
+      const v = conjugateVerb(s.verb, 'causativePassivePast');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„${s.agentDe} zwang mich: ${s.de}.“`, sentenceBefore: `${s.agentRuby}に${s.objectRuby}`, sentenceAfter: '。',
+        cue: `${s.verb.dict} → Kausativ-Passiv (Verg.)`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
+        displayAnswer: v.ruby, hint: 'Ichidan: させられました · Godan: 〜されました.', explanationDe: `${s.verb.dict} → ${v.dict}.`,
+      };
+    }
+    case 'n4-garu': {
+      const f = safeFrame('desirable');
+      const stem = conjugateVerb(f.verb, 'masuStem');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `„Er/Sie möchte: ${f.infinitiveDe}.“`, sentenceBefore: `彼[かれ]は${objR}${stem.ruby}`, sentenceAfter: '。',
+        cue: 'たい für 3. Person', acceptedAnswers: ['たがっています', 'たがる'], acceptedKana: ['たがっています', 'たがる'],
+        displayAnswer: 'たがっています', hint: '3. Person braucht たがっています.', explanationDe: `Wunsch Dritter: ${stem.dict}たがっています.`,
+      };
+    }
+    case 'n4-te-itadakemasen-ka': {
+      const f = safeFrame('requestable');
+      const v = conjugateVerb(f.verb, 'te');
+      const objR = f.object ? `${f.object.ruby}${f.particle}` : '';
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Sehr höflich: „Könnten Sie bitte: ${f.infinitiveDe}?“`, sentenceBefore: `${objR}${v.ruby}`, sentenceAfter: '。',
+        cue: 'sehr höfliche Bitte', acceptedAnswers: ['いただけませんか'], acceptedKana: ['いただけませんか'],
+        displayAnswer: 'いただけませんか', hint: 'て-Form + いただけませんか.', explanationDe: `Sehr höfliche N4-Bitte.`,
+      };
+    }
+    case 'n4-sonkeigo': {
+      const f = safeFrame('habit');
+      const v = conjugateVerb(f.verb, 'masuStem');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Respektsprache: „Der Lehrer tut es (${f.infinitiveDe}).“`, sentenceBefore: `先生[せんせい]がお${v.ruby}に`, sentenceAfter: '。',
+        cue: 'お〜になる', acceptedAnswers: ['なります', 'なりました'], acceptedKana: ['なります', 'なりました'],
+        displayAnswer: 'なります', hint: 'Sonkeigo für andere.', explanationDe: `お${v.dict}になります.`,
+      };
+    }
+    case 'n4-kenjougo': {
+      const f = safeFrame('requestable');
+      const v = conjugateVerb(f.verb, 'masuStem');
+      return {
+        id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
+        promptDe: `Bescheidenheitssprache: „Ich tue es (${f.infinitiveDe}).“`, sentenceBefore: `私[わたし]がお${v.ruby}`, sentenceAfter: '。',
+        cue: 'お〜する (höflich)', acceptedAnswers: ['します', 'いたします'], acceptedKana: ['します', 'いたします'],
+        displayAnswer: 'します', hint: 'Kenjougo für sich selbst.', explanationDe: `お${v.dict}します.`,
+      };
+    }
+    default:
+      return null;
+  }
 }

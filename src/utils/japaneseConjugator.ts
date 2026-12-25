@@ -21,7 +21,9 @@ export type VerbForm =
   | 'passive'
   | 'passivePast'
   | 'causative'
-  | 'causativeTe';
+  | 'causativeTe'
+  | 'causativePassive'
+  | 'causativePassivePast';
 
 export type AdjClass = 'i' | 'na';
 
@@ -115,6 +117,8 @@ function conjByClass(
       passivePast: 'されました',
       causative: 'させる',
       causativeTe: 'させて',
+      causativePassive: 'させられる',
+      causativePassivePast: 'させられました',
     };
     const suf = map[form];
     return { dict: stemD + suf, kana: stemK + suf, ruby: stemR + suf };
@@ -147,6 +151,8 @@ function conjByClass(
       passivePast: { k: 'こられました', d: '来られました', r: isAnnotatedKuru ? '来[こ]られました' : 'こられました' },
       causative: { k: 'こさせる', d: '来させる', r: isAnnotatedKuru ? '来[こ]させる' : 'こさせる' },
       causativeTe: { k: 'こさせて', d: '来させて', r: isAnnotatedKuru ? '来[こ]させて' : 'こさせて' },
+      causativePassive: { k: 'こさせられる', d: '来させられる', r: isAnnotatedKuru ? '来[こ]させられる' : 'こさせられる' },
+      causativePassivePast: { k: 'こさせられました', d: '来させられました', r: isAnnotatedKuru ? '来[こ]させられました' : 'こさせられました' },
     };
     const item = readings[form];
     return { dict: stemD + item.d, kana: stemK + item.k, ruby: stemR + item.r };
@@ -175,6 +181,8 @@ function conjByClass(
       passivePast: 'られました',
       causative: 'させる',
       causativeTe: 'させて',
+      causativePassive: 'させられる',
+      causativePassivePast: 'させられました',
     };
     const suf = map[form];
     return {
@@ -208,6 +216,8 @@ function conjByClass(
     passivePast: `${GODAN_A[last]}れました`,
     causative: `${GODAN_A[last]}せる`,
     causativeTe: `${GODAN_A[last]}せて`,
+    causativePassive: last === 'す' ? 'させられる' : `${GODAN_A[last]}される`,
+    causativePassivePast: last === 'す' ? 'させられました' : `${GODAN_A[last]}されました`,
   };
   const suf = map[form];
   return {

@@ -1,6 +1,8 @@
 import { Exercise, GrammarCategory, GrammarCategoryId, GrammarPoint } from '../types/grammar';
 import { N4_EXERCISES, N4_GRAMMAR } from './grammarN4';
+import { N4_EXERCISES_EXTRA, N4_GRAMMAR_EXTRA } from './grammarN4Extra';
 import { N5_EXERCISES, N5_GRAMMAR } from './grammarN5';
+import { N5_EXERCISES_EXTRA, N5_GRAMMAR_EXTRA } from './grammarN5Extra';
 
 export const GRAMMAR_CATEGORIES: GrammarCategory[] = [
   {
@@ -41,8 +43,18 @@ export const GRAMMAR_CATEGORIES: GrammarCategory[] = [
   },
 ];
 
-export const GRAMMAR_POINTS: GrammarPoint[] = [...N5_GRAMMAR, ...N4_GRAMMAR];
-export const EXERCISES: Exercise[] = [...N5_EXERCISES, ...N4_EXERCISES];
+export const GRAMMAR_POINTS: GrammarPoint[] = [
+  ...N5_GRAMMAR,
+  ...N5_GRAMMAR_EXTRA,
+  ...N4_GRAMMAR,
+  ...N4_GRAMMAR_EXTRA,
+];
+export const EXERCISES: Exercise[] = [
+  ...N5_EXERCISES,
+  ...N5_EXERCISES_EXTRA,
+  ...N4_EXERCISES,
+  ...N4_EXERCISES_EXTRA,
+];
 
 export const GRAMMAR_BY_ID = new Map<string, GrammarPoint>(
   GRAMMAR_POINTS.map((gp) => [gp.id, gp]),

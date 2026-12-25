@@ -119,13 +119,41 @@ export function partitionVocabHints(
   return { visible, hiddenKnown };
 }
 
+const vocabByJpReading = new Map<string, VocabItem>();
+const vocabByJp = new Map<string, VocabItem>();
+const vocabByReading = new Map<string, VocabItem>();
+
+for (const item of VOCAB_DICTIONARY) {
+  vocabByJpReading.set(`${item.jp}|${item.reading}`, item);
+  if (!vocabByJp.has(item.jp)) vocabByJp.set(item.jp, item);
+  if (!vocabByReading.has(item.reading)) vocabByReading.set(item.reading, item);
+}
+
 export function lookupWordMeaning(base: string, reading?: string): VocabItem | undefined {
   const cleanBase = base.trim();
   const cleanReading = reading?.trim();
-  return VOCAB_DICTIONARY.find(
-    (item) =>
-      item.jp === cleanBase ||
-      (cleanReading && item.reading === cleanReading) ||
-      (cleanBase.length >= 1 && item.jp.startsWith(cleanBase) && item.jp.length <= cleanBase.length + 1),
-  );
+  if (!cleanBase && !cleanReading) return undefined;
+
+  if (cleanBase && cleanReading) {
+    const exactPair = vocabByJpReading.get(`${cleanBase}|${cleanReading}`);
+    if (exactPair) return exactPair;
+  }
+  if (cleanBase) {
+    const exactJp = vocabByJp.get(cleanBase);
+    if (exactJp) return exactJp;
+  }
+  if (cleanReading) {
+    const exactRead = vocabByReading.get(cleanReading);
+    if (exactRead) return exactRead;
+  }
+  if (cleanBase.length >= 1) {
+    let best: VocabItem | undefined;
+    for (const item of VOCAB_DICTIONARY) {
+      if (item.jp.startsWith(cleanBase) && item.jp.length <= cleanBase.length + 1) {
+        if (!best || item.jp.length < best.jp.length) best = item;
+      }
+    }
+    return best;
+  }
+  return undefined;
 }

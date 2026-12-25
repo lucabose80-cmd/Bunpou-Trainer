@@ -45,12 +45,12 @@ describe('japaneseEvaluator', () => {
 });
 
 describe('curriculum integrity', () => {
-  it('has 40 grammar points (20 N5 + 20 N4) and 160 valid exercises across all 5 types', () => {
+  it('has 90 grammar points (45 N5 + 45 N4) and 360 valid exercises across all 5 types', () => {
     const n5 = GRAMMAR_POINTS.filter((g) => g.level === 'N5');
     const n4 = GRAMMAR_POINTS.filter((g) => g.level === 'N4');
-    expect(n5.length).toBe(20);
-    expect(n4.length).toBe(20);
-    expect(EXERCISES.length).toBe(160);
+    expect(n5.length).toBe(45);
+    expect(n4.length).toBe(45);
+    expect(EXERCISES.length).toBe(360);
 
     const types = new Set(EXERCISES.map((e) => e.type));
     expect(types.has('cloze')).toBe(true);

@@ -158,24 +158,36 @@ export function buildSession(
     return arrangeAntiRepetition(chosenTopic);
   }
 
-  const weakOrDue = shuffle(
-    matchingGrammar.filter((gp) => {
+  const weakOrDue = matchingGrammar
+    .filter((gp) => {
       const p = getGrammarProgress(progressMap, gp.id);
       return isGrammarWeak(p) || isGrammarDue(p, now);
-    }),
-  );
-  const fresh = shuffle(
-    matchingGrammar.filter((gp) => {
-      const p = getGrammarProgress(progressMap, gp.id);
-      return p.correctCount === 0 && p.wrongCount === 0;
-    }),
-  );
-  const masteredOrSeen = shuffle(
-    matchingGrammar.filter((gp) => {
+    })
+    .sort((a, b) => {
+      const pa = getGrammarProgress(progressMap, a.id);
+      const pb = getGrammarProgress(progressMap, b.id);
+      if (pa.mastery !== pb.mastery) return pa.mastery - pb.mastery;
+      const ta = pa.nextDueAt ? new Date(pa.nextDueAt).getTime() : 0;
+      const tb = pb.nextDueAt ? new Date(pb.nextDueAt).getTime() : 0;
+      return ta - tb;
+    });
+  const fresh = matchingGrammar.filter((gp) => {
+    const p = getGrammarProgress(progressMap, gp.id);
+    return p.correctCount === 0 && p.wrongCount === 0;
+  });
+  const masteredOrSeen = matchingGrammar
+    .filter((gp) => {
       const p = getGrammarProgress(progressMap, gp.id);
       return !isGrammarWeak(p) && !isGrammarDue(p, now) && (p.correctCount > 0 || p.wrongCount > 0);
-    }),
-  );
+    })
+    .sort((a, b) => {
+      const pa = getGrammarProgress(progressMap, a.id);
+      const pb = getGrammarProgress(progressMap, b.id);
+      const ta = pa.lastPracticedAt ? new Date(pa.lastPracticedAt).getTime() : 0;
+      const tb = pb.lastPracticedAt ? new Date(pb.lastPracticedAt).getTime() : 0;
+      if (ta !== tb) return ta - tb;
+      return pa.mastery - pb.mastery;
+    });
 
   const priorityQueue = [...weakOrDue, ...fresh, ...masteredOrSeen];
   const chosen: Exercise[] = [];

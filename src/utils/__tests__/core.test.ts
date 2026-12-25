@@ -120,4 +120,18 @@ describe('sessionEngine', () => {
       expect(GRAMMAR_BY_ID.get(ex.grammarId)?.level).toBe('N5');
     }
   });
+
+  it('starts daily sessions in logical N5 curriculum order on empty progress', () => {
+    const session = buildSession({ mode: 'daily', levelFilter: 'all', count: 5 }, {});
+    expect(session.map((ex) => GRAMMAR_BY_ID.get(ex.grammarId)?.level)).toEqual([
+      'N5',
+      'N5',
+      'N5',
+      'N5',
+      'N5',
+    ]);
+    expect(session.map((ex) => ex.grammarId)).toEqual(
+      GRAMMAR_POINTS.slice(0, 5).map((g) => g.id),
+    );
+  });
 });

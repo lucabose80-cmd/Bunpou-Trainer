@@ -36,6 +36,12 @@ import {
   scheduleKnownVocabSync,
   subscribeKnownVocab,
 } from './utils/knownVocabSync';
+  ensureDailySyncCode,
+  loadCachedSyncCode,
+  pushDailySyncNow,
+  rotateDailySyncCode,
+  scheduleDailySyncPush,
+} from './utils/dailySyncWriter';
 import {
   checkOtaUpdate,
   initOfflineFirstOtaUpdater,
@@ -70,6 +76,7 @@ export function App() {
   const [otaUpdate, setOtaUpdate] = useState<OtaCheckResult | null>(null);
   const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [dailySyncCode, setDailySyncCode] = useState<string | null>(() => loadCachedSyncCode());
   const dismissedApkSessionRef = useRef<string | null>(null);
   const lastResumeCheckRef = useRef<number>(0);
   const [knownKanjiCache, setKnownKanjiCache] = useState<KnownKanjiCache>(() => loadCachedKnownKanji());
@@ -86,6 +93,7 @@ export function App() {
   }, [state.settings.colorScheme]);
 
   // Firebase Auth & shared knownKanji + knownVocab Firestore listeners
+  // Firebase Auth & shared knownKanji Firestore listener + daily sync code
   useEffect(() => {
     let unsubKanji: (() => void) | null = null;
     let unsubVocab: (() => void) | null = null;
@@ -109,6 +117,11 @@ export function App() {
             vocabKnowledge: mergeRemoteKnownVocab(prev.vocabKnowledge, payload),
           }));
         });
+        void ensureDailySyncCode(nextUser.uid)
+          .then((code) => setDailySyncCode(code))
+          .catch((err) => console.warn('Daily sync code init deferred:', err));
+      } else {
+        setDailySyncCode(null);
       }
     });
     return () => {
@@ -122,6 +135,24 @@ export function App() {
   useEffect(() => {
     scheduleKnownVocabSync(user?.uid ?? null, state.vocabKnowledge);
   }, [user?.uid, state.vocabKnowledge]);
+  // Debounced push of today's progress to dailySync/{syncCode} for Aufgabenliste
+  useEffect(() => {
+    scheduleDailySyncPush(user?.uid ?? null, dailySyncCode, 'bunpou', {
+      date: state.todayStats.date,
+      answered: state.todayStats.answered,
+      correct: state.todayStats.correct,
+      goal: state.settings.dailyGoal,
+      streakDays: state.streakDays,
+    });
+  }, [
+    user?.uid,
+    dailySyncCode,
+    state.todayStats.date,
+    state.todayStats.answered,
+    state.todayStats.correct,
+    state.settings.dailyGoal,
+    state.streakDays,
+  ]);
 
   // Sync theme changes across tabs
   useEffect(() => {
@@ -506,6 +537,19 @@ export function App() {
           knownKanjiCount={knownKanjiCache.kanji.length}
           knownVocabCount={knownVocabCount}
           knownKanjiUpdatedAt={knownKanjiCache.updatedAt}
+          dailySyncCode={dailySyncCode}
+          onRotateDailySyncCode={async () => {
+            if (!user) return;
+            const nextCode = await rotateDailySyncCode(user.uid, dailySyncCode);
+            setDailySyncCode(nextCode);
+            await pushDailySyncNow(user.uid, nextCode, 'bunpou', {
+              date: state.todayStats.date,
+              answered: state.todayStats.answered,
+              correct: state.todayStats.correct,
+              goal: state.settings.dailyGoal,
+              streakDays: state.streakDays,
+            });
+          }}
           onSignInEmail={handleSignInEmail}
           onSignInGoogle={handleSignInGoogle}
           onSignOut={handleSignOut}

@@ -36,6 +36,7 @@ import {
   scheduleKnownVocabSync,
   subscribeKnownVocab,
 } from './utils/knownVocabSync';
+import {
   ensureDailySyncCode,
   loadCachedSyncCode,
   pushDailySyncNow,

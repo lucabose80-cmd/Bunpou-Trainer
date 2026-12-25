@@ -41,6 +41,18 @@ describe('japaneseEvaluator', () => {
     expect(
       evaluateJapaneseAnswer('音楽が好きです', ['私は音楽が好きです'], ['わたしはおんがくがすきです']).verdict,
     ).toBe('correct');
+    expect(
+      evaluateJapaneseAnswer('猫は部屋にいます', ['部屋にいます'], ['へやにいます']).verdict,
+    ).toBe('correct');
+    expect(
+      evaluateJapaneseAnswer('neko ha heya ni imasu', ['部屋にいます'], ['へやにいます']).verdict,
+    ).toBe('correct');
+    expect(
+      evaluateJapaneseAnswer('猫はいます', ['猫がいます'], ['ねこがいます']).verdict,
+    ).not.toBe('correct');
+    expect(
+      evaluateJapaneseAnswer('猫は', ['は'], ['は']).verdict,
+    ).not.toBe('correct');
   });
 });
 
@@ -130,8 +142,15 @@ describe('sessionEngine', () => {
       'N5',
       'N5',
     ]);
-    expect(session.map((ex) => ex.grammarId)).toEqual(
-      GRAMMAR_POINTS.slice(0, 5).map((g) => g.id),
-    );
+    expect(session.map((ex) => ex.grammarId)).toEqual([
+      'n5-desu-janai',
+      'n5-ka-question',
+      'n5-no-possession',
+      'n5-mo',
+      'n5-ko-so-a-do',
+    ]);
+    expect(GRAMMAR_POINTS.length).toBe(90);
+    expect(GRAMMAR_POINTS.slice(0, 45).every((g) => g.level === 'N5')).toBe(true);
+    expect(GRAMMAR_POINTS.slice(45).every((g) => g.level === 'N4')).toBe(true);
   });
 });

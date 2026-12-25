@@ -43,12 +43,46 @@ export const GRAMMAR_CATEGORIES: GrammarCategory[] = [
   },
 ];
 
-export const GRAMMAR_POINTS: GrammarPoint[] = [
+const GENKI_GRAMMAR_ORDER: string[] = [
+  // === Genki I (N5: Lektion 1–12) ===
+  'n5-desu-janai', 'n5-ka-question', 'n5-no-possession', 'n5-mo',
+  'n5-ko-so-a-do', 'n5-wa-ga', 'n5-deshita',
+  'n5-wo-e', 'n5-masu-past', 'n5-masu-neg', 'n5-masen-ka', 'n5-mashou',
+  'n5-arimasu-imasu', 'n5-ni-de', 'n5-to-ya', 'n5-kara-made',
+  'n5-adj-i-na', 'n5-suki-kirai', 'n5-jouzu-heta', 'n5-ga-but',
+  'n5-te-form', 'n5-te-kudasai', 'n5-te-mo-ii', 'n5-te-wa-ikenai', 'n5-kara',
+  'n5-te-iru', 'n5-ni-iku', 'n5-te-kara', 'n5-dake-shika',
+  'n5-nai-de-kudasai', 'n5-no-ga-verb', 'n5-plain-to-omou',
+  'n5-yori-no-hou', 'n5-ichiban', 'n5-mae-ato', 'n5-toki',
+  'n5-hoshii', 'n5-tai', 'n5-tsumori', 'n5-naru',
+  'n5-tari-tari', 'n5-ta-koto-ga-aru', 'n5-koto-ga-dekiru',
+  'n5-hou-ga-ii', 'n5-deshou',
+
+  // === Genki II (N4: Lektion 13–23) ===
+  'n4-potential', 'n4-shi', 'n4-sou-appearance', 'n4-te-miru', 'n4-nara',
+  'n4-ageru-morau-kureru', 'n4-kamoshirenai', 'n4-garu',
+  'n4-volitional', 'n4-te-oku', 'n4-nakereba-naranai', 'n4-nakute-mo-ii',
+  'n4-te-itadakemasen-ka', 'n4-to-iu', 'n4-te-aru', 'n4-tokoro', 'n4-bakari',
+  'n4-sou-hearsay', 'n4-tara', 'n4-to-conditional', 'n4-temo', 'n4-node', 'n4-noni',
+  'n4-te-shimau', 'n4-nagara', 'n4-yasui-nikui', 'n4-sugiru', 'n4-mitai',
+  'n4-koto-ni-suru', 'n4-koto-ni-naru', 'n4-you-ni-naru', 'n4-you-ni-suru',
+  'n4-tame-ni', 'n4-you-ni-purpose', 'n4-hazu', 'n4-rashii-youda', 'n4-ka-dou-ka', 'n4-question-ka',
+  'n4-ba', 'n4-ba-hodo', 'n4-passive',
+  'n4-causative', 'n4-causative-passive',
+  'n4-sonkeigo', 'n4-kenjougo',
+];
+
+const orderIndex = new Map<string, number>(GENKI_GRAMMAR_ORDER.map((id, i) => [id, i]));
+const rawGrammar: GrammarPoint[] = [
   ...N5_GRAMMAR,
   ...N5_GRAMMAR_EXTRA,
   ...N4_GRAMMAR,
   ...N4_GRAMMAR_EXTRA,
 ];
+
+export const GRAMMAR_POINTS: GrammarPoint[] = [...rawGrammar].sort(
+  (a, b) => (orderIndex.get(a.id) ?? 999) - (orderIndex.get(b.id) ?? 999),
+);
 export const EXERCISES: Exercise[] = [
   ...N5_EXERCISES,
   ...N5_EXERCISES_EXTRA,

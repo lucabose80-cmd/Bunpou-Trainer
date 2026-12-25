@@ -44,6 +44,27 @@ function levenshtein(a: string, b: string): number {
   return dp[n];
 }
 
+function matchesWithOptionalTopic(candidateInput: string, targetNorm: string): boolean {
+  if (targetNorm.length < 4) return false;
+  if (!candidateInput.endsWith(targetNorm)) return false;
+  const prefix = candidateInput.slice(0, candidateInput.length - targetNorm.length);
+  return (
+    prefix.length >= 2 &&
+    prefix.length <= 7 &&
+    prefix.endsWith('は') &&
+    !prefix.slice(0, -1).includes('は')
+  );
+}
+
+function stripLeadingTopicPrefix(candidateInput: string, targetNorm: string): string {
+  if (targetNorm.length < 4) return candidateInput;
+  const waIdx = candidateInput.indexOf('は');
+  if (waIdx >= 1 && waIdx <= 6 && waIdx < candidateInput.length - 2) {
+    return candidateInput.slice(waIdx + 1);
+  }
+  return candidateInput;
+}
+
 export function evaluateJapaneseAnswer(
   userInput: string,
   acceptedAnswers: string[],
@@ -65,7 +86,7 @@ export function evaluateJapaneseAnswer(
     ...acceptedKana.map((k) => ({ raw: k, norm: katakanaToHiragana(normalizeText(k)), isKana: true })),
   ];
 
-  // Exact match (with or without leading わたしは/私は)
+  // Exact match (with or without leading わたしは/私は or natural <Topic>は)
   const inputNoPronoun = stripOptionalPronoun(normInput);
   const inputKanaNoPronoun = stripOptionalPronoun(normInputKana);
 
@@ -76,7 +97,8 @@ export function evaluateJapaneseAnswer(
 
     if (
       candidateInput === target.norm ||
-      (candidateNoPronoun.length >= 2 && candidateNoPronoun === targetNoPronoun)
+      (candidateNoPronoun.length >= 2 && candidateNoPronoun === targetNoPronoun) ||
+      matchesWithOptionalTopic(candidateInput, target.norm)
     ) {
       return {
         verdict: 'correct',
@@ -107,7 +129,10 @@ export function evaluateJapaneseAnswer(
 
     const maxDist = targetNoPronoun.length >= 7 ? 2 : 1;
     const dist = levenshtein(candidateInput, targetNoPronoun);
-    if (targetNoPronoun.length >= 3 && dist <= maxDist) {
+    const topicStripped = stripLeadingTopicPrefix(candidateInput, targetNoPronoun);
+    const distTopic =
+      topicStripped !== candidateInput ? levenshtein(topicStripped, targetNoPronoun) : dist;
+    if (targetNoPronoun.length >= 3 && Math.min(dist, distTopic) <= maxDist) {
       return {
         verdict: 'close',
         normalizedInput: finalizeRomaji(userInput.trim()),

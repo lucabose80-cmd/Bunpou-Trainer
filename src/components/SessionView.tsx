@@ -1,5 +1,5 @@
 import { getGrammarById } from '../data';
-import { Exercise, ExerciseType, GrammarPoint, VocabHelpMode, VocabProgress } from '../types/grammar';
+import { Exercise, ExerciseType, GrammarPoint, GrammarProgress, VocabHelpMode, VocabProgress } from '../types/grammar';
 import { evaluateJapaneseAnswer } from '../utils/japaneseEvaluator';
 import { stripRuby } from '../utils/rubyParser';
 import { partitionVocabHints } from '../utils/vocabKnowledge';
@@ -18,6 +18,7 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
 
 interface SessionViewProps {
   exercises: Exercise[];
+  progressMap: Record<string, GrammarProgress>;
   showFurigana: boolean;
   romajiEnabled: boolean;
   vocabHelpMode: VocabHelpMode;
@@ -52,6 +53,7 @@ function deterministicShuffle(items: string[], seedStr: string): string[] {
 
 export function SessionView({
   exercises,
+  progressMap,
   showFurigana,
   romajiEnabled,
   vocabHelpMode,
@@ -65,6 +67,7 @@ export function SessionView({
 }: SessionViewProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [retriedIds, setRetriedIds] = useState<Set<string>>(() => new Set());
+  const [introducedGrammarIds, setIntroducedGrammarIds] = useState<Set<string>>(() => new Set());
   const [index, setIndex] = useState(0);
   const [textInput, setTextInput] = useState('');
   const [selectedTokens, setSelectedTokens] = useState<number[]>([]);
@@ -249,6 +252,70 @@ export function SessionView({
   };
 
   const progressPct = Math.round(((index + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100);
+  const gpProgress = grammar ? progressMap[grammar.id] : undefined;
+  const needsLessonIntro =
+    !!grammar &&
+    !feedback &&
+    !introducedGrammarIds.has(grammar.id) &&
+    (gpProgress?.correctCount ?? 0) === 0 &&
+    (gpProgress?.wrongCount ?? 0) === 0;
+
+  if (needsLessonIntro && grammar) {
+    return (
+      <div className="stack">
+        <div className="session-top">
+          <button type="button" className="icon-btn" onClick={onExit} aria-label="Session beenden">
+            <ArrowLeft size={18} />
+          </button>
+          <div className="progress-track" style={{ flex: 1 }}>
+            <div className="progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+          <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
+            {index + 1} / {queue.length}
+          </span>
+        </div>
+
+        <article className="card stack">
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <span className={`badge ${grammar.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{grammar.level}</span>
+            <span className="badge badge-type">Neu lernen · Erklärung</span>
+          </div>
+          <div>
+            <h1 style={{ marginBottom: 4 }}>{grammar.pattern}</h1>
+            <p className="muted" style={{ fontSize: '0.95rem', fontWeight: 600 }}>{grammar.titleDe}</p>
+          </div>
+          <p style={{ lineHeight: 1.55 }}>{grammar.summaryDe}</p>
+          <div style={{ background: 'var(--surface-2)', padding: '10px 12px', borderRadius: 10 }}>
+            <div className="eyebrow" style={{ marginBottom: 4 }}>Bildung / Struktur</div>
+            <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{grammar.formation}</div>
+          </div>
+          {grammar.tipDe && (
+            <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
+              <strong>Merkhilfe:</strong> {grammar.tipDe}
+            </div>
+          )}
+          <div className="stack" style={{ gap: 8 }}>
+            <div className="eyebrow">Beispiele</div>
+            {grammar.examples.map((ex, exIdx) => (
+              <div key={exIdx} style={{ background: 'var(--surface-2)', padding: '8px 12px', borderRadius: 10 }}>
+                <div style={{ fontSize: '1.08rem', fontWeight: 600 }}>
+                  <RubyText text={ex.jp} showFurigana={showFurigana} />
+                </div>
+                <div className="muted" style={{ fontSize: '0.85rem' }}>{ex.de}</div>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setIntroducedGrammarIds((prev) => new Set(prev).add(grammar.id))}
+          >
+            Verstanden – jetzt üben!
+          </button>
+        </article>
+      </div>
+    );
+  }
 
   return (
     <div className="stack">
@@ -283,7 +350,7 @@ export function SessionView({
             </button>
             {grammar && (
               <button type="button" className="btn-ghost" onClick={() => onOpenGrammar(grammar)}>
-                <BookOpen size={15} /> Karte
+                <BookOpen size={15} /> Erklärung
               </button>
             )}
           </div>

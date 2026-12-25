@@ -414,6 +414,7 @@ export function App() {
           {activeSession ? (
             <SessionView
               exercises={activeSession.exercises}
+              progressMap={state.progress}
               showFurigana={state.settings.furiganaEnabled}
               romajiEnabled={state.settings.romajiConverterEnabled}
               vocabHelpMode={state.settings.vocabHelpMode}

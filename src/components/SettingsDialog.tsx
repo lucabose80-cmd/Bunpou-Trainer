@@ -1,6 +1,7 @@
+import { User } from 'firebase/auth';
 import { useState } from 'react';
 import { APP_VERSION } from '../data/appMeta';
-import { AppSettings, ColorSchemePreference } from '../types/grammar';
+import { AppSettings, ColorSchemePreference, UnknownKanjiMode } from '../types/grammar';
 import { getSystemPrefersDark } from '../utils/theme';
 import { ModalDialog } from './ModalDialog';
 
@@ -13,6 +14,12 @@ interface SettingsDialogProps {
   onImportBackup: (json: string) => void;
   onResetProgress: () => void;
   onCheckUpdates: () => Promise<string>;
+  user: User | null;
+  knownKanjiCount: number;
+  knownKanjiUpdatedAt: string | null;
+  onSignInEmail: (email: string, pass: string, isRegister: boolean) => Promise<void>;
+  onSignInGoogle: () => Promise<void>;
+  onSignOut: () => Promise<void>;
 }
 
 export function SettingsDialog({
@@ -24,8 +31,18 @@ export function SettingsDialog({
   onImportBackup,
   onResetProgress,
   onCheckUpdates,
+  user,
+  knownKanjiCount,
+  knownKanjiUpdatedAt,
+  onSignInEmail,
+  onSignInGoogle,
+  onSignOut,
 }: SettingsDialogProps) {
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPass, setAuthPass] = useState('');
+  const [authMsg, setAuthMsg] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
   const systemDark = getSystemPrefersDark();
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,22 +58,53 @@ export function SettingsDialog({
     e.target.value = '';
   };
 
+  const handleAuthSubmit = async (isRegister: boolean) => {
+    if (!authEmail.trim() || !authPass.trim()) {
+      setAuthMsg('Bitte E-Mail und Passwort eingeben.');
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMsg(null);
+    try {
+      await onSignInEmail(authEmail.trim(), authPass, isRegister);
+      setAuthPass('');
+      setAuthMsg(isRegister ? 'Konto erstellt und verbunden.' : 'Erfolgreich angemeldet.');
+    } catch (err) {
+      setAuthMsg(err instanceof Error ? err.message : 'Anmeldung fehlgeschlagen.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   return (
     <ModalDialog open={open} onClose={onClose} title="Einstellungen">
       <div>
-        <div className="setting-row">
+        <div className="setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <div>
-            <strong>Furigana anzeigen</strong>
-            <div className="muted" style={{ fontSize: '0.8rem' }}>Lesungen über Kanji einblenden</div>
+            <strong>Unbekannte Kanji</strong>
+            <div className="muted" style={{ fontSize: '0.8rem' }}>
+              Gelernte Kanji aus dem Kanji-Trainer erscheinen ohne Furigana (antippen für Lesung).
+            </div>
           </div>
-          <button
-            type="button"
-            className="pill-toggle"
-            aria-pressed={settings.furiganaEnabled}
-            onClick={() => onUpdateSettings({ furiganaEnabled: !settings.furiganaEnabled })}
-          >
-            {settings.furiganaEnabled ? 'An' : 'Aus'}
-          </button>
+          <div className="segmented" style={{ width: '100%' }}>
+            {(
+              [
+                { id: 'furigana', label: 'Furigana' },
+                { id: 'hiragana', label: 'Nur Hiragana' },
+                { id: 'all_furigana', label: 'Alle Furigana' },
+              ] as { id: UnknownKanjiMode; label: string }[]
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                style={{ flex: 1 }}
+                className={settings.unknownKanjiMode === opt.id ? 'active' : ''}
+                onClick={() => onUpdateSettings({ unknownKanjiMode: opt.id })}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="setting-row">
@@ -114,6 +162,92 @@ export function SettingsDialog({
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      <div className="stack" style={{ gap: 8 }}>
+        <div className="eyebrow">Kanji-Sync &amp; Konto</div>
+        <div className="auth-box">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+            <span className="sync-pill">{knownKanjiCount} gelernte Kanji im Cache</span>
+            {knownKanjiUpdatedAt && (
+              <span className="muted" style={{ fontSize: '0.75rem' }}>
+                Stand: {new Date(knownKanjiUpdatedAt).toLocaleDateString('de-DE')}
+              </span>
+            )}
+          </div>
+
+          {user ? (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span className="muted" style={{ fontSize: '0.84rem' }}>
+                Verbunden als <strong>{user.email || 'Nutzer'}</strong>
+              </span>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ minHeight: 36, fontSize: '0.82rem' }}
+                onClick={() => void onSignOut()}
+              >
+                Abmelden
+              </button>
+            </div>
+          ) : (
+            <div className="stack" style={{ gap: 8 }}>
+              <input
+                type="email"
+                className="auth-input"
+                placeholder="E-Mail"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                autoComplete="email"
+              />
+              <input
+                type="password"
+                className="auth-input"
+                placeholder="Passwort"
+                value={authPass}
+                onChange={(e) => setAuthPass(e.target.value)}
+                autoComplete="current-password"
+              />
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ minHeight: 38, fontSize: '0.84rem', flex: 1 }}
+                  disabled={authBusy}
+                  onClick={() => void handleAuthSubmit(false)}
+                >
+                  Anmelden
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ minHeight: 38, fontSize: '0.84rem', flex: 1 }}
+                  disabled={authBusy}
+                  onClick={() => void handleAuthSubmit(true)}
+                >
+                  Registrieren
+                </button>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ minHeight: 38, fontSize: '0.84rem' }}
+                disabled={authBusy}
+                onClick={() => {
+                  setAuthBusy(true);
+                  setAuthMsg(null);
+                  onSignInGoogle()
+                    .then(() => setAuthMsg('Mit Google verbunden.'))
+                    .catch((e) => setAuthMsg(e instanceof Error ? e.message : 'Google-Login fehlgeschlagen.'))
+                    .finally(() => setAuthBusy(false));
+                }}
+              >
+                Mit Google anmelden
+              </button>
+            </div>
+          )}
+          {authMsg && <div className="muted" style={{ fontSize: '0.8rem' }}>{authMsg}</div>}
         </div>
       </div>
 

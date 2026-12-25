@@ -1,12 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  User,
+} from 'firebase/auth';
 import { BookOpen, Home, Settings } from 'lucide-react';
 import { GrammarDetailDialog } from './components/GrammarDetailDialog';
 import { HomeView } from './components/HomeView';
+import { KnownKanjiContext } from './components/JapaneseText';
 import { LibraryView } from './components/LibraryView';
 import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
+import { auth, googleProvider } from './firebase';
 import {
   AppSettings,
   Exercise,
@@ -15,6 +25,11 @@ import {
   UserState,
 } from './types/grammar';
 import { ApkUpdateInfo, checkForApkUpdate, dismissApkUpdate } from './utils/apkUpdateCheck';
+import {
+  KnownKanjiCache,
+  loadCachedKnownKanji,
+  subscribeKnownKanji,
+} from './utils/knownKanjiSync';
 import {
   checkOtaUpdate,
   initOfflineFirstOtaUpdater,
@@ -42,6 +57,11 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [otaUpdate, setOtaUpdate] = useState<OtaCheckResult | null>(null);
   const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [knownKanjiCache, setKnownKanjiCache] = useState<KnownKanjiCache>(() => loadCachedKnownKanji());
+  const [forceRevealAll, setForceRevealAll] = useState(false);
+
+  const knownKanjiSet = useMemo(() => new Set(knownKanjiCache.kanji), [knownKanjiCache.kanji]);
 
   useEffect(() => {
     saveUserState(state);
@@ -50,6 +70,27 @@ export function App() {
   useEffect(() => {
     applyColorScheme(state.settings.colorScheme);
   }, [state.settings.colorScheme]);
+
+  // Firebase Auth & shared knownKanji Firestore listener
+  useEffect(() => {
+    let unsubKanji: (() => void) | null = null;
+    const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
+      setUser(nextUser);
+      if (unsubKanji) {
+        unsubKanji();
+        unsubKanji = null;
+      }
+      if (nextUser) {
+        unsubKanji = subscribeKnownKanji(nextUser.uid, (cache) => {
+          setKnownKanjiCache(cache);
+        });
+      }
+    });
+    return () => {
+      unsubAuth();
+      if (unsubKanji) unsubKanji();
+    };
+  }, []);
 
   // Sync theme changes across tabs
   useEffect(() => {
@@ -60,6 +101,9 @@ export function App() {
           ...prev,
           settings: { ...prev.settings, colorScheme: next },
         }));
+      }
+      if (e.key === 'known_kanji_cache') {
+        setKnownKanjiCache(loadCachedKnownKanji());
       }
     };
     window.addEventListener('storage', onStorage);
@@ -139,175 +183,208 @@ export function App() {
     return ota.message;
   };
 
-  return (
-    <div className="app-shell">
-      <header className="app-header">
-        <button
-          type="button"
-          className="brand-btn"
-          onClick={() => {
-            setActiveSession(null);
-            setTab('home');
-          }}
-        >
-          <span className="hanko-logo" aria-hidden="true">文</span>
-          <span className="brand-name">Bunpou-Trainer</span>
-        </button>
+  const handleSignInEmail = async (email: string, pass: string, isRegister: boolean) => {
+    if (isRegister) {
+      await createUserWithEmailAndPassword(auth, email, pass);
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+  };
 
-        <nav className="header-nav-desktop" aria-label="Hauptnavigation">
+  const handleSignInGoogle = async () => {
+    await signInWithPopup(auth, googleProvider);
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+  };
+
+  const kanjiCtx = useMemo(
+    () => ({
+      knownKanjiSet,
+      unknownKanjiMode: state.settings.unknownKanjiMode,
+      forceRevealAll,
+    }),
+    [knownKanjiSet, state.settings.unknownKanjiMode, forceRevealAll],
+  );
+
+  return (
+    <KnownKanjiContext.Provider value={kanjiCtx}>
+      <div className="app-shell">
+        <header className="app-header">
           <button
             type="button"
-            className={`nav-item ${!activeSession && tab === 'home' ? 'active' : ''}`}
+            className="brand-btn"
             onClick={() => {
               setActiveSession(null);
               setTab('home');
             }}
           >
-            <Home size={17} /> Start
+            <span className="hanko-logo" aria-hidden="true">文</span>
+            <span className="brand-name">Bunpou-Trainer</span>
           </button>
-          <button
-            type="button"
-            className={`nav-item ${!activeSession && tab === 'library' ? 'active' : ''}`}
-            onClick={() => {
-              setActiveSession(null);
-              setTab('library');
+
+          <nav className="header-nav-desktop" aria-label="Hauptnavigation">
+            <button
+              type="button"
+              className={`nav-item ${!activeSession && tab === 'home' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveSession(null);
+                setTab('home');
+              }}
+            >
+              <Home size={17} /> Start
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${!activeSession && tab === 'library' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveSession(null);
+                setTab('library');
+              }}
+            >
+              <BookOpen size={17} /> Themen
+            </button>
+          </nav>
+
+          <div className="header-actions">
+            <button
+              type="button"
+              className="pill-toggle"
+              aria-pressed={forceRevealAll}
+              onClick={() => setForceRevealAll((v) => !v)}
+              title="Alle Furigana kurz einblenden"
+            >
+              あ {forceRevealAll ? 'Alle an' : 'Furigana'}
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Einstellungen öffnen"
+            >
+              <Settings size={18} />
+            </button>
+          </div>
+        </header>
+
+        <main className="app-main">
+          <UpdateBanner
+            otaUpdate={otaUpdate}
+            apkUpdate={apkUpdate}
+            onDismissApk={() => {
+              if (apkUpdate) dismissApkUpdate(apkUpdate.versionKey);
+              setApkUpdate(null);
             }}
-          >
-            <BookOpen size={17} /> Themen
-          </button>
-        </nav>
+          />
 
-        <div className="header-actions">
-          <button
-            type="button"
-            className="pill-toggle"
-            aria-pressed={state.settings.furiganaEnabled}
-            onClick={() => updateSettings({ furiganaEnabled: !state.settings.furiganaEnabled })}
-            title="Furigana umschalten"
-          >
-            あ Furigana
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setSettingsOpen(true)}
-            aria-label="Einstellungen öffnen"
-          >
-            <Settings size={18} />
-          </button>
-        </div>
-      </header>
+          {activeSession ? (
+            <SessionView
+              exercises={activeSession.exercises}
+              showFurigana={state.settings.furiganaEnabled}
+              romajiEnabled={state.settings.romajiConverterEnabled}
+              onResult={handleExerciseResult}
+              onOpenGrammar={setSelectedGrammar}
+              onExit={() => setActiveSession(null)}
+              onRestart={() => startSession(activeSession.config)}
+            />
+          ) : tab === 'home' ? (
+            <HomeView
+              state={state}
+              onChangeLevel={(lvl) => updateSettings({ levelFilter: lvl })}
+              onStartDaily={() =>
+                startSession({
+                  mode: 'daily',
+                  levelFilter: state.settings.levelFilter,
+                  count: state.settings.dailyGoal,
+                })
+              }
+              onStartQuick5={() =>
+                startSession({
+                  mode: 'quick5',
+                  levelFilter: state.settings.levelFilter,
+                  count: 5,
+                })
+              }
+              onStartWeak={() =>
+                startSession({
+                  mode: 'weak',
+                  levelFilter: state.settings.levelFilter,
+                  count: 8,
+                })
+              }
+              onStartCategory={(categoryId) =>
+                startSession({
+                  mode: 'category',
+                  levelFilter: state.settings.levelFilter,
+                  categoryId,
+                  count: 6,
+                })
+              }
+            />
+          ) : (
+            <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
+          )}
+        </main>
 
-      <main className="app-main">
-        <UpdateBanner
-          otaUpdate={otaUpdate}
-          apkUpdate={apkUpdate}
-          onDismissApk={() => {
-            if (apkUpdate) dismissApkUpdate(apkUpdate.versionKey);
-            setApkUpdate(null);
-          }}
+        {!activeSession && (
+          <nav className="bottom-nav" aria-label="Navigation">
+            <button
+              type="button"
+              className={`nav-item ${tab === 'home' ? 'active' : ''}`}
+              onClick={() => setTab('home')}
+            >
+              <Home size={20} />
+              <span>Start</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${tab === 'library' ? 'active' : ''}`}
+              onClick={() => setTab('library')}
+            >
+              <BookOpen size={20} />
+              <span>Themen</span>
+            </button>
+          </nav>
+        )}
+
+        <GrammarDetailDialog
+          grammar={selectedGrammar}
+          showFurigana={state.settings.furiganaEnabled}
+          onClose={() => setSelectedGrammar(null)}
+          onPracticeTopic={(topicId) =>
+            startSession({
+              mode: 'topic',
+              levelFilter: 'all',
+              topicId,
+              count: 4,
+            })
+          }
         />
 
-        {activeSession ? (
-          <SessionView
-            exercises={activeSession.exercises}
-            showFurigana={state.settings.furiganaEnabled}
-            romajiEnabled={state.settings.romajiConverterEnabled}
-            onResult={handleExerciseResult}
-            onOpenGrammar={setSelectedGrammar}
-            onExit={() => setActiveSession(null)}
-            onRestart={() => startSession(activeSession.config)}
-          />
-        ) : tab === 'home' ? (
-          <HomeView
-            state={state}
-            onChangeLevel={(lvl) => updateSettings({ levelFilter: lvl })}
-            onStartDaily={() =>
-              startSession({
-                mode: 'daily',
-                levelFilter: state.settings.levelFilter,
-                count: state.settings.dailyGoal,
-              })
+        <SettingsDialog
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          settings={state.settings}
+          onUpdateSettings={updateSettings}
+          onExportBackup={handleExportBackup}
+          onImportBackup={handleImportBackup}
+          onResetProgress={() => {
+            if (window.confirm('Gesamten Lernfortschritt wirklich zurücksetzen?')) {
+              setState(resetUserState());
+              setSettingsOpen(false);
             }
-            onStartQuick5={() =>
-              startSession({
-                mode: 'quick5',
-                levelFilter: state.settings.levelFilter,
-                count: 5,
-              })
-            }
-            onStartWeak={() =>
-              startSession({
-                mode: 'weak',
-                levelFilter: state.settings.levelFilter,
-                count: 8,
-              })
-            }
-            onStartCategory={(categoryId) =>
-              startSession({
-                mode: 'category',
-                levelFilter: state.settings.levelFilter,
-                categoryId,
-                count: 6,
-              })
-            }
-          />
-        ) : (
-          <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
-        )}
-      </main>
-
-      {!activeSession && (
-        <nav className="bottom-nav" aria-label="Navigation">
-          <button
-            type="button"
-            className={`nav-item ${tab === 'home' ? 'active' : ''}`}
-            onClick={() => setTab('home')}
-          >
-            <Home size={20} />
-            <span>Start</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${tab === 'library' ? 'active' : ''}`}
-            onClick={() => setTab('library')}
-          >
-            <BookOpen size={20} />
-            <span>Themen</span>
-          </button>
-        </nav>
-      )}
-
-      <GrammarDetailDialog
-        grammar={selectedGrammar}
-        showFurigana={state.settings.furiganaEnabled}
-        onClose={() => setSelectedGrammar(null)}
-        onPracticeTopic={(topicId) =>
-          startSession({
-            mode: 'topic',
-            levelFilter: 'all',
-            topicId,
-            count: 4,
-          })
-        }
-      />
-
-      <SettingsDialog
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        settings={state.settings}
-        onUpdateSettings={updateSettings}
-        onExportBackup={handleExportBackup}
-        onImportBackup={handleImportBackup}
-        onResetProgress={() => {
-          if (window.confirm('Gesamten Lernfortschritt wirklich zurücksetzen?')) {
-            setState(resetUserState());
-            setSettingsOpen(false);
-          }
-        }}
-        onCheckUpdates={handleCheckUpdates}
-      />
-    </div>
+          }}
+          onCheckUpdates={handleCheckUpdates}
+          user={user}
+          knownKanjiCount={knownKanjiCache.kanji.length}
+          knownKanjiUpdatedAt={knownKanjiCache.updatedAt}
+          onSignInEmail={handleSignInEmail}
+          onSignInGoogle={handleSignInGoogle}
+          onSignOut={handleSignOut}
+        />
+      </div>
+    </KnownKanjiContext.Provider>
   );
 }
 

@@ -32,6 +32,7 @@ export function createDefaultState(): UserState {
     totalCorrect: 0,
     settings: {
       furiganaEnabled: true,
+      unknownKanjiMode: 'furigana',
       romajiConverterEnabled: true,
       dailyGoal: 8,
       levelFilter: 'all',

@@ -125,8 +125,11 @@ export interface DailyStats {
 
 export type ColorSchemePreference = 'system' | 'light' | 'dark';
 
+export type UnknownKanjiMode = 'furigana' | 'hiragana' | 'all_furigana';
+
 export interface AppSettings {
   furiganaEnabled: boolean;
+  unknownKanjiMode: UnknownKanjiMode;
   romajiConverterEnabled: boolean;
   dailyGoal: number;
   levelFilter: 'all' | JlptLevel;

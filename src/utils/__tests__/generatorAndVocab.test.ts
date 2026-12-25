@@ -72,3 +72,28 @@ describe('vocabKnowledge', () => {
     expect(partitionVocabHints(hints, map, 'off').visible).toHaveLength(0);
   });
 });
+
+import { EXERCISES } from '../../data';
+import { buildSession } from '../sessionEngine';
+
+describe('semantic safety & 100% generator takeover', () => {
+  it('never generates absurd combos like wanting to forget a wallet', () => {
+    const forbiddenForAccidental = ['n5-tai', 'n5-tsumori', 'n4-te-oku', 'n4-te-miru', 'n4-volitional'];
+    for (const gid of forbiddenForAccidental) {
+      for (let i = 0; i < 40; i += 1) {
+        const ex = generateExerciseForGrammar(gid);
+        expect(ex).not.toBeNull();
+        const text = JSON.stringify(ex);
+        expect(text).not.toContain('財布');
+        expect(text).not.toContain('なくす');
+      }
+    }
+  });
+
+  it('takes over 100% once all static exercises are completed', () => {
+    const allStaticIds = EXERCISES.map((e) => e.id);
+    const session = buildSession({ mode: 'daily', levelFilter: 'all', count: 8 }, {}, [], allStaticIds);
+    expect(session.length).toBe(8);
+    expect(session.every((ex) => ex.isGenerated === true)).toBe(true);
+  });
+});

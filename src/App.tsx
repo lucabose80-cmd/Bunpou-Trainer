@@ -8,7 +8,7 @@ import {
   signOut,
   User,
 } from 'firebase/auth';
-import { BookOpen, Home, Settings } from 'lucide-react';
+import { BookOpen, Home, Languages, Settings } from 'lucide-react';
 import { GrammarDetailDialog } from './components/GrammarDetailDialog';
 import { HomeView } from './components/HomeView';
 import { KnownKanjiContext } from './components/JapaneseText';
@@ -16,6 +16,7 @@ import { LibraryView } from './components/LibraryView';
 import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
+import { VocabView } from './components/VocabView';
 import { auth, googleProvider } from './firebase';
 import {
   AppSettings,
@@ -30,6 +31,11 @@ import {
   loadCachedKnownKanji,
   subscribeKnownKanji,
 } from './utils/knownKanjiSync';
+import {
+  mergeRemoteKnownVocab,
+  scheduleKnownVocabSync,
+  subscribeKnownVocab,
+} from './utils/knownVocabSync';
 import {
   checkOtaUpdate,
   initOfflineFirstOtaUpdater,
@@ -53,7 +59,7 @@ import {
   setVocabKnownManual,
 } from './utils/vocabKnowledge';
 
-type Tab = 'home' | 'library';
+type Tab = 'home' | 'library' | 'vocab';
 
 export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
@@ -79,26 +85,43 @@ export function App() {
     applyColorScheme(state.settings.colorScheme);
   }, [state.settings.colorScheme]);
 
-  // Firebase Auth & shared knownKanji Firestore listener
+  // Firebase Auth & shared knownKanji + knownVocab Firestore listeners
   useEffect(() => {
     let unsubKanji: (() => void) | null = null;
+    let unsubVocab: (() => void) | null = null;
     const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       if (unsubKanji) {
         unsubKanji();
         unsubKanji = null;
       }
+      if (unsubVocab) {
+        unsubVocab();
+        unsubVocab = null;
+      }
       if (nextUser) {
         unsubKanji = subscribeKnownKanji(nextUser.uid, (cache) => {
           setKnownKanjiCache(cache);
+        });
+        unsubVocab = subscribeKnownVocab(nextUser.uid, (payload) => {
+          setState((prev) => ({
+            ...prev,
+            vocabKnowledge: mergeRemoteKnownVocab(prev.vocabKnowledge, payload),
+          }));
         });
       }
     });
     return () => {
       unsubAuth();
       if (unsubKanji) unsubKanji();
+      if (unsubVocab) unsubVocab();
     };
   }, []);
+
+  // Debounced sync of vocabKnowledge to users/{uid}/shared/knownVocab
+  useEffect(() => {
+    scheduleKnownVocabSync(user?.uid ?? null, state.vocabKnowledge);
+  }, [user?.uid, state.vocabKnowledge]);
 
   // Sync theme changes across tabs
   useEffect(() => {
@@ -165,10 +188,15 @@ export function App() {
 
   const startSession = useCallback(
     (config: SessionConfig) => {
-      const exercises = buildSession(config, state.progress, state.recentExerciseIds);
+      const exercises = buildSession(
+        config,
+        state.progress,
+        state.recentExerciseIds,
+        state.completedStaticIds,
+      );
       setActiveSession({ config, exercises });
     },
-    [state.progress, state.recentExerciseIds],
+    [state.progress, state.recentExerciseIds, state.completedStaticIds],
   );
 
   const handleExerciseResult = useCallback(
@@ -306,6 +334,16 @@ export function App() {
             >
               <BookOpen size={17} /> Themen
             </button>
+            <button
+              type="button"
+              className={`nav-item ${!activeSession && tab === 'vocab' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveSession(null);
+                setTab('vocab');
+              }}
+            >
+              <Languages size={17} /> Vokabeln
+            </button>
           </nav>
 
           <div className="header-actions">
@@ -395,8 +433,15 @@ export function App() {
                 })
               }
             />
-          ) : (
+          ) : tab === 'library' ? (
             <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
+          ) : (
+            <VocabView
+              vocabKnowledge={state.vocabKnowledge}
+              showFurigana={state.settings.furiganaEnabled}
+              onToggleKnown={handleToggleVocabKnown}
+              synced={!!user}
+            />
           )}
         </main>
 
@@ -417,6 +462,14 @@ export function App() {
             >
               <BookOpen size={20} />
               <span>Themen</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${tab === 'vocab' ? 'active' : ''}`}
+              onClick={() => setTab('vocab')}
+            >
+              <Languages size={20} />
+              <span>Vokabeln</span>
             </button>
           </nav>
         )}

@@ -73,10 +73,12 @@ export function buildSession(
   config: SessionConfig,
   progressMap: Record<string, GrammarProgress>,
   recentExerciseIds: string[] = [],
+  completedStaticIds: string[] = [],
   allGrammar = GRAMMAR_POINTS,
   allExercises = EXERCISES,
 ): Exercise[] {
   const targetCount = config.count ?? (config.mode === 'quick5' ? 5 : 8);
+  const completedSet = new Set(completedStaticIds);
   const recentSet = new Set(recentExerciseIds.slice(-18));
   const now = Date.now();
 
@@ -118,38 +120,42 @@ export function buildSession(
     avoidType: ExerciseType | null,
     preferGenerated: boolean,
   ): Exercise | null => {
-    if (preferGenerated) {
+    const uncompletedStatic = (exercisesByGrammar.get(grammarId) ?? []).filter(
+      (ex) => !usedExerciseIds.has(ex.id) && !completedSet.has(ex.id),
+    );
+
+    // 100% generator takeover once all curated static cards for this grammar point are completed
+    if (uncompletedStatic.length === 0 || preferGenerated) {
       const preferredType = avoidType === 'cloze' ? 'translate' : 'cloze';
       const gen = generateExerciseForGrammar(grammarId, preferredType);
       if (gen) return gen;
     }
 
-    const pool = (exercisesByGrammar.get(grammarId) ?? []).filter(
-      (ex) => !usedExerciseIds.has(ex.id),
-    );
-    const freshPool = pool.filter((ex) => !recentSet.has(ex.id));
+    const freshPool = uncompletedStatic.filter((ex) => !recentSet.has(ex.id));
+    const basePool = freshPool.length > 0 ? freshPool : uncompletedStatic;
+    if (basePool.length === 0) return generateExerciseForGrammar(grammarId);
 
-    // If all static cards were recently seen, generate a fresh one instead of repeating!
-    if (freshPool.length === 0) {
-      const gen = generateExerciseForGrammar(grammarId);
-      if (gen) return gen;
-    }
-
-    if (pool.length === 0) return generateExerciseForGrammar(grammarId);
-
-    const basePool = freshPool.length > 0 ? freshPool : pool;
     const diffTypePool = avoidType ? basePool.filter((ex) => ex.type !== avoidType) : basePool;
     const finalPool = diffTypePool.length > 0 ? diffTypePool : basePool;
-
     return shuffle(finalPool)[0];
   };
 
-  // Topic mode: mix static + generated exercises for that single topic
+  // Topic mode: mix unseen static + generated (100% generated once topic static cards are done)
   if (config.mode === 'topic' && config.topicId) {
-    const topicExercises = shuffle(exercisesByGrammar.get(config.topicId) ?? []);
-    const gen = generateExerciseForGrammar(config.topicId);
-    const combined = gen ? [...topicExercises.slice(0, Math.max(1, targetCount - 1)), gen] : topicExercises;
-    return arrangeAntiRepetition(combined.slice(0, Math.min(targetCount, combined.length)));
+    const uncompleted = shuffle(
+      (exercisesByGrammar.get(config.topicId) ?? []).filter((ex) => !completedSet.has(ex.id)),
+    );
+    const chosenTopic: Exercise[] = uncompleted.slice(0, targetCount);
+    while (chosenTopic.length < targetCount) {
+      const prevType = chosenTopic.length > 0 ? chosenTopic[chosenTopic.length - 1].type : undefined;
+      const gen = generateExerciseForGrammar(
+        config.topicId,
+        prevType === 'cloze' ? 'translate' : 'cloze',
+      );
+      if (!gen) break;
+      chosenTopic.push(gen);
+    }
+    return arrangeAntiRepetition(chosenTopic);
   }
 
   const weakOrDue = shuffle(
@@ -251,12 +257,18 @@ export function recordExerciseResult(
     exerciseId,
   ].slice(-30);
 
+  const completedStaticIds =
+    !exerciseId.startsWith('gen-') && !state.completedStaticIds.includes(exerciseId)
+      ? [...state.completedStaticIds, exerciseId]
+      : state.completedStaticIds;
+
   return {
     ...state,
     progress: {
       ...state.progress,
       [grammarId]: updatedProgress,
     },
+    completedStaticIds,
     recentExerciseIds,
     streakDays,
     lastActiveDate: today,

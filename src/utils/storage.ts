@@ -21,6 +21,7 @@ export function createDefaultState(): UserState {
     version: 1,
     progress: {},
     vocabKnowledge: {},
+    completedStaticIds: [],
     recentExerciseIds: [],
     streakDays: 0,
     lastActiveDate: null,
@@ -74,6 +75,7 @@ export function loadUserState(): UserState {
       ...parsed,
       progress: parsed.progress ?? {},
       vocabKnowledge: parsed.vocabKnowledge ?? {},
+      completedStaticIds: Array.isArray(parsed.completedStaticIds) ? parsed.completedStaticIds : [],
       recentExerciseIds: Array.isArray(parsed.recentExerciseIds) ? parsed.recentExerciseIds : [],
       todayStats: parsed.todayStats ?? defaults.todayStats,
       settings: {

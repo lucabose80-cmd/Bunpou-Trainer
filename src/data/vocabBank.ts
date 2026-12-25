@@ -10,6 +10,20 @@ export interface VocabItem {
   level: JlptLevel;
 }
 
+export type ActionTag =
+  | 'desirable'
+  | 'plan'
+  | 'habit'
+  | 'skill'
+  | 'experience'
+  | 'tryable'
+  | 'preparable'
+  | 'accidental'
+  | 'prohibitable'
+  | 'requestable'
+  | 'continuous'
+  | 'must';
+
 export interface ActionFrame {
   id: string;
   verb: VerbInput;
@@ -19,7 +33,11 @@ export interface ActionFrame {
   presentDe: string;
   pastDe: string;
   level: JlptLevel;
+  tags: ActionTag[];
+  validPlaces: string[];
 }
+
+export type AdjTag = 'changeable' | 'observable' | 'positive' | 'negative';
 
 export interface AdjFrame {
   id: string;
@@ -27,6 +45,30 @@ export interface AdjFrame {
   subject: VocabItem;
   de: string;
   level: JlptLevel;
+  tags: AdjTag[];
+}
+
+export interface PassiveScenario {
+  id: string;
+  agentJp: string;
+  agentRuby: string;
+  agentKana: string;
+  agentDe: string;
+  verb: VerbInput;
+  passiveDe: string;
+}
+
+export interface FavorScenario {
+  id: string;
+  giverJp: string;
+  giverRuby: string;
+  giverKana: string;
+  giverDe: string;
+  verb: VerbInput;
+  objectJp: string;
+  objectRuby: string;
+  objectKana: string;
+  favorDe: string;
 }
 
 export const PLACE_ITEMS: VocabItem[] = [
@@ -38,6 +80,8 @@ export const PLACE_ITEMS: VocabItem[] = [
   { id: 'school', jp: '学校', ruby: '学校[がっこう]', reading: 'がっこう', de: 'Schule', level: 'N5' },
   { id: 'restaurant', jp: 'レストラン', ruby: 'レストラン', reading: 'れすとらん', de: 'Restaurant', level: 'N5' },
 ];
+
+export const PLACE_BY_ID = new Map<string, VocabItem>(PLACE_ITEMS.map((p) => [p.id, p]));
 
 export const TIME_ITEMS: VocabItem[] = [
   { id: 'today', jp: '今日', ruby: '今日[きょう]', reading: 'きょう', de: 'heute', level: 'N5' },
@@ -67,6 +111,15 @@ const V = {
   matsu: { dict: '待つ', kana: 'まつ', ruby: '待[ま]つ', verbClass: 'godan' } as VerbInput,
   wasureru: { dict: '忘れる', kana: 'わすれる', ruby: '忘[わす]れる', verbClass: 'ichidan' } as VerbInput,
   yoyaku: { dict: '予約する', kana: 'よやくする', ruby: '予約[よやく]する', verbClass: 'suru' } as VerbInput,
+  nakusu: { dict: 'なくす', kana: 'なくす', ruby: 'なくす', verbClass: 'godan' } as VerbInput,
+  homeru: { dict: 'ほめる', kana: 'ほめる', ruby: 'ほめる', verbClass: 'ichidan' } as VerbInput,
+  warau: { dict: '笑う', kana: 'わらう', ruby: '笑[わら]う', verbClass: 'godan' } as VerbInput,
+  yobu: { dict: '呼ぶ', kana: 'よぶ', ruby: '呼[よ]ぶ', verbClass: 'godan' } as VerbInput,
+  sasou: { dict: '誘う', kana: 'さそう', ruby: '誘[さそ]う', verbClass: 'godan' } as VerbInput,
+  tetsudau: { dict: '手伝う', kana: 'てつだう', ruby: '手伝[てつだ]う', verbClass: 'godan' } as VerbInput,
+  oshieru: { dict: '教える', kana: 'おしえる', ruby: '教[おし]える', verbClass: 'ichidan' } as VerbInput,
+  kasu: { dict: '貸す', kana: 'かす', ruby: '貸[か]す', verbClass: 'godan' } as VerbInput,
+  tsukuru: { dict: '作る', kana: 'つくる', ruby: '作[つく]る', verbClass: 'godan' } as VerbInput,
 };
 
 const OBJ: Record<string, VocabItem> = {
@@ -90,51 +143,71 @@ const OBJ: Record<string, VocabItem> = {
   japan: { id: 'japan', jp: '日本', ruby: '日本[にほん]', reading: 'にほん', de: 'Japan', level: 'N5' },
   hotel: { id: 'hotel', jp: 'ホテル', ruby: 'ホテル', reading: 'ほてる', de: 'Hotel', level: 'N4' },
   wallet: { id: 'wallet', jp: '財布', ruby: '財布[さいふ]', reading: 'さいふ', de: 'Geldbeutel', level: 'N4' },
+  key: { id: 'key', jp: '鍵', ruby: '鍵[かぎ]', reading: 'かぎ', de: 'Schlüssel', level: 'N4' },
 };
 
 export const ACTION_FRAMES: ActionFrame[] = [
-  { id: 'eat-ramen', verb: V.taberu, particle: 'を', object: OBJ.ramen, infinitiveDe: 'Ramen essen', presentDe: 'esse Ramen', pastDe: 'habe Ramen gegessen', level: 'N5' },
-  { id: 'eat-sushi', verb: V.taberu, particle: 'を', object: OBJ.sushi, infinitiveDe: 'Sushi essen', presentDe: 'esse Sushi', pastDe: 'habe Sushi gegessen', level: 'N5' },
-  { id: 'eat-cake', verb: V.taberu, particle: 'を', object: OBJ.cake, infinitiveDe: 'Kuchen essen', presentDe: 'esse Kuchen', pastDe: 'habe Kuchen gegessen', level: 'N5' },
-  { id: 'drink-coffee', verb: V.nomu, particle: 'を', object: OBJ.coffee, infinitiveDe: 'Kaffee trinken', presentDe: 'trinke Kaffee', pastDe: 'habe Kaffee getrunken', level: 'N5' },
-  { id: 'drink-tea', verb: V.nomu, particle: 'を', object: OBJ.tea, infinitiveDe: 'Tee trinken', presentDe: 'trinke Tee', pastDe: 'habe Tee getrunken', level: 'N5' },
-  { id: 'drink-water', verb: V.nomu, particle: 'を', object: OBJ.water, infinitiveDe: 'Wasser trinken', presentDe: 'trinke Wasser', pastDe: 'habe Wasser getrunken', level: 'N5' },
-  { id: 'read-book', verb: V.yomu, particle: 'を', object: OBJ.book, infinitiveDe: 'ein Buch lesen', presentDe: 'lese ein Buch', pastDe: 'habe ein Buch gelesen', level: 'N5' },
-  { id: 'read-kanji', verb: V.yomu, particle: 'を', object: OBJ.kanji, infinitiveDe: 'Kanji lesen', presentDe: 'lese Kanji', pastDe: 'habe Kanji gelesen', level: 'N4' },
-  { id: 'watch-movie', verb: V.miru, particle: 'を', object: OBJ.movie, infinitiveDe: 'einen Film sehen', presentDe: 'sehe einen Film', pastDe: 'habe einen Film gesehen', level: 'N5' },
-  { id: 'write-letter', verb: V.kaku, particle: 'を', object: OBJ.letter, infinitiveDe: 'einen Brief schreiben', presentDe: 'schreibe einen Brief', pastDe: 'habe einen Brief geschrieben', level: 'N5' },
-  { id: 'write-report', verb: V.kaku, particle: 'を', object: OBJ.report, infinitiveDe: 'einen Bericht schreiben', presentDe: 'schreibe einen Bericht', pastDe: 'habe einen Bericht geschrieben', level: 'N4' },
-  { id: 'buy-book', verb: V.kau, particle: 'を', object: OBJ.book, infinitiveDe: 'ein Buch kaufen', presentDe: 'kaufe ein Buch', pastDe: 'habe ein Buch gekauft', level: 'N5' },
-  { id: 'buy-ticket', verb: V.kau, particle: 'を', object: OBJ.ticket, infinitiveDe: 'ein Ticket kaufen', presentDe: 'kaufe ein Ticket', pastDe: 'habe ein Ticket gekauft', level: 'N4' },
-  { id: 'study-jp', verb: V.benkyou, particle: 'を', object: OBJ.japanese, infinitiveDe: 'Japanisch lernen', presentDe: 'lerne Japanisch', pastDe: 'habe Japanisch gelernt', level: 'N5' },
-  { id: 'study-kanji', verb: V.benkyou, particle: 'を', object: OBJ.kanji, infinitiveDe: 'Kanji lernen', presentDe: 'lerne Kanji', pastDe: 'habe Kanji gelernt', level: 'N4' },
-  { id: 'go-tokyo', verb: V.iku, particle: 'へ', object: OBJ.tokyo, infinitiveDe: 'nach Tokio fahren', presentDe: 'fahre nach Tokio', pastDe: 'bin nach Tokio gefahren', level: 'N5' },
-  { id: 'go-kyoto', verb: V.iku, particle: 'へ', object: OBJ.kyoto, infinitiveDe: 'nach Kyoto fahren', presentDe: 'fahre nach Kyoto', pastDe: 'bin nach Kyoto gefahren', level: 'N5' },
-  { id: 'go-japan', verb: V.iku, particle: 'へ', object: OBJ.japan, infinitiveDe: 'nach Japan reisen', presentDe: 'reise nach Japan', pastDe: 'bin nach Japan gereist', level: 'N5' },
-  { id: 'come-home', verb: V.kuru, particle: '', infinitiveDe: 'kommen', presentDe: 'komme', pastDe: 'bin gekommen', level: 'N5' },
-  { id: 'speak-jp', verb: V.hanasu, particle: 'を', object: OBJ.japanese, infinitiveDe: 'Japanisch sprechen', presentDe: 'spreche Japanisch', pastDe: 'habe Japanisch gesprochen', level: 'N5' },
-  { id: 'listen-music', verb: V.kiku, particle: 'を', object: OBJ.music, infinitiveDe: 'Musik hören', presentDe: 'höre Musik', pastDe: 'habe Musik gehört', level: 'N5' },
-  { id: 'take-photo', verb: V.toru, particle: 'を', object: OBJ.photo, infinitiveDe: 'ein Foto machen', presentDe: 'mache ein Foto', pastDe: 'habe ein Foto gemacht', level: 'N5' },
-  { id: 'swim', verb: V.oyogu, particle: '', infinitiveDe: 'schwimmen', presentDe: 'schwimme', pastDe: 'bin geschwommen', level: 'N5' },
-  { id: 'wake-up', verb: V.okiru, particle: '', infinitiveDe: 'aufstehen', presentDe: 'stehe auf', pastDe: 'bin aufgestanden', level: 'N5' },
-  { id: 'sleep', verb: V.neru, particle: '', infinitiveDe: 'schlafen', presentDe: 'schlafe', pastDe: 'habe geschlafen', level: 'N5' },
-  { id: 'return-home', verb: V.kaeru, particle: '', infinitiveDe: 'nach Hause gehen', presentDe: 'gehe nach Hause', pastDe: 'bin nach Hause gegangen', level: 'N5' },
-  { id: 'wait', verb: V.matsu, particle: '', infinitiveDe: 'warten', presentDe: 'warte', pastDe: 'habe gewartet', level: 'N5' },
-  { id: 'forget-wallet', verb: V.wasureru, particle: 'を', object: OBJ.wallet, infinitiveDe: 'den Geldbeutel vergessen', presentDe: 'vergesse den Geldbeutel', pastDe: 'habe den Geldbeutel vergessen', level: 'N4' },
-  { id: 'reserve-hotel', verb: V.yoyaku, particle: 'を', object: OBJ.hotel, infinitiveDe: 'ein Hotel reservieren', presentDe: 'reserviere ein Hotel', pastDe: 'habe ein Hotel reserviert', level: 'N4' },
+  { id: 'eat-ramen', verb: V.taberu, particle: 'を', object: OBJ.ramen, infinitiveDe: 'Ramen essen', presentDe: 'esse Ramen', pastDe: 'habe Ramen gegessen', level: 'N5', tags: ['desirable', 'plan', 'experience', 'tryable', 'continuous'], validPlaces: ['restaurant'] },
+  { id: 'eat-sushi', verb: V.taberu, particle: 'を', object: OBJ.sushi, infinitiveDe: 'Sushi essen', presentDe: 'esse Sushi', pastDe: 'habe Sushi gegessen', level: 'N5', tags: ['desirable', 'plan', 'experience', 'tryable', 'continuous'], validPlaces: ['restaurant'] },
+  { id: 'eat-cake', verb: V.taberu, particle: 'を', object: OBJ.cake, infinitiveDe: 'Kuchen essen', presentDe: 'esse Kuchen', pastDe: 'habe Kuchen gegessen', level: 'N5', tags: ['desirable', 'tryable', 'continuous'], validPlaces: ['cafe', 'restaurant'] },
+  { id: 'drink-coffee', verb: V.nomu, particle: 'を', object: OBJ.coffee, infinitiveDe: 'Kaffee trinken', presentDe: 'trinke Kaffee', pastDe: 'habe Kaffee getrunken', level: 'N5', tags: ['desirable', 'habit', 'continuous', 'tryable'], validPlaces: ['cafe', 'restaurant', 'room'] },
+  { id: 'drink-tea', verb: V.nomu, particle: 'を', object: OBJ.tea, infinitiveDe: 'Tee trinken', presentDe: 'trinke Tee', pastDe: 'habe Tee getrunken', level: 'N5', tags: ['desirable', 'habit', 'continuous', 'tryable'], validPlaces: ['cafe', 'restaurant', 'room'] },
+  { id: 'drink-water', verb: V.nomu, particle: 'を', object: OBJ.water, infinitiveDe: 'Wasser trinken', presentDe: 'trinke Wasser', pastDe: 'habe Wasser getrunken', level: 'N5', tags: ['habit', 'must', 'requestable', 'continuous'], validPlaces: ['room', 'park'] },
+  { id: 'read-book', verb: V.yomu, particle: 'を', object: OBJ.book, infinitiveDe: 'ein Buch lesen', presentDe: 'lese ein Buch', pastDe: 'habe ein Buch gelesen', level: 'N5', tags: ['desirable', 'plan', 'habit', 'continuous', 'preparable'], validPlaces: ['library', 'cafe', 'room'] },
+  { id: 'read-kanji', verb: V.yomu, particle: 'を', object: OBJ.kanji, infinitiveDe: 'Kanji lesen', presentDe: 'lese Kanji', pastDe: 'habe Kanji gelesen', level: 'N4', tags: ['skill', 'habit', 'must'], validPlaces: ['library', 'school', 'room'] },
+  { id: 'watch-movie', verb: V.miru, particle: 'を', object: OBJ.movie, infinitiveDe: 'einen Film sehen', presentDe: 'sehe einen Film', pastDe: 'habe einen Film gesehen', level: 'N5', tags: ['desirable', 'plan', 'experience', 'continuous'], validPlaces: ['room'] },
+  { id: 'write-letter', verb: V.kaku, particle: 'を', object: OBJ.letter, infinitiveDe: 'einen Brief schreiben', presentDe: 'schreibe einen Brief', pastDe: 'habe einen Brief geschrieben', level: 'N5', tags: ['desirable', 'plan', 'habit', 'continuous', 'preparable'], validPlaces: ['room', 'cafe', 'library'] },
+  { id: 'write-report', verb: V.kaku, particle: 'を', object: OBJ.report, infinitiveDe: 'einen Bericht schreiben', presentDe: 'schreibe einen Bericht', pastDe: 'habe einen Bericht geschrieben', level: 'N4', tags: ['preparable', 'must', 'plan', 'continuous'], validPlaces: ['library', 'room', 'school'] },
+  { id: 'buy-book', verb: V.kau, particle: 'を', object: OBJ.book, infinitiveDe: 'ein Buch kaufen', presentDe: 'kaufe ein Buch', pastDe: 'habe ein Buch gekauft', level: 'N5', tags: ['desirable', 'plan', 'preparable'], validPlaces: [] },
+  { id: 'buy-ticket', verb: V.kau, particle: 'を', object: OBJ.ticket, infinitiveDe: 'ein Ticket kaufen', presentDe: 'kaufe ein Ticket', pastDe: 'habe ein Ticket gekauft', level: 'N4', tags: ['preparable', 'must', 'plan'], validPlaces: ['station'] },
+  { id: 'study-jp', verb: V.benkyou, particle: 'を', object: OBJ.japanese, infinitiveDe: 'Japanisch lernen', presentDe: 'lerne Japanisch', pastDe: 'habe Japanisch gelernt', level: 'N5', tags: ['desirable', 'plan', 'habit', 'skill', 'must', 'continuous'], validPlaces: ['library', 'school', 'room', 'cafe'] },
+  { id: 'study-kanji', verb: V.benkyou, particle: 'を', object: OBJ.kanji, infinitiveDe: 'Kanji lernen', presentDe: 'lerne Kanji', pastDe: 'habe Kanji gelernt', level: 'N4', tags: ['desirable', 'plan', 'habit', 'skill', 'must', 'continuous'], validPlaces: ['library', 'school', 'room', 'cafe'] },
+  { id: 'go-tokyo', verb: V.iku, particle: 'へ', object: OBJ.tokyo, infinitiveDe: 'nach Tokio fahren', presentDe: 'fahre nach Tokio', pastDe: 'bin nach Tokio gefahren', level: 'N5', tags: ['desirable', 'plan', 'experience', 'tryable'], validPlaces: [] },
+  { id: 'go-kyoto', verb: V.iku, particle: 'へ', object: OBJ.kyoto, infinitiveDe: 'nach Kyoto fahren', presentDe: 'fahre nach Kyoto', pastDe: 'bin nach Kyoto gefahren', level: 'N5', tags: ['desirable', 'plan', 'experience', 'tryable'], validPlaces: [] },
+  { id: 'go-japan', verb: V.iku, particle: 'へ', object: OBJ.japan, infinitiveDe: 'nach Japan reisen', presentDe: 'reise nach Japan', pastDe: 'bin nach Japan gereist', level: 'N5', tags: ['desirable', 'plan', 'experience', 'tryable'], validPlaces: [] },
+  { id: 'come-home', verb: V.kuru, particle: '', infinitiveDe: 'kommen', presentDe: 'komme', pastDe: 'bin gekommen', level: 'N5', tags: ['requestable', 'must'], validPlaces: [] },
+  { id: 'speak-jp', verb: V.hanasu, particle: 'を', object: OBJ.japanese, infinitiveDe: 'Japanisch sprechen', presentDe: 'spreche Japanisch', pastDe: 'habe Japanisch gesprochen', level: 'N5', tags: ['skill', 'habit', 'desirable', 'tryable'], validPlaces: ['school', 'cafe'] },
+  { id: 'listen-music', verb: V.kiku, particle: 'を', object: OBJ.music, infinitiveDe: 'Musik hören', presentDe: 'höre Musik', pastDe: 'habe Musik gehört', level: 'N5', tags: ['desirable', 'habit', 'continuous'], validPlaces: ['room', 'park'] },
+  { id: 'take-photo', verb: V.toru, particle: 'を', object: OBJ.photo, infinitiveDe: 'ein Foto machen', presentDe: 'mache ein Foto', pastDe: 'habe ein Foto gemacht', level: 'N5', tags: ['desirable', 'tryable', 'prohibitable', 'requestable'], validPlaces: ['park', 'station'] },
+  { id: 'swim', verb: V.oyogu, particle: '', infinitiveDe: 'schwimmen', presentDe: 'schwimme', pastDe: 'bin geschwommen', level: 'N5', tags: ['skill', 'desirable', 'experience', 'habit'], validPlaces: [] },
+  { id: 'wake-up', verb: V.okiru, particle: '', infinitiveDe: 'aufstehen', presentDe: 'stehe auf', pastDe: 'bin aufgestanden', level: 'N5', tags: ['habit', 'must', 'requestable'], validPlaces: [] },
+  { id: 'sleep', verb: V.neru, particle: '', infinitiveDe: 'schlafen', presentDe: 'schlafe', pastDe: 'habe geschlafen', level: 'N5', tags: ['desirable', 'habit', 'must'], validPlaces: [] },
+  { id: 'return-home', verb: V.kaeru, particle: '', infinitiveDe: 'nach Hause gehen', presentDe: 'gehe nach Hause', pastDe: 'bin nach Hause gegangen', level: 'N5', tags: ['plan', 'must', 'requestable'], validPlaces: [] },
+  { id: 'wait', verb: V.matsu, particle: '', infinitiveDe: 'warten', presentDe: 'warte', pastDe: 'habe gewartet', level: 'N5', tags: ['requestable', 'must'], validPlaces: ['station', 'cafe', 'park'] },
+  // Strictly accidental / prohibitable — NEVER desirable, plan, tryable, or preparable!
+  { id: 'forget-wallet', verb: V.wasureru, particle: 'を', object: OBJ.wallet, infinitiveDe: 'den Geldbeutel vergessen', presentDe: 'vergesse den Geldbeutel', pastDe: 'habe den Geldbeutel vergessen', level: 'N4', tags: ['accidental', 'prohibitable'], validPlaces: [] },
+  { id: 'lose-key', verb: V.nakusu, particle: 'を', object: OBJ.key, infinitiveDe: 'den Schlüssel verlieren', presentDe: 'verliere den Schlüssel', pastDe: 'habe den Schlüssel verloren', level: 'N4', tags: ['accidental', 'prohibitable'], validPlaces: [] },
+  { id: 'forget-ticket', verb: V.wasureru, particle: 'を', object: OBJ.ticket, infinitiveDe: 'das Ticket vergessen', presentDe: 'vergesse das Ticket', pastDe: 'habe das Ticket vergessen', level: 'N4', tags: ['accidental', 'prohibitable'], validPlaces: [] },
+  { id: 'reserve-hotel', verb: V.yoyaku, particle: 'を', object: OBJ.hotel, infinitiveDe: 'ein Hotel reservieren', presentDe: 'reserviere ein Hotel', pastDe: 'habe ein Hotel reserviert', level: 'N4', tags: ['preparable', 'must', 'plan'], validPlaces: [] },
+];
+
+export const PASSIVE_SCENARIOS: PassiveScenario[] = [
+  { id: 'praise-teacher', agentJp: '先生', agentRuby: '先生[せんせい]', agentKana: 'せんせい', agentDe: 'vom Lehrer', verb: V.homeru, passiveDe: 'Ich wurde vom Lehrer gelobt.' },
+  { id: 'ask-friend', agentJp: '友達', agentRuby: '友達[ともだち]', agentKana: 'ともだち', agentDe: 'von einem Freund', verb: V.kiku, passiveDe: 'Ich wurde von einem Freund gefragt.' },
+  { id: 'laugh-brother', agentJp: '兄', agentRuby: '兄[あに]', agentKana: 'あに', agentDe: 'von meinem Bruder', verb: V.warau, passiveDe: 'Ich wurde von meinem Bruder ausgelacht.' },
+  { id: 'call-mother', agentJp: '母', agentRuby: '母[はは]', agentKana: 'はは', agentDe: 'von meiner Mutter', verb: V.yobu, passiveDe: 'Ich wurde von meiner Mutter gerufen.' },
+  { id: 'invite-friend', agentJp: '友達', agentRuby: '友達[ともだち]', agentKana: 'ともだち', agentDe: 'von einem Freund', verb: V.sasou, passiveDe: 'Ich wurde von einem Freund eingeladen.' },
+];
+
+export const FAVOR_SCENARIOS: FavorScenario[] = [
+  { id: 'help-friend', giverJp: '友達', giverRuby: '友達[ともだち]', giverKana: 'ともだち', giverDe: 'Mein Freund', verb: V.tetsudau, objectJp: '', objectRuby: '', objectKana: '', favorDe: 'hat mir netterweise geholfen.' },
+  { id: 'teach-jp', giverJp: '先生', giverRuby: '先生[せんせい]', giverKana: 'せんせい', giverDe: 'Die Lehrerin', verb: V.oshieru, objectJp: '日本語を', objectRuby: '日本語[にほんご]を', objectKana: 'にほんごを', favorDe: 'hat mir netterweise Japanisch beigebracht.' },
+  { id: 'lend-book', giverJp: '友達', giverRuby: '友達[ともだち]', giverKana: 'ともだち', giverDe: 'Mein Freund', verb: V.kasu, objectJp: '本を', objectRuby: '本[ほん]を', objectKana: 'ほんを', favorDe: 'hat mir netterweise ein Buch geliehen.' },
+  { id: 'cook-mom', giverJp: '母', giverRuby: '母[はは]', giverKana: 'はは', giverDe: 'Meine Mutter', verb: V.tsukuru, objectJp: 'ケーキを', objectRuby: 'ケーキを', objectKana: 'けーきを', favorDe: 'hat mir netterweise einen Kuchen gebacken.' },
+  { id: 'take-photo-friend', giverJp: '友達', giverRuby: '友達[ともだち]', giverKana: 'ともだち', giverDe: 'Mein Freund', verb: V.toru, objectJp: '写真を', objectRuby: '写真[しゃしん]を', objectKana: 'しゃしんを', favorDe: 'hat netterweise ein Foto gemacht.' },
 ];
 
 export const ADJ_FRAMES: AdjFrame[] = [
-  { id: 'shop-cheap', adj: { dict: '安い', kana: 'やすい', ruby: '安[やす]い', adjClass: 'i' }, subject: { id: 'this-shop', jp: 'この店', ruby: 'この店[みせ]', reading: 'このみせ', de: 'dieser Laden', level: 'N5' }, de: 'günstig', level: 'N5' },
-  { id: 'shop-expensive', adj: { dict: '高い', kana: 'たかい', ruby: '高[たか]い', adjClass: 'i' }, subject: { id: 'this-bag', jp: 'このかばん', ruby: 'このかばん', reading: 'このかばん', de: 'diese Tasche', level: 'N5' }, de: 'teuer', level: 'N5' },
-  { id: 'cake-tasty', adj: { dict: 'おいしい', kana: 'おいしい', ruby: 'おいしい', adjClass: 'i' }, subject: OBJ.cake, de: 'lecker', level: 'N5' },
-  { id: 'weather-cold', adj: { dict: '寒い', kana: 'さむい', ruby: '寒[さむ]い', adjClass: 'i' }, subject: TIME_ITEMS[0], de: 'kalt', level: 'N5' },
-  { id: 'weather-good', adj: { dict: 'いい', kana: 'いい', ruby: 'いい', adjClass: 'i' }, subject: { id: 'weather', jp: '天気', ruby: '天気[てんき]', reading: 'てんき', de: 'Wetter', level: 'N5' }, de: 'gut', level: 'N5' },
-  { id: 'test-hard', adj: { dict: '難しい', kana: 'むずかしい', ruby: '難[むずか]しい', adjClass: 'i' }, subject: { id: 'test', jp: 'このテスト', ruby: 'このテスト', reading: 'このてすと', de: 'dieser Test', level: 'N4' }, de: 'schwierig', level: 'N4' },
-  { id: 'room-quiet', adj: { dict: '静か', kana: 'しずか', ruby: '静[しず]か', adjClass: 'na' }, subject: PLACE_ITEMS[2], de: 'ruhig', level: 'N4' },
-  { id: 'town-famous', adj: { dict: '有名', kana: 'ゆうめい', ruby: '有名[ゆうめい]', adjClass: 'na' }, subject: { id: 'town', jp: 'この町', ruby: 'この町[まち]', reading: 'このまち', de: 'diese Stadt', level: 'N4' }, de: 'berühmt', level: 'N4' },
-  { id: 'room-dark', adj: { dict: '暗い', kana: 'くらい', ruby: '暗[くら]い', adjClass: 'i' }, subject: PLACE_ITEMS[2], de: 'dunkel', level: 'N4' },
-  { id: 'weather-warm', adj: { dict: '暖かい', kana: 'あたたかい', ruby: '暖[あたた]かい', adjClass: 'i' }, subject: TIME_ITEMS[1], de: 'warm', level: 'N4' },
+  { id: 'shop-cheap', adj: { dict: '安い', kana: 'やすい', ruby: '安[やす]い', adjClass: 'i' }, subject: { id: 'this-shop', jp: 'この店', ruby: 'この店[みせ]', reading: 'このみせ', de: 'dieser Laden', level: 'N5' }, de: 'günstig', level: 'N5', tags: ['positive', 'changeable'] },
+  { id: 'shop-expensive', adj: { dict: '高い', kana: 'たかい', ruby: '高[たか]い', adjClass: 'i' }, subject: { id: 'this-bag', jp: 'このかばん', ruby: 'このかばん', reading: 'このかばん', de: 'diese Tasche', level: 'N5' }, de: 'teuer', level: 'N5', tags: ['negative', 'changeable'] },
+  { id: 'cake-tasty', adj: { dict: 'おいしい', kana: 'おいしい', ruby: 'おいしい', adjClass: 'i' }, subject: OBJ.cake, de: 'lecker', level: 'N5', tags: ['positive', 'observable'] },
+  { id: 'weather-cold', adj: { dict: '寒い', kana: 'さむい', ruby: '寒[さむ]い', adjClass: 'i' }, subject: TIME_ITEMS[0], de: 'kalt', level: 'N5', tags: ['negative', 'changeable', 'observable'] },
+  { id: 'weather-good', adj: { dict: 'いい', kana: 'いい', ruby: 'いい', adjClass: 'i' }, subject: { id: 'weather', jp: '天気', ruby: '天気[てんき]', reading: 'てんき', de: 'Wetter', level: 'N5' }, de: 'gut', level: 'N5', tags: ['positive', 'observable', 'changeable'] },
+  { id: 'test-hard', adj: { dict: '難しい', kana: 'むずかしい', ruby: '難[むずか]しい', adjClass: 'i' }, subject: { id: 'test', jp: 'このテスト', ruby: 'このテスト', reading: 'このてすと', de: 'dieser Test', level: 'N4' }, de: 'schwierig', level: 'N4', tags: ['negative', 'observable'] },
+  { id: 'room-quiet', adj: { dict: '静か', kana: 'しずか', ruby: '静[しず]か', adjClass: 'na' }, subject: PLACE_ITEMS[2], de: 'ruhig', level: 'N4', tags: ['positive', 'changeable'] },
+  { id: 'town-famous', adj: { dict: '有名', kana: 'ゆうめい', ruby: '有名[ゆうめい]', adjClass: 'na' }, subject: { id: 'town', jp: 'この町', ruby: 'この町[まち]', reading: 'このまち', de: 'diese Stadt', level: 'N4' }, de: 'berühmt', level: 'N4', tags: ['positive', 'changeable'] },
+  { id: 'room-dark', adj: { dict: '暗い', kana: 'くらい', ruby: '暗[くら]い', adjClass: 'i' }, subject: { id: 'outside', jp: '外', ruby: '外[そと]', reading: 'そと', de: 'draußen', level: 'N4' }, de: 'dunkel', level: 'N4', tags: ['negative', 'changeable', 'observable'] },
+  { id: 'weather-warm', adj: { dict: '暖かい', kana: 'あたたかい', ruby: '暖[あたた]かい', adjClass: 'i' }, subject: TIME_ITEMS[1], de: 'warm', level: 'N4', tags: ['positive', 'changeable'] },
 ];
 
 export const VOCAB_DICTIONARY: VocabItem[] = [
@@ -161,35 +234,35 @@ export const VOCAB_DICTIONARY: VocabItem[] = [
   { id: 'yasashii', jp: '優しい', ruby: '優[やさ]しい', reading: 'やさしい', de: 'nett / sanft', level: 'N4' },
   { id: 'isogashii', jp: '忙しい', ruby: '忙[いそが]しい', reading: 'いそがしい', de: 'beschäftigt', level: 'N4' },
   { id: 'muzukashii', jp: '難しい', ruby: '難[むずか]しい', reading: 'むずかしい', de: 'schwierig', level: 'N4' },
-  { id: 'taberu', jp: '食', ruby: '食[た]べる', reading: 'たべる', de: 'essen', level: 'N5' },
-  { id: 'nomu', jp: '飲', ruby: '飲[の]む', reading: 'のむ', de: 'trinken', level: 'N5' },
-  { id: 'yomu', jp: '読', ruby: '読[よ]む', reading: 'よむ', de: 'lesen', level: 'N5' },
-  { id: 'miru', jp: '見', ruby: '見[み]る', reading: 'みる', de: 'sehen', level: 'N5' },
-  { id: 'kaku', jp: '書', ruby: '書[か]く', reading: 'かく', de: 'schreiben', level: 'N5' },
-  { id: 'kau', jp: '買', ruby: '買[か]う', reading: 'かう', de: 'kaufen', level: 'N5' },
-  { id: 'iku', jp: '行', ruby: '行[い]く', reading: 'いく', de: 'gehen / fahren', level: 'N5' },
-  { id: 'kuru', jp: '来', ruby: '来[く]る', reading: 'くる', de: 'kommen', level: 'N5' },
-  { id: 'benkyou', jp: '勉強', ruby: '勉強[べんきょう]', reading: 'べんきょう', de: 'lernen', level: 'N5' },
-  { id: 'hanasu', jp: '話', ruby: '話[はな]す', reading: 'はなす', de: 'sprechen', level: 'N5' },
-  { id: 'kiku', jp: '聞', ruby: '聞[き]く', reading: 'きく', de: 'hören / fragen', level: 'N5' },
-  { id: 'toru', jp: '撮', ruby: '撮[と]る', reading: 'とる', de: 'fotografieren', level: 'N5' },
-  { id: 'oyogu', jp: '泳', ruby: '泳[およ]ぐ', reading: 'およぐ', de: 'schwimmen', level: 'N5' },
-  { id: 'okiru', jp: '起', ruby: '起[お]きる', reading: 'おきる', de: 'aufstehen', level: 'N5' },
-  { id: 'neru', jp: '寝', ruby: '寝[ね]る', reading: 'ねる', de: 'schlafen', level: 'N5' },
-  { id: 'kaeru', jp: '帰', ruby: '帰[かえ]る', reading: 'かえる', de: 'heimkehren', level: 'N5' },
-  { id: 'matsu', jp: '待', ruby: '待[ま]つ', reading: 'まつ', de: 'warten', level: 'N5' },
-  { id: 'wasureru', jp: '忘', ruby: '忘[わす]れる', reading: 'わすれる', de: 'vergessen', level: 'N4' },
-  { id: 'shiru', jp: '知', ruby: '知[し]る', reading: 'しる', de: 'wissen / kennen', level: 'N4' },
-  { id: 'tetsudau', jp: '手伝', ruby: '手伝[てつだ]う', reading: 'てつだう', de: 'helfen', level: 'N4' },
-  { id: 'oshieru', jp: '教', ruby: '教[おし]える', reading: 'おしえる', de: 'lehren / zeigen', level: 'N4' },
-  { id: 'yasui', jp: '安', ruby: '安[やす]い', reading: 'やすい', de: 'günstig', level: 'N5' },
-  { id: 'takai', jp: '高', ruby: '高[たか]い', reading: 'たかい', de: 'hoch / teuer', level: 'N5' },
-  { id: 'samui', jp: '寒', ruby: '寒[さむ]い', reading: 'さむい', de: 'kalt', level: 'N5' },
-  { id: 'atsui', jp: '暑', ruby: '暑[あつ]い', reading: 'あつい', de: 'heiß', level: 'N5' },
-  { id: 'kurai', jp: '暗', ruby: '暗[くら]い', reading: 'くらい', de: 'dunkel', level: 'N4' },
-  { id: 'atatakai', jp: '暖', ruby: '暖[あたた]かい', reading: 'あたたかい', de: 'warm', level: 'N4' },
-  { id: 'yoyaku', jp: '予約', ruby: '予約[よやく]', reading: 'よやく', de: 'reservieren', level: 'N4' },
-  { id: 'hataraku', jp: '働', ruby: '働[はたら]く', reading: 'はたらく', de: 'arbeiten', level: 'N4' },
-  { id: 'noru', jp: '乗', ruby: '乗[の]る', reading: 'のる', de: 'einsteigen / nehmen', level: 'N4' },
+  { id: 'taberu', jp: '食べる', ruby: '食[た]べる', reading: 'たべる', de: 'essen', level: 'N5' },
+  { id: 'nomu', jp: '飲む', ruby: '飲[の]む', reading: 'のむ', de: 'trinken', level: 'N5' },
+  { id: 'yomu', jp: '読む', ruby: '読[よ]む', reading: 'よむ', de: 'lesen', level: 'N5' },
+  { id: 'miru', jp: '見る', ruby: '見[み]る', reading: 'みる', de: 'sehen', level: 'N5' },
+  { id: 'kaku', jp: '書く', ruby: '書[か]く', reading: 'かく', de: 'schreiben', level: 'N5' },
+  { id: 'kau', jp: '買う', ruby: '買[か]う', reading: 'かう', de: 'kaufen', level: 'N5' },
+  { id: 'iku', jp: '行く', ruby: '行[い]く', reading: 'いく', de: 'gehen / fahren', level: 'N5' },
+  { id: 'kuru', jp: '来る', ruby: '来[く]る', reading: 'くる', de: 'kommen', level: 'N5' },
+  { id: 'benkyou', jp: '勉強する', ruby: '勉強[べんきょう]する', reading: 'べんきょうする', de: 'lernen', level: 'N5' },
+  { id: 'hanasu', jp: '話す', ruby: '話[はな]す', reading: 'はなす', de: 'sprechen', level: 'N5' },
+  { id: 'kiku', jp: '聞く', ruby: '聞[き]く', reading: 'きく', de: 'hören / fragen', level: 'N5' },
+  { id: 'toru', jp: '撮る', ruby: '撮[と]る', reading: 'とる', de: 'fotografieren', level: 'N5' },
+  { id: 'oyogu', jp: '泳ぐ', ruby: '泳[およ]ぐ', reading: 'およぐ', de: 'schwimmen', level: 'N5' },
+  { id: 'okiru', jp: '起きる', ruby: '起[お]きる', reading: 'おきる', de: 'aufstehen', level: 'N5' },
+  { id: 'neru', jp: '寝る', ruby: '寝[ね]る', reading: 'ねる', de: 'schlafen', level: 'N5' },
+  { id: 'kaeru', jp: '帰る', ruby: '帰[かえ]る', reading: 'かえる', de: 'heimkehren', level: 'N5' },
+  { id: 'matsu', jp: '待つ', ruby: '待[ま]つ', reading: 'まつ', de: 'warten', level: 'N5' },
+  { id: 'wasureru', jp: '忘れる', ruby: '忘[わす]れる', reading: 'わすれる', de: 'vergessen', level: 'N4' },
+  { id: 'shiru', jp: '知る', ruby: '知[し]る', reading: 'しる', de: 'wissen / kennen', level: 'N4' },
+  { id: 'tetsudau', jp: '手伝う', ruby: '手伝[てつだ]う', reading: 'てつだう', de: 'helfen', level: 'N4' },
+  { id: 'oshieru', jp: '教える', ruby: '教[おし]える', reading: 'おしえる', de: 'lehren / zeigen', level: 'N4' },
+  { id: 'yasui', jp: '安い', ruby: '安[やす]い', reading: 'やすい', de: 'günstig', level: 'N5' },
+  { id: 'takai', jp: '高い', ruby: '高[たか]い', reading: 'たかい', de: 'hoch / teuer', level: 'N5' },
+  { id: 'samui', jp: '寒い', ruby: '寒[さむ]い', reading: 'さむい', de: 'kalt', level: 'N5' },
+  { id: 'atsui', jp: '暑い', ruby: '暑[あつ]い', reading: 'あつい', de: 'heiß', level: 'N5' },
+  { id: 'kurai', jp: '暗い', ruby: '暗[くら]い', reading: 'くらい', de: 'dunkel', level: 'N4' },
+  { id: 'atatakai', jp: '暖かい', ruby: '暖[あたた]かい', reading: 'あたたかい', de: 'warm', level: 'N4' },
+  { id: 'yoyaku', jp: '予約する', ruby: '予約[よやく]する', reading: 'よやくする', de: 'reservieren', level: 'N4' },
+  { id: 'hataraku', jp: '働く', ruby: '働[はたら]く', reading: 'はたらく', de: 'arbeiten', level: 'N4' },
+  { id: 'noru', jp: '乗る', ruby: '乗[の]る', reading: 'のる', de: 'einsteigen / nehmen', level: 'N4' },
   { id: 'watashi', jp: '私', ruby: '私[わたし]', reading: 'わたし', de: 'ich', level: 'N5' },
 ];

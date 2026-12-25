@@ -1,8 +1,12 @@
 import {
   ACTION_FRAMES,
   ActionFrame,
+  ActionTag,
   ADJ_FRAMES,
   AdjFrame,
+  FAVOR_SCENARIOS,
+  PASSIVE_SCENARIOS,
+  PLACE_BY_ID,
   PLACE_ITEMS,
   TIME_ITEMS,
 } from '../data/vocabBank';
@@ -46,6 +50,7 @@ const VERB_GRAMMAR_FORMS: Record<
   string,
   {
     form: VerbForm;
+    requiredTag: ActionTag;
     suffixDict: string;
     suffixKana: string;
     suffixRuby: string;
@@ -53,11 +58,11 @@ const VERB_GRAMMAR_FORMS: Record<
     cue: (f: ActionFrame) => string;
     hint: string;
     explanation: (f: ActionFrame, v: string) => string;
-    filter?: (f: ActionFrame) => boolean;
   }
 > = {
   'n5-masu-past': {
     form: 'mashita',
+    requiredTag: 'plan',
     suffixDict: '',
     suffixKana: '',
     suffixRuby: '',
@@ -68,6 +73,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-te-iru': {
     form: 'te',
+    requiredTag: 'continuous',
     suffixDict: 'います',
     suffixKana: 'います',
     suffixRuby: 'います',
@@ -75,10 +81,10 @@ const VERB_GRAMMAR_FORMS: Record<
     cue: (f) => `${f.verb.dict} → Verlaufsform (höflich)`,
     hint: 'て-Form + います.',
     explanation: (_f, v) => `Mit ${v}います drückst du eine gerade laufende Handlung aus.`,
-    filter: (f) => f.particle === 'を',
   },
   'n5-te-kudasai': {
     form: 'te',
+    requiredTag: 'requestable',
     suffixDict: 'ください',
     suffixKana: 'ください',
     suffixRuby: 'ください',
@@ -89,6 +95,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-te-mo-ii': {
     form: 'te',
+    requiredTag: 'requestable',
     suffixDict: 'もいいですか',
     suffixKana: 'もいいですか',
     suffixRuby: 'もいいですか',
@@ -99,6 +106,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-te-wa-ikenai': {
     form: 'te',
+    requiredTag: 'prohibitable',
     suffixDict: 'はいけません',
     suffixKana: 'はいけません',
     suffixRuby: 'はいけません',
@@ -109,6 +117,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-tai': {
     form: 'masuStem',
+    requiredTag: 'desirable',
     suffixDict: 'たいです',
     suffixKana: 'たいです',
     suffixRuby: 'たいです',
@@ -119,6 +128,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-nai-de-kudasai': {
     form: 'nai',
+    requiredTag: 'prohibitable',
     suffixDict: 'でください',
     suffixKana: 'でください',
     suffixRuby: 'でください',
@@ -129,6 +139,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-koto-ga-dekiru': {
     form: 'dict',
+    requiredTag: 'skill',
     suffixDict: 'ことができます',
     suffixKana: 'ことができます',
     suffixRuby: 'ことができます',
@@ -139,6 +150,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-ta-koto-ga-aru': {
     form: 'ta',
+    requiredTag: 'experience',
     suffixDict: 'ことがあります',
     suffixKana: 'ことがあります',
     suffixRuby: 'ことがあります',
@@ -149,6 +161,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-hou-ga-ii': {
     form: 'ta',
+    requiredTag: 'habit',
     suffixDict: 'ほうがいいです',
     suffixKana: 'ほうがいいです',
     suffixRuby: 'ほうがいいです',
@@ -159,6 +172,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n5-tsumori': {
     form: 'dict',
+    requiredTag: 'plan',
     suffixDict: 'つもりです',
     suffixKana: 'つもりです',
     suffixRuby: 'つもりです',
@@ -169,6 +183,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-potential': {
     form: 'potentialMasu',
+    requiredTag: 'skill',
     suffixDict: '',
     suffixKana: '',
     suffixRuby: '',
@@ -179,6 +194,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-nakereba-naranai': {
     form: 'nakereba',
+    requiredTag: 'must',
     suffixDict: 'なりません',
     suffixKana: 'なりません',
     suffixRuby: 'なりません',
@@ -189,6 +205,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-nakute-mo-ii': {
     form: 'nakutemoii',
+    requiredTag: 'must',
     suffixDict: 'です',
     suffixKana: 'です',
     suffixRuby: 'です',
@@ -199,6 +216,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-te-miru': {
     form: 'te',
+    requiredTag: 'tryable',
     suffixDict: 'みます',
     suffixKana: 'みます',
     suffixRuby: 'みます',
@@ -209,16 +227,18 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-te-shimau': {
     form: 'te',
+    requiredTag: 'accidental',
     suffixDict: 'しまいました',
     suffixKana: 'しまいました',
     suffixRuby: 'しまいました',
     deLabel: (f) => `Leider ${f.pastDe}.`,
-    cue: (f) => `${f.verb.dict} → Vollendung / Bedauern`,
+    cue: (f) => `${f.verb.dict} → Versehen / Bedauern`,
     hint: 'て-Form + しまいました.',
-    explanation: (_f, v) => `${v}しまいました drückt Bedauern oder Vollendung aus.`,
+    explanation: (_f, v) => `${v}しまいました drückt Bedauern über ein Missgeschick aus.`,
   },
   'n4-te-oku': {
     form: 'te',
+    requiredTag: 'preparable',
     suffixDict: 'おきます',
     suffixKana: 'おきます',
     suffixRuby: 'おきます',
@@ -229,6 +249,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-you-ni-naru': {
     form: 'potential',
+    requiredTag: 'skill',
     suffixDict: 'ようになりました',
     suffixKana: 'ようになりました',
     suffixRuby: 'ようになりました',
@@ -239,6 +260,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-you-ni-suru': {
     form: 'dict',
+    requiredTag: 'habit',
     suffixDict: 'ようにしています',
     suffixKana: 'ようにしています',
     suffixRuby: 'ようにしています',
@@ -249,6 +271,7 @@ const VERB_GRAMMAR_FORMS: Record<
   },
   'n4-volitional': {
     form: 'volitional',
+    requiredTag: 'plan',
     suffixDict: 'と思います',
     suffixKana: 'とおもいます',
     suffixRuby: 'と思[おも]います',
@@ -257,18 +280,9 @@ const VERB_GRAMMAR_FORMS: Record<
     hint: 'Volitional-Form + と思います.',
     explanation: (_f, v) => `Mit ${v}と思います drückst du eine Absicht aus.`,
   },
-  'n4-passive': {
-    form: 'passivePast',
-    suffixDict: '',
-    suffixKana: '',
-    suffixRuby: '',
-    deLabel: (f) => `Passiv (Vergangenheit) von ${f.verb.dict}`,
-    cue: (f) => `${f.verb.dict} → Passiv (〜れました/られました)`,
-    hint: 'Ichidan: 〜られる · Godan: a-Reihe + れる.',
-    explanation: (f, v) => `Die höfliche Passiv-Vergangenheit von ${f.verb.dict} ist ${v}.`,
-  },
   'n4-causative': {
     form: 'causativeTe',
+    requiredTag: 'desirable',
     suffixDict: 'ください',
     suffixKana: 'ください',
     suffixRuby: 'ください',
@@ -277,16 +291,6 @@ const VERB_GRAMMAR_FORMS: Record<
     hint: 'Kausativ て-Form + ください.',
     explanation: (_f, v) => `${v}ください ist eine sehr höfliche Bitte („bitte lass mich ...“).`,
   },
-  'n4-ageru-morau-kureru': {
-    form: 'te',
-    suffixDict: 'くれました',
-    suffixKana: 'くれました',
-    suffixRuby: 'くれました',
-    deLabel: (f) => `Mein Freund hat netterweise für mich: ${f.pastDe}.`,
-    cue: (f) => `${f.verb.dict} → Gefälligkeit für mich`,
-    hint: 'て-Form + くれました.',
-    explanation: (_f, v) => `Wenn jemand etwas netterweise für dich tut: ${v}くれました.`,
-  },
 };
 
 function generateFromAdj(
@@ -294,7 +298,16 @@ function generateFromAdj(
   preferredType: ExerciseType | undefined,
   rng: () => number,
 ): Exercise {
-  const frame: AdjFrame = pick(ADJ_FRAMES, rng);
+  let pool = ADJ_FRAMES;
+  if (grammarId === 'n5-naru') {
+    pool = ADJ_FRAMES.filter((f) => f.tags.includes('changeable'));
+  } else if (grammarId === 'n4-sou-appearance') {
+    pool = ADJ_FRAMES.filter((f) => f.tags.includes('observable'));
+  } else if (grammarId === 'n4-shi') {
+    pool = ADJ_FRAMES.filter((f) => f.tags.includes('positive'));
+  }
+  const frame: AdjFrame = pick(pool.length > 0 ? pool : ADJ_FRAMES, rng);
+
   const type: ExerciseType =
     preferredType === 'puzzle' || preferredType === 'translate' || preferredType === 'cloze'
       ? preferredType
@@ -360,7 +373,7 @@ function generateFromAdj(
       isGenerated: true,
       promptDe: `Setze „${frame.de}“ (${frame.adj.dict}) in die ば-Form.`,
       sentenceBefore: `${frame.subject.ruby}が`,
-      sentenceAfter: '、うれしいです。',
+      sentenceAfter: '、助[たす]かります。',
       cue: `${frame.adj.dict} → wenn es ${frame.de} ist`,
       acceptedAnswers: [ba.dict, ba.kana],
       acceptedKana: [ba.kana],
@@ -410,6 +423,7 @@ function generateFromAdj(
 
   if (grammarId === 'n4-noni') {
     const noni = conjugateAdj(frame.adj, 'noni');
+    const tail = frame.tags.includes('positive') ? '、あまり使[つか]われていません。' : '、人気[にんき]があります。';
     return {
       id: makeId(grammarId, 'cloze', rng),
       grammarId,
@@ -417,7 +431,7 @@ function generateFromAdj(
       isGenerated: true,
       promptDe: `Drücke Gegensatz aus: „Obwohl ${frame.subject.de} ${frame.de} ist …“`,
       sentenceBefore: `${frame.subject.ruby}は`,
-      sentenceAfter: '、残念[ざんねん]です。',
+      sentenceAfter: tail,
       cue: `${frame.adj.dict} + obwohl`,
       acceptedAnswers: [noni.dict, noni.kana],
       acceptedKana: [noni.kana],
@@ -429,6 +443,7 @@ function generateFromAdj(
 
   if (grammarId === 'n4-node') {
     const node = conjugateAdj(frame.adj, 'node');
+    const tail = frame.tags.includes('positive') ? '、よく行[い]きます。' : '、今日[きょう]はやめます。';
     return {
       id: makeId(grammarId, 'cloze', rng),
       grammarId,
@@ -436,7 +451,7 @@ function generateFromAdj(
       isGenerated: true,
       promptDe: `Höfliche Begründung: „Da ${frame.subject.de} ${frame.de} ist …“`,
       sentenceBefore: `${frame.subject.ruby}は`,
-      sentenceAfter: '、やめます。',
+      sentenceAfter: tail,
       cue: `${frame.adj.dict} + da/weil`,
       acceptedAnswers: [node.dict, node.kana],
       acceptedKana: [node.kana],
@@ -466,7 +481,6 @@ function generateFromAdj(
     };
   }
 
-  // Fallback for n5-deshou / n4-rashii-youda / n5-kara
   const suffix =
     grammarId === 'n4-rashii-youda'
       ? { d: 'らしいです', k: 'らしいです', label: 'Es heißt, ...' }
@@ -498,19 +512,63 @@ export function generateExerciseForGrammar(
   preferredType?: ExerciseType,
   rng: () => number = Math.random,
 ): Exercise | null {
-  // Particle templates
+  // Strictly curated passive scenarios
+  if (grammarId === 'n4-passive') {
+    const s = pick(PASSIVE_SCENARIOS, rng);
+    const v = conjugateVerb(s.verb, 'passivePast');
+    return {
+      id: makeId(grammarId, 'cloze', rng),
+      grammarId,
+      type: 'cloze',
+      isGenerated: true,
+      promptDe: s.passiveDe,
+      sentenceBefore: `${s.agentRuby}に`,
+      sentenceAfter: '。',
+      cue: `${s.verb.dict} → Passiv (Vergangenheit, höflich)`,
+      acceptedAnswers: [v.dict, v.kana],
+      acceptedKana: [v.kana],
+      displayAnswer: v.ruby,
+      hint: 'Ichidan: 〜られました · Godan: a-Reihe + れました.',
+      explanationDe: `Der Handelnde (${s.agentJp}) steht im Passiv mit に: ${s.agentJp}に${v.dict}.`,
+    };
+  }
+
+  // Strictly curated favor scenarios
+  if (grammarId === 'n4-ageru-morau-kureru') {
+    const f = pick(FAVOR_SCENARIOS, rng);
+    const v = conjugateVerb(f.verb, 'te');
+    return {
+      id: makeId(grammarId, 'cloze', rng),
+      grammarId,
+      type: 'cloze',
+      isGenerated: true,
+      promptDe: `${f.giverDe} ${f.favorDe}`,
+      sentenceBefore: `${f.giverRuby}が${f.objectRuby}`,
+      sentenceAfter: 'くれました。',
+      cue: `${f.verb.dict} → て-Form vor くれました`,
+      acceptedAnswers: [v.dict, v.kana],
+      acceptedKana: [v.kana],
+      displayAnswer: `${v.ruby}くれました`,
+      hint: 'Wenn jemand etwas netterweise für dich tut: て-Form + くれました.',
+      explanationDe: `${f.giverJp}が${f.objectJp}${v.dict}くれました.`,
+    };
+  }
+
+  // Particle templates with strict semantic place matching!
   if (grammarId === 'n5-ni-de' || grammarId === 'n5-wo-e' || grammarId === 'n5-wa-ga') {
-    const place = pick(PLACE_ITEMS, rng);
     const time = pick(TIME_ITEMS.slice(0, 3), rng);
     if (grammarId === 'n5-ni-de') {
-      const action = pick(ACTION_FRAMES.filter((f) => f.particle === 'を'), rng);
+      const actionsWithPlaces = ACTION_FRAMES.filter((f) => f.validPlaces.length > 0);
+      const action = pick(actionsWithPlaces, rng);
+      const placeId = pick(action.validPlaces, rng);
+      const place = PLACE_BY_ID.get(placeId) ?? PLACE_ITEMS[0];
       const phrase = buildActionPhrase(action, 'masu');
       return {
         id: makeId(grammarId, 'cloze', rng),
         grammarId,
         type: 'cloze',
         isGenerated: true,
-        promptDe: 'Setze die passende Ortspartikel ein.',
+        promptDe: `Setze die passende Ortspartikel ein (${place.de}: ${action.infinitiveDe}).`,
         sentenceBefore: `${time.ruby}、${place.ruby}`,
         sentenceAfter: `${phrase.ruby}。`,
         cue: `Ort einer Handlung (${place.de})`,
@@ -540,7 +598,7 @@ export function generateExerciseForGrammar(
         explanationDe: `を markiert das direkte Objekt (${action.object!.jp}).`,
       };
     }
-    const action = pick(ACTION_FRAMES.filter((f) => f.object), rng);
+    const action = pick(ACTION_FRAMES.filter((f) => f.object && f.tags.includes('plan')), rng);
     const phrase = buildActionPhrase(action, 'masu');
     return {
       id: makeId(grammarId, 'puzzle', rng),
@@ -576,7 +634,7 @@ export function generateExerciseForGrammar(
 
   // n5-mae-ato & n5-te-form & n4-nara
   if (grammarId === 'n5-mae-ato') {
-    const f = pick(ACTION_FRAMES, rng);
+    const f = pick(ACTION_FRAMES.filter((a) => a.tags.includes('plan') || a.tags.includes('habit')), rng);
     const isBefore = rng() < 0.5;
     const v = conjugateVerb(f.verb, isBefore ? 'dict' : 'ta');
     return {
@@ -597,7 +655,7 @@ export function generateExerciseForGrammar(
   }
 
   if (grammarId === 'n5-te-form') {
-    const f = pick(ACTION_FRAMES, rng);
+    const f = pick(ACTION_FRAMES.filter((a) => a.tags.includes('plan') || a.tags.includes('continuous')), rng);
     const v = conjugateVerb(f.verb, 'te');
     return {
       id: makeId(grammarId, 'cloze', rng),
@@ -635,12 +693,14 @@ export function generateExerciseForGrammar(
     };
   }
 
-  // Standard verb conjugation templates (covers remaining 23 grammar points!)
+  // Standard verb conjugation templates with STRICT ActionTag filtering
   const spec = VERB_GRAMMAR_FORMS[grammarId];
   if (!spec) return null;
 
-  const eligible = spec.filter ? ACTION_FRAMES.filter(spec.filter) : ACTION_FRAMES;
-  const frame = pick(eligible.length > 0 ? eligible : ACTION_FRAMES, rng);
+  const eligible = ACTION_FRAMES.filter((f) => f.tags.includes(spec.requiredTag));
+  if (eligible.length === 0) return null;
+
+  const frame = pick(eligible, rng);
   const phrase = buildActionPhrase(frame, spec.form);
 
   const chosenType: ExerciseType =
@@ -666,7 +726,7 @@ export function generateExerciseForGrammar(
     };
   }
 
-  if (chosenType === 'translate' && grammarId !== 'n4-passive') {
+  if (chosenType === 'translate') {
     return {
       id: makeId(grammarId, 'translate', rng),
       grammarId,

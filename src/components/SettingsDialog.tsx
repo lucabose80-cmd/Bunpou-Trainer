@@ -52,6 +52,8 @@ interface SettingsDialogProps {
   knownKanjiUpdatedAt: string | null;
   dailySyncCode: string | null;
   onRotateDailySyncCode: () => Promise<void>;
+  resetHour: number;
+  onChangeResetHour: (hour: number) => void;
   onSignInEmail: (email: string, pass: string, isRegister: boolean) => Promise<void>;
   onSignInGoogle: () => Promise<void>;
   onSignOut: () => Promise<void>;
@@ -72,6 +74,8 @@ export function SettingsDialog({
   knownKanjiUpdatedAt,
   dailySyncCode,
   onRotateDailySyncCode,
+  resetHour,
+  onChangeResetHour,
   onSignInEmail,
   onSignInGoogle,
   onSignOut,
@@ -293,6 +297,35 @@ export function SettingsDialog({
               {ttsTestMsg}
             </div>
           )}
+        </div>
+
+        <div className="setting-row">
+          <div>
+            <strong>Tageswechsel (Reset)</strong>
+            <div className="muted" style={{ fontSize: '0.78rem' }}>
+              Synchronisiert sich automatisch mit Aufgabenliste &amp; allen Trainern.
+            </div>
+          </div>
+          <select
+            aria-label="Tageswechsel-Uhrzeit"
+            value={resetHour}
+            onChange={(e) => onChangeResetHour(Number(e.target.value))}
+            style={{
+              minHeight: 36,
+              padding: '0 10px',
+              borderRadius: 10,
+              border: '1px solid var(--border, rgba(128,128,128,0.3))',
+              background: 'var(--surface, transparent)',
+              color: 'inherit',
+              fontSize: '0.88rem',
+            }}
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <option key={i} value={i}>
+                {String(i).padStart(2, '0')}:00 Uhr
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

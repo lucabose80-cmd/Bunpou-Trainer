@@ -67,6 +67,8 @@ function arrangeAntiRepetition(items: Exercise[]): Exercise[] {
   return ordered;
 }
 
+import { generateExerciseForGrammar } from './sentenceGenerator';
+
 export function buildSession(
   config: SessionConfig,
   progressMap: Record<string, GrammarProgress>,
@@ -87,6 +89,21 @@ export function buildSession(
 
   if (matchingGrammar.length === 0) return [];
 
+  // Endless mode: 100% freshly generated varied sentences across matching N5/N4 grammar
+  if (config.mode === 'endless') {
+    const generated: Exercise[] = [];
+    const pool = shuffle(matchingGrammar);
+    for (let i = 0; i < targetCount; i += 1) {
+      const gp = pool[i % pool.length];
+      const prevType = generated.length > 0 ? generated[generated.length - 1].type : undefined;
+      const candidateTypes: ExerciseType[] = ['cloze', 'translate', 'puzzle'];
+      const preferred = candidateTypes.find((t) => t !== prevType);
+      const ex = generateExerciseForGrammar(gp.id, preferred);
+      if (ex) generated.push(ex);
+    }
+    return arrangeAntiRepetition(generated);
+  }
+
   const exercisesByGrammar = new Map<string, Exercise[]>();
   for (const ex of allExercises) {
     if (!exercisesByGrammar.has(ex.grammarId)) {
@@ -99,13 +116,27 @@ export function buildSession(
     grammarId: string,
     usedExerciseIds: Set<string>,
     avoidType: ExerciseType | null,
+    preferGenerated: boolean,
   ): Exercise | null => {
+    if (preferGenerated) {
+      const preferredType = avoidType === 'cloze' ? 'translate' : 'cloze';
+      const gen = generateExerciseForGrammar(grammarId, preferredType);
+      if (gen) return gen;
+    }
+
     const pool = (exercisesByGrammar.get(grammarId) ?? []).filter(
       (ex) => !usedExerciseIds.has(ex.id),
     );
-    if (pool.length === 0) return null;
-
     const freshPool = pool.filter((ex) => !recentSet.has(ex.id));
+
+    // If all static cards were recently seen, generate a fresh one instead of repeating!
+    if (freshPool.length === 0) {
+      const gen = generateExerciseForGrammar(grammarId);
+      if (gen) return gen;
+    }
+
+    if (pool.length === 0) return generateExerciseForGrammar(grammarId);
+
     const basePool = freshPool.length > 0 ? freshPool : pool;
     const diffTypePool = avoidType ? basePool.filter((ex) => ex.type !== avoidType) : basePool;
     const finalPool = diffTypePool.length > 0 ? diffTypePool : basePool;
@@ -113,13 +144,14 @@ export function buildSession(
     return shuffle(finalPool)[0];
   };
 
-  // Topic mode: return up to 4 varied exercises for that single topic
+  // Topic mode: mix static + generated exercises for that single topic
   if (config.mode === 'topic' && config.topicId) {
     const topicExercises = shuffle(exercisesByGrammar.get(config.topicId) ?? []);
-    return arrangeAntiRepetition(topicExercises.slice(0, Math.min(targetCount, topicExercises.length)));
+    const gen = generateExerciseForGrammar(config.topicId);
+    const combined = gen ? [...topicExercises.slice(0, Math.max(1, targetCount - 1)), gen] : topicExercises;
+    return arrangeAntiRepetition(combined.slice(0, Math.min(targetCount, combined.length)));
   }
 
-  // Score grammar points based on mode
   const weakOrDue = shuffle(
     matchingGrammar.filter((gp) => {
       const p = getGrammarProgress(progressMap, gp.id);
@@ -139,36 +171,26 @@ export function buildSession(
     }),
   );
 
-  let priorityQueue: typeof matchingGrammar;
-  if (config.mode === 'weak') {
-    priorityQueue = [...weakOrDue, ...fresh, ...masteredOrSeen];
-  } else {
-    // Daily / quick5 / category: blend weak/due + fresh + review
-    priorityQueue = [...weakOrDue, ...fresh, ...masteredOrSeen];
-  }
-
+  const priorityQueue = [...weakOrDue, ...fresh, ...masteredOrSeen];
   const chosen: Exercise[] = [];
   const usedIds = new Set<string>();
-  const usedGrammar = new Set<string>();
 
-  // Pass 1: one exercise per distinct grammar point
-  for (const gp of priorityQueue) {
-    if (chosen.length >= targetCount) break;
+  for (let i = 0; i < priorityQueue.length && chosen.length < targetCount; i += 1) {
+    const gp = priorityQueue[i];
     const prevType = chosen.length > 0 ? chosen[chosen.length - 1].type : null;
-    const ex = pickExerciseForGrammar(gp.id, usedIds, prevType);
+    // Blend ~35% freshly generated exercises into regular sessions
+    const ex = pickExerciseForGrammar(gp.id, usedIds, prevType, i % 3 === 1);
     if (ex) {
       chosen.push(ex);
       usedIds.add(ex.id);
-      usedGrammar.add(gp.id);
     }
   }
 
-  // Pass 2: if still short (e.g. small category), allow a second exercise from same grammar points
   if (chosen.length < targetCount) {
     for (const gp of shuffle(priorityQueue)) {
       if (chosen.length >= targetCount) break;
       const prevType = chosen.length > 0 ? chosen[chosen.length - 1].type : null;
-      const ex = pickExerciseForGrammar(gp.id, usedIds, prevType);
+      const ex = pickExerciseForGrammar(gp.id, usedIds, prevType, true);
       if (ex) {
         chosen.push(ex);
         usedIds.add(ex.id);

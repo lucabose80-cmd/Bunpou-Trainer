@@ -20,6 +20,7 @@ export function createDefaultState(): UserState {
   return {
     version: 1,
     progress: {},
+    vocabKnowledge: {},
     recentExerciseIds: [],
     streakDays: 0,
     lastActiveDate: null,
@@ -33,6 +34,7 @@ export function createDefaultState(): UserState {
     settings: {
       furiganaEnabled: true,
       unknownKanjiMode: 'furigana',
+      vocabHelpMode: 'dynamic',
       romajiConverterEnabled: true,
       dailyGoal: 8,
       levelFilter: 'all',
@@ -71,6 +73,7 @@ export function loadUserState(): UserState {
       ...defaults,
       ...parsed,
       progress: parsed.progress ?? {},
+      vocabKnowledge: parsed.vocabKnowledge ?? {},
       recentExerciseIds: Array.isArray(parsed.recentExerciseIds) ? parsed.recentExerciseIds : [],
       todayStats: parsed.todayStats ?? defaults.todayStats,
       settings: {

@@ -46,6 +46,12 @@ import {
   saveUserState,
 } from './utils/storage';
 import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY } from './utils/theme';
+import {
+  countKnownVocab,
+  recordVocabLookup,
+  recordVocabUnassistedExposure,
+  setVocabKnownManual,
+} from './utils/vocabKnowledge';
 
 type Tab = 'home' | 'library';
 
@@ -199,13 +205,49 @@ export function App() {
     await signOut(auth);
   };
 
+  const handleVocabLookup = useCallback((key: string) => {
+    setState((prev) => ({
+      ...prev,
+      vocabKnowledge: recordVocabLookup(prev.vocabKnowledge, key),
+    }));
+  }, []);
+
+  const handleVocabUnassisted = useCallback((keys: string[]) => {
+    setState((prev) => ({
+      ...prev,
+      vocabKnowledge: recordVocabUnassistedExposure(prev.vocabKnowledge, keys),
+    }));
+  }, []);
+
+  const handleToggleVocabKnown = useCallback((key: string, known: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      vocabKnowledge: setVocabKnownManual(prev.vocabKnowledge, key, known),
+    }));
+  }, []);
+
+  const knownVocabCount = useMemo(
+    () => countKnownVocab(state.vocabKnowledge),
+    [state.vocabKnowledge],
+  );
+
   const kanjiCtx = useMemo(
     () => ({
       knownKanjiSet,
       unknownKanjiMode: state.settings.unknownKanjiMode,
       forceRevealAll,
+      vocabKnowledge: state.vocabKnowledge,
+      onVocabLookup: handleVocabLookup,
+      onToggleVocabKnown: handleToggleVocabKnown,
     }),
-    [knownKanjiSet, state.settings.unknownKanjiMode, forceRevealAll],
+    [
+      knownKanjiSet,
+      state.settings.unknownKanjiMode,
+      forceRevealAll,
+      state.vocabKnowledge,
+      handleVocabLookup,
+      handleToggleVocabKnown,
+    ],
   );
 
   return (
@@ -283,6 +325,10 @@ export function App() {
               exercises={activeSession.exercises}
               showFurigana={state.settings.furiganaEnabled}
               romajiEnabled={state.settings.romajiConverterEnabled}
+              vocabHelpMode={state.settings.vocabHelpMode}
+              vocabKnowledge={state.vocabKnowledge}
+              onVocabLookup={handleVocabLookup}
+              onVocabUnassisted={handleVocabUnassisted}
               onResult={handleExerciseResult}
               onOpenGrammar={setSelectedGrammar}
               onExit={() => setActiveSession(null)}
@@ -311,6 +357,13 @@ export function App() {
                   mode: 'weak',
                   levelFilter: state.settings.levelFilter,
                   count: 8,
+                })
+              }
+              onStartEndless={() =>
+                startSession({
+                  mode: 'endless',
+                  levelFilter: state.settings.levelFilter,
+                  count: state.settings.dailyGoal,
                 })
               }
               onStartCategory={(categoryId) =>
@@ -378,6 +431,7 @@ export function App() {
           onCheckUpdates={handleCheckUpdates}
           user={user}
           knownKanjiCount={knownKanjiCache.kanji.length}
+          knownVocabCount={knownVocabCount}
           knownKanjiUpdatedAt={knownKanjiCache.updatedAt}
           onSignInEmail={handleSignInEmail}
           onSignInGoogle={handleSignInGoogle}

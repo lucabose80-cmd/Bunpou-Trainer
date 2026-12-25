@@ -46,6 +46,8 @@ interface BaseExercise {
   type: ExerciseType;
   hint: string;
   explanationDe: string;
+  isGenerated?: boolean;
+  vocabIds?: string[];
 }
 
 export interface ClozeExercise extends BaseExercise {
@@ -127,9 +129,19 @@ export type ColorSchemePreference = 'system' | 'light' | 'dark';
 
 export type UnknownKanjiMode = 'furigana' | 'hiragana' | 'all_furigana';
 
+export type VocabHelpMode = 'dynamic' | 'always' | 'off';
+
+export interface VocabProgress {
+  exposures: number;
+  lookups: number;
+  known: boolean;
+  lastSeenAt: string | null;
+}
+
 export interface AppSettings {
   furiganaEnabled: boolean;
   unknownKanjiMode: UnknownKanjiMode;
+  vocabHelpMode: VocabHelpMode;
   romajiConverterEnabled: boolean;
   dailyGoal: number;
   levelFilter: 'all' | JlptLevel;
@@ -139,6 +151,7 @@ export interface AppSettings {
 export interface UserState {
   version: number;
   progress: Record<string, GrammarProgress>;
+  vocabKnowledge: Record<string, VocabProgress>;
   recentExerciseIds: string[];
   streakDays: number;
   lastActiveDate: string | null;
@@ -148,7 +161,7 @@ export interface UserState {
   settings: AppSettings;
 }
 
-export type SessionMode = 'daily' | 'weak' | 'quick5' | 'topic' | 'category';
+export type SessionMode = 'daily' | 'weak' | 'quick5' | 'topic' | 'category' | 'endless';
 
 export interface SessionConfig {
   mode: SessionMode;

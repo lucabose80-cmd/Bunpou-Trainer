@@ -16,6 +16,7 @@ interface SettingsDialogProps {
   onCheckUpdates: () => Promise<string>;
   user: User | null;
   knownKanjiCount: number;
+  knownVocabCount: number;
   knownKanjiUpdatedAt: string | null;
   onSignInEmail: (email: string, pass: string, isRegister: boolean) => Promise<void>;
   onSignInGoogle: () => Promise<void>;
@@ -33,6 +34,7 @@ export function SettingsDialog({
   onCheckUpdates,
   user,
   knownKanjiCount,
+  knownVocabCount,
   knownKanjiUpdatedAt,
   onSignInEmail,
   onSignInGoogle,
@@ -79,6 +81,34 @@ export function SettingsDialog({
   return (
     <ModalDialog open={open} onClose={onClose} title="Einstellungen">
       <div>
+        <div className="setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+          <div>
+            <strong>Dynamische Vokabelhilfe</strong>
+            <div className="muted" style={{ fontSize: '0.8rem' }}>
+              Bereits gelernte Wörter werden ausgeblendet ({knownVocabCount} bekannt).
+            </div>
+          </div>
+          <div className="segmented" style={{ width: '100%' }}>
+            {(
+              [
+                { id: 'dynamic', label: 'Dynamisch' },
+                { id: 'always', label: 'Immer' },
+                { id: 'off', label: 'Aus' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                style={{ flex: 1 }}
+                className={settings.vocabHelpMode === opt.id ? 'active' : ''}
+                onClick={() => onUpdateSettings({ vocabHelpMode: opt.id })}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <div>
             <strong>Unbekannte Kanji</strong>

@@ -9,6 +9,7 @@ interface HomeViewProps {
   onStartDaily: () => void;
   onStartQuick5: () => void;
   onStartWeak: () => void;
+  onStartEndless: () => void;
   onStartCategory: (categoryId: GrammarCategoryId) => void;
 }
 
@@ -18,6 +19,7 @@ export function HomeView({
   onStartDaily,
   onStartQuick5,
   onStartWeak,
+  onStartEndless,
   onStartCategory,
 }: HomeViewProps) {
   const { levelFilter, dailyGoal } = state.settings;
@@ -55,7 +57,7 @@ export function HomeView({
         <div>
           <h1>Grammatik aktiv üben, statt nur tippen</h1>
           <p className="muted" style={{ marginTop: 6 }}>
-            5 wechselnde Übungstypen – Lückentext, Satzbau, Fehler-Detektiv, Mini-Dialoge und freies Schreiben.
+            5 wechselnde Übungstypen + Offline-Satz-Generator für immer neue Sätze.
           </p>
         </div>
 
@@ -92,11 +94,11 @@ export function HomeView({
       </section>
 
       <section className="quick-actions">
-        <button type="button" className="quick-card" onClick={onStartQuick5}>
+        <button type="button" className="quick-card" onClick={onStartEndless}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={16} color="var(--indigo)" /> 5-Aufgaben-Quicky
+            <Sparkles size={16} color="var(--matcha)" /> Endlos-Generator
           </strong>
-          <span>Bunter Mix für zwischendurch</span>
+          <span>Immer neue Sätze (offline)</span>
         </button>
         <button type="button" className="quick-card" onClick={onStartWeak}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -105,6 +107,10 @@ export function HomeView({
           <span>{weakCount > 0 ? `${weakCount} Themen wiederholen` : 'Neue & fällige mischen'}</span>
         </button>
       </section>
+
+      <button type="button" className="btn-secondary" onClick={onStartQuick5}>
+        <Sparkles size={16} /> 5-Aufgaben-Quicky für zwischendurch
+      </button>
 
       <section className="stack" style={{ gap: 10 }}>
         <h2>Nach Thema üben</h2>

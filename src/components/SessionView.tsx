@@ -1,8 +1,9 @@
 import { getGrammarById } from '../data';
-import { Exercise, ExerciseType, GrammarPoint } from '../types/grammar';
+import { Exercise, ExerciseType, GrammarPoint, VocabHelpMode, VocabProgress } from '../types/grammar';
 import { evaluateJapaneseAnswer } from '../utils/japaneseEvaluator';
 import { stripRuby } from '../utils/rubyParser';
-import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
+import { partitionVocabHints } from '../utils/vocabKnowledge';
+import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { JapaneseInput } from './JapaneseInput';
 import { RubyText } from './RubyText';
@@ -19,6 +20,10 @@ interface SessionViewProps {
   exercises: Exercise[];
   showFurigana: boolean;
   romajiEnabled: boolean;
+  vocabHelpMode: VocabHelpMode;
+  vocabKnowledge: Record<string, VocabProgress>;
+  onVocabLookup: (key: string) => void;
+  onVocabUnassisted: (keys: string[]) => void;
   onResult: (grammarId: string, exerciseId: string, isCorrect: boolean) => void;
   onOpenGrammar: (gp: GrammarPoint) => void;
   onExit: () => void;
@@ -49,6 +54,10 @@ export function SessionView({
   exercises,
   showFurigana,
   romajiEnabled,
+  vocabHelpMode,
+  vocabKnowledge,
+  onVocabLookup,
+  onVocabUnassisted,
   onResult,
   onOpenGrammar,
   onExit,
@@ -61,6 +70,8 @@ export function SessionView({
   const [selectedTokens, setSelectedTokens] = useState<number[]>([]);
   const [pickedSegment, setPickedSegment] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [showHiddenVocab, setShowHiddenVocab] = useState(false);
+  const [lookedUpThisCard, setLookedUpThisCard] = useState<Set<string>>(() => new Set());
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionAnswered, setSessionAnswered] = useState(0);
@@ -74,6 +85,8 @@ export function SessionView({
     setSelectedTokens([]);
     setPickedSegment(null);
     setShowHint(false);
+    setShowHiddenVocab(false);
+    setLookedUpThisCard(new Set());
     setFeedback(null);
   }, [index]);
 
@@ -122,7 +135,53 @@ export function SessionView({
       setRetriedIds((prev) => new Set(prev).add(current.id));
       setQueue((prev) => [...prev, current]);
     }
+    const hints =
+      current.type === 'translate' || current.type === 'dialogue' ? current.vocabHints ?? [] : [];
+    const unassisted = hints
+      .map((h) => h.jp)
+      .filter((jp) => !lookedUpThisCard.has(jp));
+    if (unassisted.length > 0) {
+      onVocabUnassisted(unassisted);
+    }
     onResult(current.grammarId, current.id, isCorrect);
+  };
+
+  const renderVocabHints = (hints: { jp: string; de: string }[]) => {
+    if (hints.length === 0) return null;
+    const { visible, hiddenKnown } = partitionVocabHints(hints, vocabKnowledge, vocabHelpMode);
+    return (
+      <div className="hint-chips">
+        {visible.map((vh) => (
+          <span key={vh.jp} className="vocab-chip">
+            <strong>{vh.jp}</strong> {vh.de}
+          </span>
+        ))}
+        {hiddenKnown.length > 0 && !showHiddenVocab && (
+          <button
+            type="button"
+            className="vocab-chip"
+            style={{ cursor: 'pointer', border: '1px dashed var(--border)', background: 'transparent' }}
+            onClick={() => {
+              setShowHiddenVocab(true);
+              const nextSet = new Set(lookedUpThisCard);
+              for (const h of hiddenKnown) {
+                nextSet.add(h.jp);
+                onVocabLookup(h.jp);
+              }
+              setLookedUpThisCard(nextSet);
+            }}
+          >
+            + {hiddenKnown.length} Vokabel-Hilfe{hiddenKnown.length > 1 ? 'n' : ''} zeigen
+          </button>
+        )}
+        {showHiddenVocab &&
+          hiddenKnown.map((vh) => (
+            <span key={vh.jp} className="vocab-chip">
+              <strong>{vh.jp}</strong> {vh.de}
+            </span>
+          ))}
+      </div>
+    );
   };
 
   const handleCheckText = () => {
@@ -212,6 +271,11 @@ export function SessionView({
               <span className={`badge ${grammar.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{grammar.level}</span>
             )}
             <span className="badge badge-type">{TYPE_LABELS[current.type]}</span>
+            {current.isGenerated && (
+              <span className="badge badge-generated">
+                <Sparkles size={11} /> Dynamisch
+              </span>
+            )}
           </div>
           <div style={{ display: 'flex', gap: 4 }}>
             <button type="button" className="btn-ghost" onClick={() => setShowHint((h) => !h)}>
@@ -252,15 +316,7 @@ export function SessionView({
         {current.type === 'translate' && (
           <>
             <h2>{current.promptDe}</h2>
-            {current.vocabHints.length > 0 && (
-              <div className="hint-chips">
-                {current.vocabHints.map((vh) => (
-                  <span key={vh.jp} className="vocab-chip">
-                    <strong>{vh.jp}</strong> {vh.de}
-                  </span>
-                ))}
-              </div>
-            )}
+            {renderVocabHints(current.vocabHints)}
             <JapaneseInput
               id={`input-${current.id}`}
               label="Japanischen Satz schreiben"
@@ -284,15 +340,7 @@ export function SessionView({
               <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>{current.speakerA.de}</div>
             </div>
             <h2>{current.replyGoalDe}</h2>
-            {current.vocabHints && current.vocabHints.length > 0 && (
-              <div className="hint-chips">
-                {current.vocabHints.map((vh) => (
-                  <span key={vh.jp} className="vocab-chip">
-                    <strong>{vh.jp}</strong> {vh.de}
-                  </span>
-                ))}
-              </div>
-            )}
+            {renderVocabHints(current.vocabHints ?? [])}
             <JapaneseInput
               id={`input-${current.id}`}
               label="Antwort schreiben"
@@ -320,7 +368,7 @@ export function SessionView({
                     disabled={!!feedback}
                     onClick={() => setSelectedTokens((prev) => prev.filter((x) => x !== bankIdx))}
                   >
-                    <RubyText text={puzzleBank[bankIdx]} showFurigana={showFurigana} />
+                    <RubyText text={puzzleBank[bankIdx]} showFurigana={showFurigana} interactive={false} />
                   </button>
                 ))
               )}
@@ -336,7 +384,7 @@ export function SessionView({
                     disabled={used || !!feedback}
                     onClick={() => setSelectedTokens((prev) => [...prev, bankIdx])}
                   >
-                    <RubyText text={tok} showFurigana={showFurigana} />
+                    <RubyText text={tok} showFurigana={showFurigana} interactive={false} />
                   </button>
                 );
               })}
@@ -367,7 +415,7 @@ export function SessionView({
                   disabled={!!feedback}
                   onClick={() => setPickedSegment(i)}
                 >
-                  <RubyText text={seg} showFurigana={showFurigana} />
+                  <RubyText text={seg} showFurigana={showFurigana} interactive={false} />
                 </button>
               ))}
             </div>

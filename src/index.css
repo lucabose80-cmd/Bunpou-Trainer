@@ -1064,16 +1064,43 @@ dialog.app-dialog::backdrop {
   bottom: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 8px;
   background: var(--ink);
   color: var(--surface);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
   white-space: nowrap;
   z-index: 30;
-  pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.kanji-ruby-btn {
+  border-bottom: 1px dotted transparent;
+}
+
+.kanji-ruby-btn:hover {
+  border-bottom-color: var(--indigo);
+}
+
+.peek-de {
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+.peek-toggle {
+  cursor: pointer;
+  padding-left: 4px;
+  color: var(--matcha);
+  font-weight: 800;
+}
+
+.badge-generated {
+  background: var(--matcha-soft);
+  color: var(--matcha);
 }
 
 .auth-box {

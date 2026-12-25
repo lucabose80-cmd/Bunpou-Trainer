@@ -1,12 +1,22 @@
 import { getGrammarById } from '../data';
-import { Exercise, ExerciseType, GrammarPoint, GrammarProgress, VocabHelpMode, VocabProgress } from '../types/grammar';
+import {
+  Exercise,
+  ExerciseType,
+  GrammarPoint,
+  GrammarProgress,
+  TtsSpeed,
+  VocabHelpMode,
+  VocabProgress,
+} from '../types/grammar';
 import { evaluateJapaneseAnswer } from '../utils/japaneseEvaluator';
 import { stripRuby } from '../utils/rubyParser';
+import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
 import { partitionVocabHints } from '../utils/vocabKnowledge';
 import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { JapaneseInput } from './JapaneseInput';
 import { RubyText } from './RubyText';
+import { SpeakButton } from './SpeakButton';
 
 const TYPE_LABELS: Record<ExerciseType, string> = {
   cloze: 'Lückentext',
@@ -16,6 +26,24 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
   dialogue: 'Mini-Dialog',
 };
 
+function getFeedbackSpeakText(ex: Exercise): string {
+  switch (ex.type) {
+    case 'cloze':
+      return `${ex.sentenceBefore}${ex.displayAnswer}${ex.sentenceAfter}`;
+    case 'translate':
+    case 'dialogue':
+      return ex.displayAnswer;
+    case 'puzzle':
+      return ex.tokens.join('');
+    case 'fix':
+      return ex.correctedFullSentence;
+  }
+}
+
+function getExerciseAppearSpeakText(ex: Exercise): string | null {
+  return ex.type === 'dialogue' ? ex.speakerA.jp : null;
+}
+
 interface SessionViewProps {
   exercises: Exercise[];
   progressMap: Record<string, GrammarProgress>;
@@ -23,6 +51,8 @@ interface SessionViewProps {
   romajiEnabled: boolean;
   vocabHelpMode: VocabHelpMode;
   vocabKnowledge: Record<string, VocabProgress>;
+  ttsSpeed: TtsSpeed;
+  autoSpeak: boolean;
   onVocabLookup: (key: string) => void;
   onVocabUnassisted: (keys: string[]) => void;
   onResult: (grammarId: string, exerciseId: string, isCorrect: boolean) => void;
@@ -58,6 +88,8 @@ export function SessionView({
   romajiEnabled,
   vocabHelpMode,
   vocabKnowledge,
+  ttsSpeed,
+  autoSpeak,
   onVocabLookup,
   onVocabUnassisted,
   onResult,
@@ -78,10 +110,25 @@ export function SessionView({
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionAnswered, setSessionAnswered] = useState(0);
+  const lastAutoSpokenKeyRef = useRef<string | null>(null);
 
   const current = queue[index];
   const grammar = current ? getGrammarById(current.grammarId) : undefined;
   const isFinished = index >= queue.length;
+  const gpProgress = grammar ? progressMap[grammar.id] : undefined;
+  const needsLessonIntro =
+    !!grammar &&
+    !feedback &&
+    !introducedGrammarIds.has(grammar.id) &&
+    (gpProgress?.correctCount ?? 0) === 0 &&
+    (gpProgress?.wrongCount ?? 0) === 0;
+
+  useEffect(() => {
+    unlockWebTts();
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
 
   useEffect(() => {
     setTextInput('');
@@ -93,17 +140,50 @@ export function SessionView({
     setFeedback(null);
   }, [index]);
 
+  useEffect(() => {
+    if (isFinished || !autoSpeak) return;
+    if (needsLessonIntro && grammar) {
+      const key = `intro:${grammar.id}:${index}`;
+      if (lastAutoSpokenKeyRef.current === key) return;
+      const sample = grammar.examples[0]?.jp;
+      if (sample) {
+        lastAutoSpokenKeyRef.current = key;
+        speakJapanese(sample, ttsSpeed);
+      }
+      return;
+    }
+    if (!needsLessonIntro && current) {
+      const key = `ex:${current.id}:${index}`;
+      if (lastAutoSpokenKeyRef.current === key) return;
+      const appearText = getExerciseAppearSpeakText(current);
+      if (appearText) {
+        lastAutoSpokenKeyRef.current = key;
+        speakJapanese(appearText, ttsSpeed);
+      }
+    }
+  }, [autoSpeak, current, grammar, index, isFinished, needsLessonIntro, ttsSpeed]);
+
   const puzzleBank = useMemo(() => {
     if (!current || current.type !== 'puzzle') return [];
     const all = current.distractor ? [...current.tokens, current.distractor] : [...current.tokens];
     return deterministicShuffle(all, current.id);
   }, [current]);
 
+  const handleExit = () => {
+    stopSpeaking();
+    onExit();
+  };
+
+  const handleRestart = () => {
+    stopSpeaking();
+    onRestart();
+  };
+
   if (!current && !isFinished) {
     return (
       <div className="card stack" style={{ textAlign: 'center' }}>
         <h2>Keine Aufgaben gefunden</h2>
-        <button type="button" className="btn-primary" onClick={onExit}>Zurück</button>
+        <button type="button" className="btn-primary" onClick={handleExit}>Zurück</button>
       </div>
     );
   }
@@ -118,10 +198,10 @@ export function SessionView({
           Du hast {sessionCorrect} von {sessionAnswered} Aufgaben direkt gelöst ({accuracy}%).
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
-          <button type="button" className="btn-secondary" onClick={onRestart}>
+          <button type="button" className="btn-secondary" onClick={handleRestart}>
             <RotateCcw size={16} /> Noch eine Runde
           </button>
-          <button type="button" className="btn-primary" onClick={onExit}>
+          <button type="button" className="btn-primary" onClick={handleExit}>
             Zur Startseite
           </button>
         </div>
@@ -147,6 +227,9 @@ export function SessionView({
       onVocabUnassisted(unassisted);
     }
     onResult(current.grammarId, current.id, isCorrect);
+    if (autoSpeak) {
+      speakJapanese(getFeedbackSpeakText(current), ttsSpeed);
+    }
   };
 
   const renderVocabHints = (hints: { jp: string; de: string }[]) => {
@@ -252,19 +335,44 @@ export function SessionView({
   };
 
   const progressPct = Math.round(((index + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100);
-  const gpProgress = grammar ? progressMap[grammar.id] : undefined;
-  const needsLessonIntro =
-    !!grammar &&
-    !feedback &&
-    !introducedGrammarIds.has(grammar.id) &&
-    (gpProgress?.correctCount ?? 0) === 0 &&
-    (gpProgress?.wrongCount ?? 0) === 0;
+  const feedbackSpeakText = getFeedbackSpeakText(current);
+
+  const handleNext = () => {
+    stopSpeaking();
+    const nextIndex = index + 1;
+    const upcoming = queue[nextIndex];
+    setIndex(nextIndex);
+    if (!upcoming || !autoSpeak) return;
+
+    const upcomingGrammar = getGrammarById(upcoming.grammarId);
+    const upcomingProg = upcomingGrammar ? progressMap[upcomingGrammar.id] : undefined;
+    const upcomingNeedsIntro =
+      !!upcomingGrammar &&
+      !introducedGrammarIds.has(upcomingGrammar.id) &&
+      (upcomingProg?.correctCount ?? 0) === 0 &&
+      (upcomingProg?.wrongCount ?? 0) === 0;
+
+    if (upcomingNeedsIntro && upcomingGrammar) {
+      const sample = upcomingGrammar.examples[0]?.jp;
+      if (sample) {
+        lastAutoSpokenKeyRef.current = `intro:${upcomingGrammar.id}:${nextIndex}`;
+        speakJapanese(sample, ttsSpeed);
+      }
+      return;
+    }
+
+    const appearText = getExerciseAppearSpeakText(upcoming);
+    if (appearText) {
+      lastAutoSpokenKeyRef.current = `ex:${upcoming.id}:${nextIndex}`;
+      speakJapanese(appearText, ttsSpeed);
+    }
+  };
 
   if (needsLessonIntro && grammar) {
     return (
       <div className="stack">
         <div className="session-top">
-          <button type="button" className="icon-btn" onClick={onExit} aria-label="Session beenden">
+          <button type="button" className="icon-btn" onClick={handleExit} aria-label="Session beenden">
             <ArrowLeft size={18} />
           </button>
           <div className="progress-track" style={{ flex: 1 }}>
@@ -297,18 +405,42 @@ export function SessionView({
           <div className="stack" style={{ gap: 8 }}>
             <div className="eyebrow">Beispiele</div>
             {grammar.examples.map((ex, exIdx) => (
-              <div key={exIdx} style={{ background: 'var(--surface-2)', padding: '8px 12px', borderRadius: 10 }}>
-                <div style={{ fontSize: '1.08rem', fontWeight: 600 }}>
-                  <RubyText text={ex.jp} showFurigana={showFurigana} />
+              <div
+                key={exIdx}
+                style={{
+                  background: 'var(--surface-2)',
+                  padding: '8px 12px',
+                  borderRadius: 10,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '1.08rem', fontWeight: 600 }}>
+                    <RubyText text={ex.jp} showFurigana={showFurigana} />
+                  </div>
+                  <div className="muted" style={{ fontSize: '0.85rem' }}>{ex.de}</div>
                 </div>
-                <div className="muted" style={{ fontSize: '0.85rem' }}>{ex.de}</div>
+                <SpeakButton text={ex.jp} speed={ttsSpeed} compact />
               </div>
             ))}
           </div>
           <button
             type="button"
             className="btn-primary"
-            onClick={() => setIntroducedGrammarIds((prev) => new Set(prev).add(grammar.id))}
+            onClick={() => {
+              stopSpeaking();
+              setIntroducedGrammarIds((prev) => new Set(prev).add(grammar.id));
+              if (autoSpeak) {
+                const appearText = getExerciseAppearSpeakText(current);
+                if (appearText) {
+                  lastAutoSpokenKeyRef.current = `ex:${current.id}:${index}`;
+                  speakJapanese(appearText, ttsSpeed);
+                }
+              }
+            }}
           >
             Verstanden – jetzt üben!
           </button>
@@ -320,7 +452,7 @@ export function SessionView({
   return (
     <div className="stack">
       <div className="session-top">
-        <button type="button" className="icon-btn" onClick={onExit} aria-label="Session beenden">
+        <button type="button" className="icon-btn" onClick={handleExit} aria-label="Session beenden">
           <ArrowLeft size={18} />
         </button>
         <div className="progress-track" style={{ flex: 1 }}>
@@ -405,6 +537,10 @@ export function SessionView({
                 <RubyText text={current.speakerA.jp} showFurigana={showFurigana} />
               </div>
               <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>{current.speakerA.de}</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
+                <SpeakButton text={current.speakerA.jp} speed="normal" label="Anhören" />
+                <SpeakButton text={current.speakerA.jp} speed="slow" label="Langsam" />
+              </div>
             </div>
             <h2>{current.replyGoalDe}</h2>
             {renderVocabHints(current.vocabHints ?? [])}
@@ -449,7 +585,10 @@ export function SessionView({
                     type="button"
                     className="token-chip"
                     disabled={used || !!feedback}
-                    onClick={() => setSelectedTokens((prev) => [...prev, bankIdx])}
+                    onClick={() => {
+                      if (autoSpeak) speakJapanese(tok, ttsSpeed);
+                      setSelectedTokens((prev) => [...prev, bankIdx]);
+                    }}
                   >
                     <RubyText text={tok} showFurigana={showFurigana} interactive={false} />
                   </button>
@@ -530,8 +669,10 @@ export function SessionView({
               <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
             </div>
             <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}>{feedback.explanationDe}</p>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
-              <button type="button" className="btn-primary" onClick={() => setIndex((i) => i + 1)}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
+              <SpeakButton text={feedbackSpeakText} speed="normal" label="Anhören" />
+              <SpeakButton text={feedbackSpeakText} speed="slow" label="Langsam" />
+              <button type="button" className="btn-primary" onClick={handleNext}>
                 Weiter
               </button>
               {feedback.canOverride && (

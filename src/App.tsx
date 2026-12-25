@@ -419,6 +419,8 @@ export function App() {
               romajiEnabled={state.settings.romajiConverterEnabled}
               vocabHelpMode={state.settings.vocabHelpMode}
               vocabKnowledge={state.vocabKnowledge}
+              ttsSpeed={state.settings.ttsSpeed}
+              autoSpeak={state.settings.autoSpeak}
               onVocabLookup={handleVocabLookup}
               onVocabUnassisted={handleVocabUnassisted}
               onResult={handleExerciseResult}
@@ -473,6 +475,7 @@ export function App() {
             <VocabView
               vocabKnowledge={state.vocabKnowledge}
               showFurigana={state.settings.furiganaEnabled}
+              ttsSpeed={state.settings.ttsSpeed}
               onToggleKnown={handleToggleVocabKnown}
               synced={!!user}
             />
@@ -511,6 +514,7 @@ export function App() {
         <GrammarDetailDialog
           grammar={selectedGrammar}
           showFurigana={state.settings.furiganaEnabled}
+          ttsSpeed={state.settings.ttsSpeed}
           onClose={() => setSelectedGrammar(null)}
           onPracticeTopic={(topicId) =>
             startSession({

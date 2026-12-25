@@ -63,7 +63,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: "1.0.${{ github.run_number }}"
+          ANDROID_VERSION_NAME: "1.1.${{ github.run_number }}"
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
@@ -84,9 +84,10 @@ jobs:
           tag_name: android-latest
           name: Bunpou-Trainer Android APK (Latest)
           body: |
-            Fest signierte Android-APK (`v1.0.${{ github.run_number }}`, versionCode ${{ github.run_number }}) — zukünftige Updates können direkt drüberinstalliert werden:
+            Fest signierte Android-APK (`v1.1.${{ github.run_number }}`, versionCode ${{ github.run_number }}) — zukünftige Updates können direkt drüberinstalliert werden:
             - **JLPT N5 & N4 Grammatik**: 40 Strukturen mit 160 abwechslungsreichen Aufgaben
             - **5 Übungstypen**: Lückentext, Aktiv schreiben, Satz-Puzzle, Fehler-Detektiv & Mini-Dialoge
+            - **Natives Android `ja-JP` TTS** — zuverlässige Sprachausgabe bei Beispielen, Dialogen, Puzzle-Chips & Lösungen
             - **Romaji → Hiragana Konverter** & umschaltbare Furigana
             - **100 % Offline-Start + automatische OTA-Updates** über Vercel
           files: Bunpou-Trainer.apk

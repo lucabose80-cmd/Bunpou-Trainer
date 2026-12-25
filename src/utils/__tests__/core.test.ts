@@ -154,3 +154,20 @@ describe('sessionEngine', () => {
     expect(GRAMMAR_POINTS.slice(45).every((g) => g.level === 'N4')).toBe(true);
   });
 });
+
+import { createDefaultState } from '../storage';
+import { cleanTextForTts } from '../tts';
+
+describe('tts', () => {
+  it('strips inline ruby, blanks, tildes, and slashes for Japanese TTS', () => {
+    expect(cleanTextForTts('私[わたし]は学生[がくせい]です。')).toBe('私は学生です。');
+    expect(cleanTextForTts('誰[だれ]＿＿＿来[き]ますか。')).toBe('誰 来ますか。');
+    expect(cleanTextForTts('〜つもり / 〜予定')).toBe('つもり、予定');
+  });
+
+  it('defaults TTS settings to normal speed and autoSpeak enabled', () => {
+    const state = createDefaultState();
+    expect(state.settings.ttsSpeed).toBe('normal');
+    expect(state.settings.autoSpeak).toBe(true);
+  });
+});

@@ -1,15 +1,17 @@
 import { CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { VOCAB_DICTIONARY } from '../data/vocabBank';
-import { VocabProgress } from '../types/grammar';
+import { VocabProgress, TtsSpeed } from '../types/grammar';
 import { getVocabProgress, isVocabKnown } from '../utils/vocabKnowledge';
 import { RubyText } from './RubyText';
+import { SpeakButton } from './SpeakButton';
 
 type StatusFilter = 'all' | 'known' | 'learning' | 'new';
 
 interface VocabViewProps {
   vocabKnowledge: Record<string, VocabProgress>;
   showFurigana: boolean;
+  ttsSpeed: TtsSpeed;
   onToggleKnown: (key: string, known: boolean) => void;
   synced: boolean;
 }
@@ -26,6 +28,7 @@ interface VocabRow {
 export function VocabView({
   vocabKnowledge,
   showFurigana,
+  ttsSpeed,
   onToggleKnown,
   synced,
 }: VocabViewProps) {
@@ -172,14 +175,17 @@ export function VocabView({
                 {row.progress.lookups > 0 && row.status !== 'known' && ` · ${row.progress.lookups}× nachgeschaut`}
               </span>
             </div>
-            <button
-              type="button"
-              className="pill-toggle"
-              aria-pressed={row.status === 'known'}
-              onClick={() => onToggleKnown(row.key, row.status !== 'known')}
-            >
-              <CheckCircle2 size={14} /> {row.status === 'known' ? 'Bekannt' : 'Kann ich'}
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+              <SpeakButton text={row.ruby} speed={ttsSpeed} compact />
+              <button
+                type="button"
+                className="pill-toggle"
+                aria-pressed={row.status === 'known'}
+                onClick={() => onToggleKnown(row.key, row.status !== 'known')}
+              >
+                <CheckCircle2 size={14} /> {row.status === 'known' ? 'Bekannt' : 'Kann ich'}
+              </button>
+            </div>
           </div>
         ))}
       </div>

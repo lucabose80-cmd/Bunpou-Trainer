@@ -131,6 +131,8 @@ export type UnknownKanjiMode = 'furigana' | 'hiragana' | 'all_furigana';
 
 export type VocabHelpMode = 'dynamic' | 'always' | 'off';
 
+export type TtsSpeed = 'slow' | 'normal';
+
 export interface VocabProgress {
   exposures: number;
   lookups: number;
@@ -146,6 +148,8 @@ export interface AppSettings {
   dailyGoal: number;
   levelFilter: 'all' | JlptLevel;
   colorScheme: ColorSchemePreference;
+  ttsSpeed: TtsSpeed;
+  autoSpeak: boolean;
 }
 
 export interface UserState {

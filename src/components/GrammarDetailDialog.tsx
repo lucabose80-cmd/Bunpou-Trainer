@@ -1,10 +1,14 @@
-import { GrammarPoint } from '../types/grammar';
+import { useEffect } from 'react';
+import { GrammarPoint, TtsSpeed } from '../types/grammar';
+import { stopSpeaking } from '../utils/tts';
 import { ModalDialog } from './ModalDialog';
 import { RubyText } from './RubyText';
+import { SpeakButton } from './SpeakButton';
 
 interface GrammarDetailDialogProps {
   grammar: GrammarPoint | null;
   showFurigana: boolean;
+  ttsSpeed: TtsSpeed;
   onClose: () => void;
   onPracticeTopic: (grammarId: string) => void;
 }
@@ -12,11 +16,23 @@ interface GrammarDetailDialogProps {
 export function GrammarDetailDialog({
   grammar,
   showFurigana,
+  ttsSpeed,
   onClose,
   onPracticeTopic,
 }: GrammarDetailDialogProps) {
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
+  const handleClose = () => {
+    stopSpeaking();
+    onClose();
+  };
+
   return (
-    <ModalDialog open={!!grammar} onClose={onClose} title={grammar ? grammar.pattern : ''}>
+    <ModalDialog open={!!grammar} onClose={handleClose} title={grammar ? grammar.pattern : ''}>
       {grammar && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -33,11 +49,18 @@ export function GrammarDetailDialog({
           <div className="stack" style={{ gap: 10 }}>
             <div className="eyebrow">Beispiele</div>
             {grammar.examples.map((ex, i) => (
-              <div key={i} className="example-item">
-                <div style={{ fontSize: '1.08rem' }}>
-                  <RubyText text={ex.jp} showFurigana={showFurigana} />
+              <div
+                key={i}
+                className="example-item"
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '1.08rem' }}>
+                    <RubyText text={ex.jp} showFurigana={showFurigana} />
+                  </div>
+                  <div className="muted" style={{ fontSize: '0.86rem' }}>{ex.de}</div>
                 </div>
-                <div className="muted" style={{ fontSize: '0.86rem' }}>{ex.de}</div>
+                <SpeakButton text={ex.jp} speed={ttsSpeed} compact />
               </div>
             ))}
           </div>
@@ -48,7 +71,7 @@ export function GrammarDetailDialog({
             type="button"
             className="btn-primary"
             onClick={() => {
-              onClose();
+              handleClose();
               onPracticeTopic(grammar.id);
             }}
           >

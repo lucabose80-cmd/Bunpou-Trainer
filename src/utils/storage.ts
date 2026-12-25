@@ -40,7 +40,21 @@ export function createDefaultState(): UserState {
       dailyGoal: 8,
       levelFilter: 'all',
       colorScheme: 'system',
+      ttsSpeed: 'normal',
+      autoSpeak: true,
     },
+  };
+}
+
+function sanitizeSettings(
+  defaults: UserState['settings'],
+  incoming?: Partial<UserState['settings']>,
+): UserState['settings'] {
+  return {
+    ...defaults,
+    ...(incoming ?? {}),
+    ttsSpeed: incoming?.ttsSpeed === 'slow' || incoming?.ttsSpeed === 'normal' ? incoming.ttsSpeed : 'normal',
+    autoSpeak: typeof incoming?.autoSpeak === 'boolean' ? incoming.autoSpeak : true,
   };
 }
 
@@ -78,10 +92,7 @@ export function loadUserState(): UserState {
       completedStaticIds: Array.isArray(parsed.completedStaticIds) ? parsed.completedStaticIds : [],
       recentExerciseIds: Array.isArray(parsed.recentExerciseIds) ? parsed.recentExerciseIds : [],
       todayStats: parsed.todayStats ?? defaults.todayStats,
-      settings: {
-        ...defaults.settings,
-        ...(parsed.settings ?? {}),
-      },
+      settings: sanitizeSettings(defaults.settings, parsed.settings),
     };
     return normalizeRollover(merged);
   } catch {
@@ -110,10 +121,7 @@ export function importUserStateJson(json: string): UserState {
   return normalizeRollover({
     ...defaults,
     ...parsed,
-    settings: {
-      ...defaults.settings,
-      ...(parsed.settings ?? {}),
-    },
+    settings: sanitizeSettings(defaults.settings, parsed.settings),
   });
 }
 

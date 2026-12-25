@@ -1,0 +1,26 @@
+{
+  "name": "Bunpou-Trainer",
+  "short_name": "Bunpou",
+  "description": "Abwechslungsreicher Japanisch-Grammatik-Trainer für JLPT N5 & N4 mit aktivem Schreiben, Romaji-Konverter und Offline-Modus.",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#161412",
+  "theme_color": "#C84B31",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { BookOpen, Home, Settings } from 'lucide-react';
+import { GrammarDetailDialog } from './components/GrammarDetailDialog';
+import { HomeView } from './components/HomeView';
+import { LibraryView } from './components/LibraryView';
+import { SessionView } from './components/SessionView';
+import { SettingsDialog } from './components/SettingsDialog';
+import { UpdateBanner } from './components/UpdateBanner';
+import {
+  AppSettings,
+  Exercise,
+  GrammarPoint,
+  SessionConfig,
+  UserState,
+} from './types/grammar';
+import { ApkUpdateInfo, checkForApkUpdate, dismissApkUpdate } from './utils/apkUpdateCheck';
+import {
+  checkOtaUpdate,
+  initOfflineFirstOtaUpdater,
+  isNativeAndroid,
+  notifyNativeAppResumed,
+  OtaCheckResult,
+} from './utils/nativeUpdater';
+import { buildSession, recordExerciseResult } from './utils/sessionEngine';
+import {
+  exportUserStateJson,
+  importUserStateJson,
+  loadUserState,
+  resetUserState,
+  saveUserState,
+} from './utils/storage';
+import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY } from './utils/theme';
+
+type Tab = 'home' | 'library';
+
+export function App() {
+  const [state, setState] = useState<UserState>(() => loadUserState());
+  const [tab, setTab] = useState<Tab>('home');
+  const [activeSession, setActiveSession] = useState<{ config: SessionConfig; exercises: Exercise[] } | null>(null);
+  const [selectedGrammar, setSelectedGrammar] = useState<GrammarPoint | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [otaUpdate, setOtaUpdate] = useState<OtaCheckResult | null>(null);
+  const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
+
+  useEffect(() => {
+    saveUserState(state);
+  }, [state]);
+
+  useEffect(() => {
+    applyColorScheme(state.settings.colorScheme);
+  }, [state.settings.colorScheme]);
+
+  // Sync theme changes across tabs
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === COLOR_SCHEME_STORAGE_KEY) {
+        const next = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'system';
+        setState((prev) => ({
+          ...prev,
+          settings: { ...prev.settings, colorScheme: next },
+        }));
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // OTA & App-Hub APK checks on Android startup & resume
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    void initOfflineFirstOtaUpdater((res) => setOtaUpdate(res));
+    void checkForApkUpdate().then((info) => {
+      if (info) setApkUpdate(info);
+    });
+
+    const listenerPromise = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        void notifyNativeAppResumed();
+        void checkForApkUpdate().then((info) => {
+          if (info) setApkUpdate(info);
+        });
+      }
+    });
+
+    return () => {
+      void listenerPromise.then((l) => l.remove());
+    };
+  }, []);
+
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...patch },
+    }));
+  }, []);
+
+  const startSession = useCallback(
+    (config: SessionConfig) => {
+      const exercises = buildSession(config, state.progress, state.recentExerciseIds);
+      setActiveSession({ config, exercises });
+    },
+    [state.progress, state.recentExerciseIds],
+  );
+
+  const handleExerciseResult = useCallback(
+    (grammarId: string, exerciseId: string, isCorrect: boolean) => {
+      setState((prev) => recordExerciseResult(prev, grammarId, exerciseId, isCorrect));
+    },
+    [],
+  );
+
+  const handleExportBackup = () => {
+    const blob = new Blob([exportUserStateJson(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bunpou-trainer-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportBackup = (json: string) => {
+    const imported = importUserStateJson(json);
+    setState(imported);
+  };
+
+  const handleCheckUpdates = async (): Promise<string> => {
+    if (!isNativeAndroid()) {
+      return 'Im Browser aktualisiert sich die App automatisch über Vercel.';
+    }
+    const apk = await checkForApkUpdate({ force: true });
+    if (apk) {
+      setApkUpdate(apk);
+      return `Neue APK verfügbar (${apk.latestVersion || 'Update'}).`;
+    }
+    const ota = await checkOtaUpdate();
+    if (ota.status === 'ready') setOtaUpdate(ota);
+    return ota.message;
+  };
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <button
+          type="button"
+          className="brand-btn"
+          onClick={() => {
+            setActiveSession(null);
+            setTab('home');
+          }}
+        >
+          <span className="hanko-logo" aria-hidden="true">文</span>
+          <span className="brand-name">Bunpou-Trainer</span>
+        </button>
+
+        <nav className="header-nav-desktop" aria-label="Hauptnavigation">
+          <button
+            type="button"
+            className={`nav-item ${!activeSession && tab === 'home' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveSession(null);
+              setTab('home');
+            }}
+          >
+            <Home size={17} /> Start
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${!activeSession && tab === 'library' ? 'active' : ''}`}
+            onClick={() => {
+              setActiveSession(null);
+              setTab('library');
+            }}
+          >
+            <BookOpen size={17} /> Themen
+          </button>
+        </nav>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="pill-toggle"
+            aria-pressed={state.settings.furiganaEnabled}
+            onClick={() => updateSettings({ furiganaEnabled: !state.settings.furiganaEnabled })}
+            title="Furigana umschalten"
+          >
+            あ Furigana
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setSettingsOpen(true)}
+            aria-label="Einstellungen öffnen"
+          >
+            <Settings size={18} />
+          </button>
+        </div>
+      </header>
+
+      <main className="app-main">
+        <UpdateBanner
+          otaUpdate={otaUpdate}
+          apkUpdate={apkUpdate}
+          onDismissApk={() => {
+            if (apkUpdate) dismissApkUpdate(apkUpdate.versionKey);
+            setApkUpdate(null);
+          }}
+        />
+
+        {activeSession ? (
+          <SessionView
+            exercises={activeSession.exercises}
+            showFurigana={state.settings.furiganaEnabled}
+            romajiEnabled={state.settings.romajiConverterEnabled}
+            onResult={handleExerciseResult}
+            onOpenGrammar={setSelectedGrammar}
+            onExit={() => setActiveSession(null)}
+            onRestart={() => startSession(activeSession.config)}
+          />
+        ) : tab === 'home' ? (
+          <HomeView
+            state={state}
+            onChangeLevel={(lvl) => updateSettings({ levelFilter: lvl })}
+            onStartDaily={() =>
+              startSession({
+                mode: 'daily',
+                levelFilter: state.settings.levelFilter,
+                count: state.settings.dailyGoal,
+              })
+            }
+            onStartQuick5={() =>
+              startSession({
+                mode: 'quick5',
+                levelFilter: state.settings.levelFilter,
+                count: 5,
+              })
+            }
+            onStartWeak={() =>
+              startSession({
+                mode: 'weak',
+                levelFilter: state.settings.levelFilter,
+                count: 8,
+              })
+            }
+            onStartCategory={(categoryId) =>
+              startSession({
+                mode: 'category',
+                levelFilter: state.settings.levelFilter,
+                categoryId,
+                count: 6,
+              })
+            }
+          />
+        ) : (
+          <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
+        )}
+      </main>
+
+      {!activeSession && (
+        <nav className="bottom-nav" aria-label="Navigation">
+          <button
+            type="button"
+            className={`nav-item ${tab === 'home' ? 'active' : ''}`}
+            onClick={() => setTab('home')}
+          >
+            <Home size={20} />
+            <span>Start</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${tab === 'library' ? 'active' : ''}`}
+            onClick={() => setTab('library')}
+          >
+            <BookOpen size={20} />
+            <span>Themen</span>
+          </button>
+        </nav>
+      )}
+
+      <GrammarDetailDialog
+        grammar={selectedGrammar}
+        showFurigana={state.settings.furiganaEnabled}
+        onClose={() => setSelectedGrammar(null)}
+        onPracticeTopic={(topicId) =>
+          startSession({
+            mode: 'topic',
+            levelFilter: 'all',
+            topicId,
+            count: 4,
+          })
+        }
+      />
+
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={state.settings}
+        onUpdateSettings={updateSettings}
+        onExportBackup={handleExportBackup}
+        onImportBackup={handleImportBackup}
+        onResetProgress={() => {
+          if (window.confirm('Gesamten Lernfortschritt wirklich zurücksetzen?')) {
+            setState(resetUserState());
+            setSettingsOpen(false);
+          }
+        }}
+        onCheckUpdates={handleCheckUpdates}
+      />
+    </div>
+  );
+}
+
+export default App;

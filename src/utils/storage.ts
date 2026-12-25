@@ -1,0 +1,118 @@
+import { UserState } from '../types/grammar';
+
+export const STORAGE_KEY = 'bunpou_trainer_state_v1';
+
+export function getTodayKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getYesterdayKey(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return getTodayKey(d);
+}
+
+export function createDefaultState(): UserState {
+  const today = getTodayKey();
+  return {
+    version: 1,
+    progress: {},
+    recentExerciseIds: [],
+    streakDays: 0,
+    lastActiveDate: null,
+    todayStats: {
+      date: today,
+      answered: 0,
+      correct: 0,
+    },
+    totalAnswered: 0,
+    totalCorrect: 0,
+    settings: {
+      furiganaEnabled: true,
+      romajiConverterEnabled: true,
+      dailyGoal: 8,
+      levelFilter: 'all',
+      colorScheme: 'system',
+    },
+  };
+}
+
+function normalizeRollover(state: UserState): UserState {
+  const today = getTodayKey();
+  const yesterday = getYesterdayKey();
+  const nextToday =
+    state.todayStats?.date === today
+      ? state.todayStats
+      : { date: today, answered: 0, correct: 0 };
+
+  let nextStreak = state.streakDays ?? 0;
+  if (state.lastActiveDate && state.lastActiveDate !== today && state.lastActiveDate !== yesterday) {
+    nextStreak = 0;
+  }
+
+  return {
+    ...state,
+    todayStats: nextToday,
+    streakDays: nextStreak,
+  };
+}
+
+export function loadUserState(): UserState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw) as Partial<UserState>;
+    const defaults = createDefaultState();
+    const merged: UserState = {
+      ...defaults,
+      ...parsed,
+      progress: parsed.progress ?? {},
+      recentExerciseIds: Array.isArray(parsed.recentExerciseIds) ? parsed.recentExerciseIds : [],
+      todayStats: parsed.todayStats ?? defaults.todayStats,
+      settings: {
+        ...defaults.settings,
+        ...(parsed.settings ?? {}),
+      },
+    };
+    return normalizeRollover(merged);
+  } catch {
+    return createDefaultState();
+  }
+}
+
+export function saveUserState(state: UserState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors in private browsing
+  }
+}
+
+export function exportUserStateJson(state: UserState): string {
+  return JSON.stringify(state, null, 2);
+}
+
+export function importUserStateJson(json: string): UserState {
+  const parsed = JSON.parse(json) as Partial<UserState>;
+  if (!parsed || typeof parsed !== 'object' || typeof parsed.progress !== 'object') {
+    throw new Error('Ungültige Backup-Datei.');
+  }
+  const defaults = createDefaultState();
+  return normalizeRollover({
+    ...defaults,
+    ...parsed,
+    settings: {
+      ...defaults.settings,
+      ...(parsed.settings ?? {}),
+    },
+  });
+}
+
+export function resetUserState(): UserState {
+  const fresh = createDefaultState();
+  saveUserState(fresh);
+  return fresh;
+}

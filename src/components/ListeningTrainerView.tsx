@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, ChevronRight, Eye, EyeOff, Volume2 } from 'lucide-react';
-import { LISTENING_BANK } from '../data/listeningBank';
+import { CheckCircle2, ChevronRight, Eye, EyeOff, Sparkles, Volume2 } from 'lucide-react';
+import { LISTENING_BANK, ListeningExercise } from '../data/listeningBank';
 import { JlptLevel, ReadingPassageProgress } from '../types/grammar';
 import { triggerHaptic } from '../utils/haptics';
+import { generateJapaneseListening } from '../utils/practiceGenerators';
 import { speakJapanese } from '../utils/tts';
 import { JapaneseText } from './JapaneseText';
 
@@ -25,6 +26,8 @@ export function ListeningTrainerView({
 }: ListeningTrainerViewProps) {
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [generatedItem, setGeneratedItem] = useState<ListeningExercise | null>(null);
+  const [genSeed, setGenSeed] = useState(1);
   const [picked, setPicked] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
 
@@ -34,18 +37,31 @@ export function ListeningTrainerView({
   );
 
   const currentIdx = Math.max(0, pool.findIndex((i) => i.id === selectedId));
-  const item = pool[currentIdx] ?? pool[0];
+  const item = generatedItem ?? pool[currentIdx] ?? pool[0];
   const progressKey = `listen:${item.id}`;
   const isDone = Boolean(readingProgress[progressKey]?.passed);
   const isCorrect = picked === item.answer;
 
   const selectItem = (id: string) => {
+    setGeneratedItem(null);
     setSelectedId(id);
     setPicked(null);
     setShowTranscript(false);
   };
 
+  const generateFresh = () => {
+    const target: JlptLevel = level === 'all' ? (genSeed % 2 === 0 ? 'N5' : 'N4') : level;
+    setGeneratedItem(generateJapaneseListening(target, Date.now() + genSeed));
+    setGenSeed((s) => s + 1);
+    setPicked(null);
+    setShowTranscript(false);
+  };
+
   const handleNext = () => {
+    if (generatedItem) {
+      generateFresh();
+      return;
+    }
     const next = pool[(currentIdx + 1) % pool.length];
     if (next) selectItem(next.id);
   };
@@ -63,9 +79,14 @@ export function ListeningTrainerView({
   return (
     <div className="stack">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span className="muted" style={{ fontSize: '0.82rem' }}>
-          Erst anhören (ohne Text), dann die Frage beantworten.
-        </span>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span className="muted" style={{ fontSize: '0.82rem' }}>
+            Erst anhören (ohne Text), dann antworten.
+          </span>
+          <button type="button" className="btn-secondary" style={{ padding: '5px 10px', fontSize: '0.78rem' }} onClick={generateFresh}>
+            <Sparkles size={13} /> Neu generieren
+          </button>
+        </div>
         <div className="segmented" role="group" aria-label="Level filtern">
           {(['all', 'N5', 'N4'] as const).map((lvl) => (
             <button
@@ -74,6 +95,7 @@ export function ListeningTrainerView({
               className={level === lvl ? 'active' : ''}
               onClick={() => {
                 setLevel(lvl);
+                setGeneratedItem(null);
                 setSelectedId(null);
                 setPicked(null);
                 setShowTranscript(false);
@@ -88,7 +110,7 @@ export function ListeningTrainerView({
       <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
         {pool.map((p, idx) => {
           const done = Boolean(readingProgress[`listen:${p.id}`]?.passed);
-          const active = p.id === item.id;
+          const active = !generatedItem && p.id === item.id;
           return (
             <button
               key={p.id}

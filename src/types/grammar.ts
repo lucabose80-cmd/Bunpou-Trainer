@@ -158,6 +158,7 @@ export interface UserState {
   vocabKnowledge: Record<string, VocabProgress>;
   completedStaticIds: string[];
   recentExerciseIds: string[];
+  seenIntroIds: string[];
   streakDays: number;
   lastActiveDate: string | null;
   todayStats: DailyStats;

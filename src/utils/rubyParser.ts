@@ -2,7 +2,7 @@ export type RubySegment =
   | { type: 'ruby'; base: string; rt: string }
   | { type: 'text'; value: string };
 
-const RUBY_PATTERN = /([^\s[\]　]+?)\[([^\]]+)\]/g;
+const RUBY_PATTERN = /([\u4e00-\u9faf\u3400-\u4dbf々ヶ〆]+)\[([^\]]+)\]/g;
 
 /**
  * Parses inline furigana notation like "食[た]べてもいい" into structured ruby segments.

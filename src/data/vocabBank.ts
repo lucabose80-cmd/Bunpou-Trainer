@@ -227,7 +227,7 @@ const OBJ: Record<string, VocabItem> = {
   salad: { id: 'salad', jp: 'サラダ', ruby: 'サラダ', reading: 'さらだ', de: 'Salat', level: 'N5' },
   cake: { id: 'cake', jp: 'ケーキ', ruby: 'ケーキ', reading: 'けーき', de: 'Kuchen', level: 'N5' },
   coffee: { id: 'coffee', jp: 'コーヒー', ruby: 'コーヒー', reading: 'こーひー', de: 'Kaffee', level: 'N5' },
-  tea: { id: 'tea', jp: 'お茶', ruby: 'お茶[おちゃ]', reading: 'おちゃ', de: 'Tee', level: 'N5' },
+  tea: { id: 'tea', jp: 'お茶', ruby: 'お茶[ちゃ]', reading: 'おちゃ', de: 'Tee', level: 'N5' },
   water: { id: 'water', jp: '水', ruby: '水[みず]', reading: 'みず', de: 'Wasser', level: 'N5' },
   milk: { id: 'milk', jp: '牛乳', ruby: '牛乳[ぎゅうにゅう]', reading: 'ぎゅうにゅう', de: 'Milch', level: 'N5' },
   juice: { id: 'juice', jp: 'ジュース', ruby: 'ジュース', reading: 'じゅーす', de: 'Saft', level: 'N5' },
@@ -259,7 +259,7 @@ const OBJ: Record<string, VocabItem> = {
   clothes: { id: 'clothes', jp: '服', ruby: '服[ふく]', reading: 'ふく', de: 'Kleidung', level: 'N5' },
   shoes: { id: 'shoes', jp: '靴', ruby: '靴[くつ]', reading: 'くつ', de: 'Schuhe', level: 'N5' },
   car: { id: 'car', jp: '車', ruby: '車[くるま]', reading: 'くるま', de: 'Auto', level: 'N5' },
-  money: { id: 'money', jp: 'お金', ruby: 'お金[おかね]', reading: 'おかね', de: 'Geld', level: 'N5' },
+  money: { id: 'money', jp: 'お金', ruby: 'お金[かね]', reading: 'おかね', de: 'Geld', level: 'N5' },
   wallet: { id: 'wallet', jp: '財布', ruby: '財布[さいふ]', reading: 'さいふ', de: 'Geldbeutel', level: 'N4' },
   key: { id: 'key', jp: '鍵', ruby: '鍵[かぎ]', reading: 'かぎ', de: 'Schlüssel', level: 'N4' },
   umbrella: { id: 'umbrella', jp: '傘', ruby: '傘[かさ]', reading: 'かさ', de: 'Regenschirm', level: 'N5' },
@@ -395,13 +395,13 @@ export const CAUSATIVE_SCENARIOS: CausativeScenario[] = [
   { id: 'friend-wait', agentJp: '友達', agentRuby: '友達[ともだち]', agentKana: 'ともだち', agentDe: 'ein Freund', objectJp: '', objectRuby: '', objectKana: '', verb: V.matsu, de: 'warten' },
   { id: 'teacher-read', agentJp: '先生', agentRuby: '先生[せんせい]', agentKana: 'せんせい', agentDe: 'der Lehrer', objectJp: '本を', objectRuby: '本[ほん]を', objectKana: 'ほんを', verb: V.yomu, de: 'ein Buch lesen' },
   { id: 'mom-dishes', agentJp: '母', agentRuby: '母[はは]', agentKana: 'はは', agentDe: 'meine Mutter', objectJp: '皿を', objectRuby: '皿[さら]を', objectKana: 'さらを', verb: V.arau, de: 'Geschirr spülen' },
-  { id: 'senior-drink', agentJp: '先輩', agentRuby: '先輩[せんぱい]', agentKana: 'せんぱい', agentDe: 'ein Senior', objectJp: 'お茶を', objectRuby: 'お茶[おちゃ]を', objectKana: 'おちゃを', verb: V.nomu, de: 'Tee trinken' },
+  { id: 'senior-drink', agentJp: '先輩', agentRuby: '先輩[せんぱい]', agentKana: 'せんぱい', agentDe: 'ein Senior', objectJp: 'お茶を', objectRuby: 'お茶[ちゃ]を', objectKana: 'おちゃを', verb: V.nomu, de: 'Tee trinken' },
   { id: 'teacher-speak', agentJp: '先生', agentRuby: '先生[せんせい]', agentKana: 'せんせい', agentDe: 'der Lehrer', objectJp: '日本語を', objectRuby: '日本語[にほんご]を', objectKana: 'にほんごを', verb: V.hanasu, de: 'Japanisch sprechen' },
 ];
 
 export const COMPARISON_PAIRS: ComparisonPair[] = [
   { id: 'train-bus', aJp: 'バス', aRuby: 'バス', aKana: 'ばす', aDe: 'Bus', bJp: '電車', bRuby: '電車[でんしゃ]', bKana: 'でんしゃ', bDe: 'Zug', adjJp: '速いです', adjRuby: '速[はや]いです', adjKana: 'はやいです', adjDe: 'schnell' },
-  { id: 'tea-coffee', aJp: 'コーヒー', aRuby: 'コーヒー', aKana: 'こーひー', aDe: 'Kaffee', bJp: 'お茶', bRuby: 'お茶[おちゃ]', bKana: 'おちゃ', bDe: 'Tee', adjJp: '安いです', adjRuby: '安[やす]いです', adjKana: 'やすいです', adjDe: 'günstig' },
+  { id: 'tea-coffee', aJp: 'コーヒー', aRuby: 'コーヒー', aKana: 'こーひー', aDe: 'Kaffee', bJp: 'お茶', bRuby: 'お茶[ちゃ]', bKana: 'おちゃ', bDe: 'Tee', adjJp: '安いです', adjRuby: '安[やす]いです', adjKana: 'やすいです', adjDe: 'günstig' },
   { id: 'winter-summer', aJp: '夏', aRuby: '夏[なつ]', aKana: 'なつ', aDe: 'Sommer', bJp: '冬', bRuby: '冬[ふゆ]', bKana: 'ふゆ', bDe: 'Winter', adjJp: '好きです', adjRuby: '好[す]きです', adjKana: 'すきです', adjDe: 'beliebt / mag ich lieber' },
   { id: 'cat-dog', aJp: '犬', aRuby: '犬[いぬ]', aKana: 'いぬ', aDe: 'Hund', bJp: '猫', bRuby: '猫[ねこ]', bKana: 'ねこ', bDe: 'Katze', adjJp: '静かです', adjRuby: '静[しず]かです', adjKana: 'しずかです', adjDe: 'ruhig' },
   { id: 'tokyo-kyoto', aJp: '京都', aRuby: '京都[きょうと]', aKana: 'きょうと', aDe: 'Kyoto', bJp: '東京', bRuby: '東京[とうきょう]', bKana: 'とうきょう', bDe: 'Tokio', adjJp: '大きいです', adjRuby: '大[おお]きいです', adjKana: 'おおきいです', adjDe: 'groß' },

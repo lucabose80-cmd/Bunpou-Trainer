@@ -120,23 +120,44 @@ export function buildSession(
     avoidType: ExerciseType | null,
     preferGenerated: boolean,
   ): Exercise | null => {
+    const p = getGrammarProgress(progressMap, grammarId);
+    const isFresh = p.correctCount === 0 && p.wrongCount === 0;
+    const mastery = p.mastery;
+
     const uncompletedStatic = (exercisesByGrammar.get(grammarId) ?? []).filter(
       (ex) => !usedExerciseIds.has(ex.id) && !completedSet.has(ex.id),
     );
 
+    const shouldGenerate = !isFresh && (uncompletedStatic.length === 0 || preferGenerated);
     // 100% generator takeover once all curated static cards for this grammar point are completed
-    if (uncompletedStatic.length === 0 || preferGenerated) {
-      const preferredType = avoidType === 'cloze' ? 'translate' : 'cloze';
+    if (shouldGenerate) {
+      const preferredType: ExerciseType =
+        mastery >= 3
+          ? 'translate'
+          : avoidType === 'cloze'
+            ? 'translate'
+            : 'cloze';
       const gen = generateExerciseForGrammar(grammarId, preferredType);
       if (gen) return gen;
     }
 
     const freshPool = uncompletedStatic.filter((ex) => !recentSet.has(ex.id));
     const basePool = freshPool.length > 0 ? freshPool : uncompletedStatic;
-    if (basePool.length === 0) return generateExerciseForGrammar(grammarId);
+    if (basePool.length === 0) {
+      return generateExerciseForGrammar(grammarId, mastery >= 3 ? 'translate' : 'cloze');
+    }
 
-    const diffTypePool = avoidType ? basePool.filter((ex) => ex.type !== avoidType) : basePool;
-    const finalPool = diffTypePool.length > 0 ? diffTypePool : basePool;
+    let difficultyPool = basePool;
+    if (mastery >= 3) {
+      const hard = basePool.filter((ex) => ex.type === 'translate' || ex.type === 'dialogue' || ex.type === 'fix');
+      if (hard.length > 0) difficultyPool = hard;
+    } else if (isFresh || mastery <= 1) {
+      const gentle = basePool.filter((ex) => ex.type === 'cloze' || ex.type === 'puzzle');
+      if (gentle.length > 0) difficultyPool = gentle;
+    }
+
+    const diffTypePool = avoidType ? difficultyPool.filter((ex) => ex.type !== avoidType) : difficultyPool;
+    const finalPool = diffTypePool.length > 0 ? diffTypePool : difficultyPool;
     return shuffle(finalPool)[0];
   };
 
@@ -161,11 +182,14 @@ export function buildSession(
   const weakOrDue = matchingGrammar
     .filter((gp) => {
       const p = getGrammarProgress(progressMap, gp.id);
-      return isGrammarWeak(p) || isGrammarDue(p, now);
+      return isGrammarDue(p, now) || isGrammarWeak(p);
     })
     .sort((a, b) => {
       const pa = getGrammarProgress(progressMap, a.id);
       const pb = getGrammarProgress(progressMap, b.id);
+      const aDue = isGrammarDue(pa, now) ? 0 : 1;
+      const bDue = isGrammarDue(pb, now) ? 0 : 1;
+      if (aDue !== bDue) return aDue - bDue;
       if (pa.mastery !== pb.mastery) return pa.mastery - pb.mastery;
       const ta = pa.nextDueAt ? new Date(pa.nextDueAt).getTime() : 0;
       const tb = pb.nextDueAt ? new Date(pb.nextDueAt).getTime() : 0;
@@ -189,34 +213,50 @@ export function buildSession(
       return pa.mastery - pb.mastery;
     });
 
-  const priorityQueue = [...weakOrDue, ...fresh, ...masteredOrSeen];
-  const chosen: Exercise[] = [];
   const usedIds = new Set<string>();
-
-  for (let i = 0; i < priorityQueue.length && chosen.length < targetCount; i += 1) {
-    const gp = priorityQueue[i];
-    const prevType = chosen.length > 0 ? chosen[chosen.length - 1].type : null;
-    // Blend ~35% freshly generated exercises into regular sessions
-    const ex = pickExerciseForGrammar(gp.id, usedIds, prevType, i % 3 === 1);
-    if (ex) {
-      chosen.push(ex);
-      usedIds.add(ex.id);
+  const pickFromBucket = (bucket: typeof matchingGrammar, limit: number, blendGenerated: boolean): Exercise[] => {
+    const out: Exercise[] = [];
+    for (let i = 0; i < bucket.length && out.length < limit; i += 1) {
+      const gp = bucket[i];
+      const prevType = out.length > 0 ? out[out.length - 1].type : null;
+      const ex = pickExerciseForGrammar(gp.id, usedIds, prevType, blendGenerated && i % 3 === 1);
+      if (ex) {
+        out.push(ex);
+        usedIds.add(ex.id);
+      }
     }
-  }
+    return out;
+  };
 
-  if (chosen.length < targetCount) {
-    for (const gp of shuffle(priorityQueue)) {
-      if (chosen.length >= targetCount) break;
-      const prevType = chosen.length > 0 ? chosen[chosen.length - 1].type : null;
+  // Strict SRS-first ordering: due/weak -> fresh -> rest
+  const dueChosen = pickFromBucket(weakOrDue, targetCount, true);
+  const freshChosen = pickFromBucket(fresh, Math.max(0, targetCount - dueChosen.length), false);
+  const restChosen = pickFromBucket(
+    masteredOrSeen,
+    Math.max(0, targetCount - dueChosen.length - freshChosen.length),
+    true,
+  );
+
+  const combined = [
+    ...arrangeAntiRepetition(dueChosen),
+    ...arrangeAntiRepetition(freshChosen),
+    ...arrangeAntiRepetition(restChosen),
+  ];
+
+  if (combined.length < targetCount) {
+    const fallbackPool = [...weakOrDue, ...fresh, ...masteredOrSeen];
+    for (const gp of shuffle(fallbackPool)) {
+      if (combined.length >= targetCount) break;
+      const prevType = combined.length > 0 ? combined[combined.length - 1].type : null;
       const ex = pickExerciseForGrammar(gp.id, usedIds, prevType, true);
       if (ex) {
-        chosen.push(ex);
+        combined.push(ex);
         usedIds.add(ex.id);
       }
     }
   }
 
-  return arrangeAntiRepetition(chosen);
+  return combined;
 }
 
 export function recordExerciseResult(

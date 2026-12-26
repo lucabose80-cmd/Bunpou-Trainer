@@ -211,6 +211,15 @@ export function App() {
     });
 
     const listenerPromise = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (user?.uid && dailySyncCode) {
+        void pushDailySyncNow(user.uid, dailySyncCode, 'bunpou', {
+          date: state.todayStats.date,
+          answered: state.todayStats.answered,
+          correct: state.todayStats.correct,
+          goal: state.settings.dailyGoal,
+          streakDays: state.streakDays,
+        }).catch(() => undefined);
+      }
       if (!isActive) return;
       void notifyNativeAppResumed();
       const now = Date.now();
@@ -229,11 +238,25 @@ export function App() {
       }
     });
 
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden' && user?.uid && dailySyncCode) {
+        void pushDailySyncNow(user.uid, dailySyncCode, 'bunpou', {
+          date: state.todayStats.date,
+          answered: state.todayStats.answered,
+          correct: state.todayStats.correct,
+          goal: state.settings.dailyGoal,
+          streakDays: state.streakDays,
+        }).catch(() => undefined);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', onVisibility);
       void listenerPromise.then((l) => l.remove());
     };
-  }, []);
+  }, [user?.uid, dailySyncCode, state.todayStats, state.settings.dailyGoal, state.streakDays]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setState((prev) => ({
@@ -438,6 +461,14 @@ export function App() {
             <SessionView
               exercises={activeSession.exercises}
               progressMap={state.progress}
+              seenIntroIds={state.seenIntroIds}
+              onMarkIntroSeen={(grammarId) =>
+                setState((prev) =>
+                  prev.seenIntroIds.includes(grammarId)
+                    ? prev
+                    : { ...prev, seenIntroIds: [...prev.seenIntroIds, grammarId] },
+                )
+              }
               showFurigana={state.settings.furiganaEnabled}
               romajiEnabled={state.settings.romajiConverterEnabled}
               vocabHelpMode={state.settings.vocabHelpMode}

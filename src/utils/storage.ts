@@ -32,6 +32,7 @@ export function createDefaultState(): UserState {
     vocabKnowledge: {},
     completedStaticIds: [],
     recentExerciseIds: [],
+    seenIntroIds: [],
     streakDays: 0,
     lastActiveDate: null,
     todayStats: {
@@ -100,6 +101,7 @@ export function loadUserState(): UserState {
       vocabKnowledge: parsed.vocabKnowledge ?? {},
       completedStaticIds: Array.isArray(parsed.completedStaticIds) ? parsed.completedStaticIds : [],
       recentExerciseIds: Array.isArray(parsed.recentExerciseIds) ? parsed.recentExerciseIds : [],
+      seenIntroIds: Array.isArray(parsed.seenIntroIds) ? parsed.seenIntroIds : [],
       todayStats: parsed.todayStats ?? defaults.todayStats,
       settings: sanitizeSettings(defaults.settings, parsed.settings),
     };
@@ -130,6 +132,7 @@ export function importUserStateJson(json: string): UserState {
   return normalizeRollover({
     ...defaults,
     ...parsed,
+    seenIntroIds: Array.isArray(parsed.seenIntroIds) ? parsed.seenIntroIds : [],
     settings: sanitizeSettings(defaults.settings, parsed.settings),
   });
 }

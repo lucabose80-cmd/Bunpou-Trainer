@@ -70,9 +70,9 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: '',
     suffixRuby: '',
     deLabel: (f) => `Ich ${f.pastDe}.`,
-    cue: (f) => `${f.verb.dict} → Vergangenheit (höflich)`,
+    cue: (f) => `${f.verb.ruby} → Vergangenheit (höflich)`,
     hint: '〜ます wird in der Vergangenheit zu 〜ました.',
-    explanation: (f, v) => `Die höfliche Vergangenheitsform von ${f.verb.dict} ist ${v}.`,
+    explanation: (f, v) => `Die höfliche Vergangenheitsform von ${f.verb.ruby} ist ${v}.`,
   },
   'n5-te-iru': {
     form: 'te',
@@ -81,7 +81,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'います',
     suffixRuby: 'います',
     deLabel: (f) => `Ich ${f.presentDe} gerade.`,
-    cue: (f) => `${f.verb.dict} → Verlaufsform (höflich)`,
+    cue: (f) => `${f.verb.ruby} → Verlaufsform (höflich)`,
     hint: 'て-Form + います.',
     explanation: (_f, v) => `Mit ${v}います drückst du eine gerade laufende Handlung aus.`,
   },
@@ -92,9 +92,9 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ください',
     suffixRuby: 'ください',
     deLabel: (f) => `Bitte: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → höfliche Bitte`,
+    cue: (f) => `${f.verb.ruby} → höfliche Bitte`,
     hint: 'て-Form + ください.',
-    explanation: (f, v) => `Aus der て-Form von ${f.verb.dict} entsteht mit ください eine höfliche Bitte: ${v}ください.`,
+    explanation: (f, v) => `Aus der て-Form von ${f.verb.ruby} entsteht mit ください eine höfliche Bitte: ${v}ください.`,
   },
   'n5-te-mo-ii': {
     form: 'te',
@@ -103,9 +103,9 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'もいいですか',
     suffixRuby: 'もいいですか',
     deLabel: (f) => `Darf ich ${f.infinitiveDe}?`,
-    cue: (f) => `${f.verb.dict} → Erlaubnis fragen`,
+    cue: (f) => `${f.verb.ruby} → Erlaubnis fragen`,
     hint: 'て-Form + もいいですか.',
-    explanation: (f, v) => `Mit ${v}もいいですか fragst du höflich um Erlaubnis (${f.verb.dict}).`,
+    explanation: (f, v) => `Mit ${v}もいいですか fragst du höflich um Erlaubnis (${f.verb.ruby}).`,
   },
   'n5-te-wa-ikenai': {
     form: 'te',
@@ -114,7 +114,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'はいけません',
     suffixRuby: 'はいけません',
     deLabel: (f) => `Man darf hier nicht ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Verbot (höflich)`,
+    cue: (f) => `${f.verb.ruby} → Verbot (höflich)`,
     hint: 'て-Form + はいけません.',
     explanation: (_f, v) => `Für Verbote nutzt man ${v}はいけません (ては + いけません).`,
   },
@@ -125,9 +125,9 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'たいです',
     suffixRuby: 'たいです',
     deLabel: (f) => `Ich möchte ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Wunschform`,
+    cue: (f) => `${f.verb.ruby} → Wunschform`,
     hint: 'Verb-Stamm + たいです.',
-    explanation: (f, v) => `Der ます-Stamm von ${f.verb.dict} + たいです ergibt ${v}たいです.`,
+    explanation: (f, v) => `Der ます-Stamm von ${f.verb.ruby} + たいです ergibt ${v}たいです.`,
   },
   'n5-nai-de-kudasai': {
     form: 'nai',
@@ -136,7 +136,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'でください',
     suffixRuby: 'でください',
     deLabel: (f) => `Bitte nicht ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → verneinte Bitte`,
+    cue: (f) => `${f.verb.ruby} → verneinte Bitte`,
     hint: 'ない-Form + でください.',
     explanation: (_f, v) => `Für negative Bitten nutzt man immer die ない-Form + でください: ${v}でください.`,
   },
@@ -147,7 +147,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ことができます',
     suffixRuby: 'ことができます',
     deLabel: (f) => `Ich kann ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → können (N5-Form)`,
+    cue: (f) => `${f.verb.ruby} → können (N5-Form)`,
     hint: 'Wörterbuchform + ことができます.',
     explanation: (_f, v) => `Vor ことができます steht immer die Grundform: ${v}ことができます.`,
   },
@@ -158,7 +158,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ことがあります',
     suffixRuby: 'ことがあります',
     deLabel: (f) => `Ich habe schon einmal: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Erfahrung`,
+    cue: (f) => `${f.verb.ruby} → Erfahrung`,
     hint: 'た-Form + ことがあります.',
     explanation: (_f, v) => `Für Lebenserfahrungen steht die た-Form vor ことがあります: ${v}ことがあります.`,
   },
@@ -169,7 +169,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ほうがいいです',
     suffixRuby: 'ほうがいいです',
     deLabel: (f) => `Es ist besser, wenn du: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Ratschlag`,
+    cue: (f) => `${f.verb.ruby} → Ratschlag`,
     hint: 'た-Form + ほうがいいです.',
     explanation: (_f, v) => `Bei positiven Ratschlägen ist die た-Form (${v}ほうがいいです) am natürlichsten.`,
   },
@@ -180,7 +180,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'つもりです',
     suffixRuby: 'つもりです',
     deLabel: (f) => `Ich habe vor: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → feste Absicht`,
+    cue: (f) => `${f.verb.ruby} → feste Absicht`,
     hint: 'Wörterbuchform + つもりです.',
     explanation: (_f, v) => `Mit ${v}つもりです drückst du einen konkreten Plan aus.`,
   },
@@ -191,9 +191,9 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: '',
     suffixRuby: '',
     deLabel: (f) => `Ich kann ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Potentialform (höflich)`,
+    cue: (f) => `${f.verb.ruby} → Potentialform (höflich)`,
     hint: 'Ichidan: 〜られる · Godan: e-Reihe + ます.',
-    explanation: (f, v) => `Die höfliche Potentialform von ${f.verb.dict} lautet ${v}.`,
+    explanation: (f, v) => `Die höfliche Potentialform von ${f.verb.ruby} lautet ${v}.`,
   },
   'n4-nakereba-naranai': {
     form: 'nakereba',
@@ -202,7 +202,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'なりません',
     suffixRuby: 'なりません',
     deLabel: (f) => `Ich muss ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Pflicht`,
+    cue: (f) => `${f.verb.ruby} → Pflicht`,
     hint: 'ない-Form ohne い + ければなりません.',
     explanation: (_f, v) => `Mit ${v}なりません drückst du eine Pflicht aus.`,
   },
@@ -213,7 +213,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'です',
     suffixRuby: 'です',
     deLabel: (f) => `Du musst nicht ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → keine Pflicht`,
+    cue: (f) => `${f.verb.ruby} → keine Pflicht`,
     hint: 'ない-Form ohne い + くてもいいです.',
     explanation: (_f, v) => `Mit ${v}です hebst du eine Pflicht auf.`,
   },
@@ -224,7 +224,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'みます',
     suffixRuby: 'みます',
     deLabel: (f) => `Ich probiere mal: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → ausprobieren`,
+    cue: (f) => `${f.verb.ruby} → ausprobieren`,
     hint: 'て-Form + みます.',
     explanation: (_f, v) => `${v}みます bedeutet „testweise ausprobieren“.`,
   },
@@ -235,7 +235,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'しまいました',
     suffixRuby: 'しまいました',
     deLabel: (f) => `Leider ${f.pastDe}.`,
-    cue: (f) => `${f.verb.dict} → Versehen / Bedauern`,
+    cue: (f) => `${f.verb.ruby} → Versehen / Bedauern`,
     hint: 'て-Form + しまいました.',
     explanation: (_f, v) => `${v}しまいました drückt Bedauern über ein Missgeschick aus.`,
   },
@@ -246,7 +246,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'おきます',
     suffixRuby: 'おきます',
     deLabel: (f) => `Ich tue im Voraus: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Vorbereitung`,
+    cue: (f) => `${f.verb.ruby} → Vorbereitung`,
     hint: 'て-Form + おきます.',
     explanation: (_f, v) => `${v}おきます beschreibt eine vorbereitende Handlung.`,
   },
@@ -257,7 +257,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ようになりました',
     suffixRuby: 'ようになりました',
     deLabel: (f) => `Ich kann jetzt endlich ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Entwicklung einer Fähigkeit`,
+    cue: (f) => `${f.verb.ruby} → Entwicklung einer Fähigkeit`,
     hint: 'Potentialform + ようになりました.',
     explanation: (_f, v) => `${v}ようになりました beschreibt eine neu erworbene Fähigkeit.`,
   },
@@ -268,7 +268,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ようにしています',
     suffixRuby: 'ようにしています',
     deLabel: (f) => `Ich achte darauf: ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → bewusste Gewohnheit`,
+    cue: (f) => `${f.verb.ruby} → bewusste Gewohnheit`,
     hint: 'Wörterbuchform + ようにしています.',
     explanation: (_f, v) => `${v}ようにしています betont deine eigene Mühe.`,
   },
@@ -279,7 +279,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'とおもいます',
     suffixRuby: 'と思[おも]います',
     deLabel: (f) => `Ich denke, ich werde ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Volitional + と思います`,
+    cue: (f) => `${f.verb.ruby} → Volitional + と思います`,
     hint: 'Volitional-Form + と思います.',
     explanation: (_f, v) => `Mit ${v}と思います drückst du eine Absicht aus.`,
   },
@@ -290,7 +290,7 @@ const VERB_GRAMMAR_FORMS: Record<
     suffixKana: 'ください',
     suffixRuby: 'ください',
     deLabel: (f) => `Bitte lass mich ${f.infinitiveDe}.`,
-    cue: (f) => `${f.verb.dict} → Kausativ + ください`,
+    cue: (f) => `${f.verb.ruby} → Kausativ + ください`,
     hint: 'Kausativ て-Form + ください.',
     explanation: (_f, v) => `${v}ください ist eine sehr höfliche Bitte („bitte lass mich ...“).`,
   },
@@ -328,7 +328,7 @@ function generateFromAdj(
         tokens: [`${frame.subject.ruby}は`, `${neg.ruby}`, 'です。'],
         distractor: `${frame.adj.ruby}です。`,
         hint: frame.adj.adjClass === 'i' ? 'い-Adjektiv → 〜くない.' : 'な-Adjektiv → 〜じゃない.',
-        explanationDe: `Die Verneinung von ${frame.adj.dict} lautet ${neg.dict}.`,
+        explanationDe: `Die Verneinung von ${frame.adj.ruby} lautet ${neg.dict}.`,
       };
     }
     return {
@@ -336,15 +336,15 @@ function generateFromAdj(
       grammarId,
       type: 'cloze',
       isGenerated: true,
-      promptDe: `Verneine das Adjektiv „${frame.de}“ (${frame.adj.dict}).`,
+      promptDe: `Verneine das Adjektiv „${frame.de}“ (${frame.adj.ruby}).`,
       sentenceBefore: `${frame.subject.ruby}は`,
       sentenceAfter: 'です。',
-      cue: `${frame.adj.dict} → nicht ${frame.de}`,
+      cue: `${frame.adj.ruby} → nicht ${frame.de}`,
       acceptedAnswers: [neg.dict, neg.kana],
       acceptedKana: [neg.kana],
       displayAnswer: neg.ruby,
       hint: frame.adj.adjClass === 'i' ? 'Ersetze い durch くない.' : 'Hänge じゃない an.',
-      explanationDe: `${frame.adj.dict} ist ein ${frame.adj.adjClass}-Adjektiv → ${neg.dict}.`,
+      explanationDe: `${frame.adj.ruby} ist ein ${frame.adj.adjClass}-Adjektiv → ${neg.dict}.`,
     };
   }
 
@@ -358,12 +358,12 @@ function generateFromAdj(
       promptDe: `Forme um: „${frame.subject.de} ist ${frame.de} geworden.“`,
       sentenceBefore: `${frame.subject.ruby}は`,
       sentenceAfter: 'なりました。',
-      cue: `${frame.adj.dict} → vor なりました`,
+      cue: `${frame.adj.ruby} → vor なりました`,
       acceptedAnswers: [adv.dict, adv.kana],
       acceptedKana: [adv.kana],
       displayAnswer: adv.ruby,
       hint: frame.adj.adjClass === 'i' ? 'い-Adjektiv + なる → 〜くなる.' : 'な-Adjektiv + なる → 〜になる.',
-      explanationDe: `${frame.adj.dict} wird vor なりました zu ${adv.dict}.`,
+      explanationDe: `${frame.adj.ruby} wird vor なりました zu ${adv.dict}.`,
     };
   }
 
@@ -374,15 +374,15 @@ function generateFromAdj(
       grammarId,
       type: 'cloze',
       isGenerated: true,
-      promptDe: `Setze „${frame.de}“ (${frame.adj.dict}) in die ば-Form.`,
+      promptDe: `Setze „${frame.de}“ (${frame.adj.ruby}) in die ば-Form.`,
       sentenceBefore: `${frame.subject.ruby}が`,
       sentenceAfter: '、助[たす]かります。',
-      cue: `${frame.adj.dict} → wenn es ${frame.de} ist`,
+      cue: `${frame.adj.ruby} → wenn es ${frame.de} ist`,
       acceptedAnswers: [ba.dict, ba.kana],
       acceptedKana: [ba.kana],
       displayAnswer: ba.ruby,
       hint: frame.adj.adjClass === 'i' ? 'い → ければ.' : 'な-Adjektiv → なら.',
-      explanationDe: `${frame.adj.dict} → ${ba.dict}.`,
+      explanationDe: `${frame.adj.ruby} → ${ba.dict}.`,
     };
   }
 
@@ -393,15 +393,15 @@ function generateFromAdj(
       grammarId,
       type: 'cloze',
       isGenerated: true,
-      promptDe: `Setze „${frame.de}“ (${frame.adj.dict}) in die たら-Form.`,
+      promptDe: `Setze „${frame.de}“ (${frame.adj.ruby}) in die たら-Form.`,
       sentenceBefore: `${frame.subject.ruby}が`,
       sentenceAfter: '、行[い]きます。',
-      cue: `${frame.adj.dict} → たら-Form`,
+      cue: `${frame.adj.ruby} → たら-Form`,
       acceptedAnswers: [tara.dict, tara.kana],
       acceptedKana: [tara.kana],
       displayAnswer: tara.ruby,
       hint: frame.adj.adjClass === 'i' ? 'い → かったら.' : 'な-Adjektiv → だったら.',
-      explanationDe: `${frame.adj.dict} → ${tara.dict}.`,
+      explanationDe: `${frame.adj.ruby} → ${tara.dict}.`,
     };
   }
 
@@ -415,12 +415,12 @@ function generateFromAdj(
       promptDe: `Drücke den ersten Eindruck aus: „${frame.subject.de} sieht ${frame.de} aus.“`,
       sentenceBefore: `${frame.subject.ruby}は`,
       sentenceAfter: 'ですね。',
-      cue: `${frame.adj.dict} → sieht ... aus`,
+      cue: `${frame.adj.ruby} → sieht ... aus`,
       acceptedAnswers: [sou.dict, sou.kana],
       acceptedKana: [sou.kana],
       displayAnswer: sou.ruby,
       hint: frame.adj.dict === 'いい' ? 'Ausnahme bei いい: よさそう!' : 'い fällt weg vor そう.',
-      explanationDe: `${frame.adj.dict} → ${sou.dict} („sieht ${frame.de} aus“).`,
+      explanationDe: `${frame.adj.ruby} → ${sou.dict} („sieht ${frame.de} aus“).`,
     };
   }
 
@@ -435,12 +435,12 @@ function generateFromAdj(
       promptDe: `Drücke Gegensatz aus: „Obwohl ${frame.subject.de} ${frame.de} ist …“`,
       sentenceBefore: `${frame.subject.ruby}は`,
       sentenceAfter: tail,
-      cue: `${frame.adj.dict} + obwohl`,
+      cue: `${frame.adj.ruby} + obwohl`,
       acceptedAnswers: [noni.dict, noni.kana],
       acceptedKana: [noni.kana],
       displayAnswer: noni.ruby,
       hint: frame.adj.adjClass === 'na' ? 'な-Adjektiv braucht なのに!' : 'い-Adjektiv + のに.',
-      explanationDe: `${frame.adj.dict} → ${noni.dict}.`,
+      explanationDe: `${frame.adj.ruby} → ${noni.dict}.`,
     };
   }
 
@@ -455,12 +455,12 @@ function generateFromAdj(
       promptDe: `Höfliche Begründung: „Da ${frame.subject.de} ${frame.de} ist …“`,
       sentenceBefore: `${frame.subject.ruby}は`,
       sentenceAfter: tail,
-      cue: `${frame.adj.dict} + da/weil`,
+      cue: `${frame.adj.ruby} + da/weil`,
       acceptedAnswers: [node.dict, node.kana],
       acceptedKana: [node.kana],
       displayAnswer: node.ruby,
       hint: frame.adj.adjClass === 'na' ? 'な-Adjektiv braucht なので!' : 'い-Adjektiv + ので.',
-      explanationDe: `${frame.adj.dict} → ${node.dict}.`,
+      explanationDe: `${frame.adj.ruby} → ${node.dict}.`,
     };
   }
 
@@ -475,7 +475,7 @@ function generateFromAdj(
       promptDe: `Aufzählung: „${frame.subject.de} ist ${frame.de} und außerdem …“`,
       sentenceBefore: `${frame.subject.ruby}は`,
       sentenceAfter: '、おすすめですよ。',
-      cue: `${frame.adj.dict} + し`,
+      cue: `${frame.adj.ruby} + し`,
       acceptedAnswers: [shiForm, shiKana],
       acceptedKana: [shiKana],
       displayAnswer: frame.adj.adjClass === 'na' ? `${frame.adj.ruby}だし` : `${frame.adj.ruby}し`,
@@ -505,7 +505,7 @@ function generateFromAdj(
     acceptedAnswers: [`${frame.subject.jp}は${ansD}`, ansD],
     acceptedKana: [`${frame.subject.reading}は${ansK}`, ansK],
     displayAnswer: `${frame.subject.ruby}は${frame.adj.ruby}${suffix.d}`,
-    hint: `Verbinde ${frame.adj.dict} mit ${suffix.d}.`,
+    hint: `Verbinde ${frame.adj.ruby} mit ${suffix.d}.`,
     explanationDe: `${frame.subject.jp}は${ansD}.`,
   };
 }
@@ -527,7 +527,7 @@ export function generateExerciseForGrammar(
       promptDe: s.passiveDe,
       sentenceBefore: `${s.agentRuby}に`,
       sentenceAfter: '。',
-      cue: `${s.verb.dict} → Passiv (Vergangenheit, höflich)`,
+      cue: `${s.verb.ruby} → Passiv (Vergangenheit, höflich)`,
       acceptedAnswers: [v.dict, v.kana],
       acceptedKana: [v.kana],
       displayAnswer: v.ruby,
@@ -548,7 +548,7 @@ export function generateExerciseForGrammar(
       promptDe: `${f.giverDe} ${f.favorDe}`,
       sentenceBefore: `${f.giverRuby}が${f.objectRuby}`,
       sentenceAfter: 'くれました。',
-      cue: `${f.verb.dict} → て-Form vor くれました`,
+      cue: `${f.verb.ruby} → て-Form vor くれました`,
       acceptedAnswers: [v.dict, v.kana],
       acceptedKana: [v.kana],
       displayAnswer: `${v.ruby}くれました`,
@@ -648,12 +648,12 @@ export function generateExerciseForGrammar(
       promptDe: isBefore ? `Ergänze „bevor ich: ${f.infinitiveDe}“.` : `Ergänze „nachdem ich: ${f.infinitiveDe}“.`,
       sentenceBefore: `${f.object ? f.object.ruby + f.particle : ''}`,
       sentenceAfter: isBefore ? '前[まえ]に、準備[じゅんび]します。' : 'あとで、休[やす]みます。',
-      cue: `${f.verb.dict} → ${isBefore ? 'vor 前に' : 'vor あとで'}`,
+      cue: `${f.verb.ruby} → ${isBefore ? 'vor 前に' : 'vor あとで'}`,
       acceptedAnswers: [v.dict, v.kana],
       acceptedKana: [v.kana],
       displayAnswer: v.ruby,
       hint: isBefore ? 'Vor 前に steht immer die Wörterbuchform!' : 'Vor あとで steht immer die た-Form!',
-      explanationDe: `${f.verb.dict} → ${v.dict} ${isBefore ? '前に' : 'あとで'}.`,
+      explanationDe: `${f.verb.ruby} → ${v.dict} ${isBefore ? '前に' : 'あとで'}.`,
     };
   }
 
@@ -665,15 +665,15 @@ export function generateExerciseForGrammar(
       grammarId,
       type: 'cloze',
       isGenerated: true,
-      promptDe: `Setze ${f.verb.dict} in die て-Form.`,
+      promptDe: `Setze ${f.verb.ruby} in die て-Form.`,
       sentenceBefore: `${f.object ? f.object.ruby + f.particle : ''}`,
       sentenceAfter: '、帰[かえ]ります。',
-      cue: `${f.verb.dict} → て-Form`,
+      cue: `${f.verb.ruby} → て-Form`,
       acceptedAnswers: [v.dict, v.kana],
       acceptedKana: [v.kana],
       displayAnswer: v.ruby,
       hint: 'Verbinde zwei Handlungen mit der て-Form.',
-      explanationDe: `Die て-Form von ${f.verb.dict} lautet ${v.dict}.`,
+      explanationDe: `Die て-Form von ${f.verb.ruby} lautet ${v.dict}.`,
     };
   }
 
@@ -836,12 +836,17 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
 
   switch (grammarId) {
     case 'n5-desu-janai': {
-      const p = place();
+      const pairs = [
+        { subjRuby: '田中[たなか]さん', subjJp: '田中さん', subjDe: 'Herr Tanaka', roleRuby: '学生[がくせい]', roleJp: '学生', roleDe: 'Student' },
+        { subjRuby: '山田[やまだ]さん', subjJp: '山田さん', subjDe: 'Herr Yamada', roleRuby: '先生[せんせい]', roleJp: '先生', roleDe: 'Lehrer' },
+        { subjRuby: '私[わたし]', subjJp: '私', subjDe: 'ich', roleRuby: '医者[いしゃ]', roleJp: '医者', roleDe: 'Arzt' },
+      ];
+      const pair = pick(pairs, rng);
       return {
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
-        promptDe: `„Das ist nicht (${p.de}).“`, sentenceBefore: `ここは${p.ruby}`, sentenceAfter: '。',
+        promptDe: `„${pair.subjDe} ist kein ${pair.roleDe}.“`, sentenceBefore: `${pair.subjRuby}は${pair.roleRuby}`, sentenceAfter: '。',
         cue: 'nicht sein (Alltag, höflich)', acceptedAnswers: ['じゃないです', 'ではありません'], acceptedKana: ['じゃないです', 'ではありません'],
-        displayAnswer: 'じゃないです', hint: 'Nomen + じゃないです.', explanationDe: `Verneinung von です im Alltag: ${p.jp}じゃないです.`,
+        displayAnswer: 'じゃないです', hint: 'Nomen + じゃないです.', explanationDe: `Verneinung von です im Alltag: ${pair.subjJp}は${pair.roleJp}じゃないです.`,
       };
     }
     case 'n5-deshita': {
@@ -854,10 +859,15 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
       };
     }
     case 'n5-ka-question': {
-      const p = place();
+      const pairs = [
+        { subjRuby: '田中[たなか]さん', subjDe: 'Herr Tanaka', roleRuby: '学生[がくせい]', roleDe: 'Student' },
+        { subjRuby: '山田[やまだ]さん', subjDe: 'Herr Yamada', roleRuby: '日本人[にほんじん]', roleDe: 'Japaner' },
+        { subjRuby: '佐藤[さとう]さん', subjDe: 'Herr Sato', roleRuby: '先生[せんせい]', roleDe: 'Lehrer' },
+      ];
+      const pair = pick(pairs, rng);
       return {
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
-        promptDe: `„Wo ist (${p.de})?“`, sentenceBefore: `${p.ruby}はどこです`, sentenceAfter: '。',
+        promptDe: `„Ist ${pair.subjDe} ${pair.roleDe}?“`, sentenceBefore: `${pair.subjRuby}は${pair.roleRuby}です`, sentenceAfter: '。',
         cue: 'Fragepartikel', acceptedAnswers: ['か'], acceptedKana: ['か'],
         displayAnswer: 'か', hint: 'Am Satzende anhängen.', explanationDe: `Mit か wird die Aussage zur Frage.`,
       };
@@ -928,8 +938,8 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
       return {
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
         promptDe: `Verneine höflich: ${f.infinitiveDe}.`, sentenceBefore: objR, sentenceAfter: '。',
-        cue: `${f.verb.dict} → 〜ません`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
-        displayAnswer: v.ruby, hint: 'Verb-Stamm + ません.', explanationDe: `${f.verb.dict} → ${v.dict}.`,
+        cue: `${f.verb.ruby} → 〜ません`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
+        displayAnswer: v.ruby, hint: 'Verb-Stamm + ません.', explanationDe: `${f.verb.ruby} → ${v.dict}.`,
       };
     }
     case 'n5-mashou': {
@@ -939,8 +949,8 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
       return {
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
         promptDe: `„Lass uns ${f.infinitiveDe}!“`, sentenceBefore: `一緒[いっしょ]に${objR}`, sentenceAfter: '。',
-        cue: `${f.verb.dict} → 〜ましょう`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
-        displayAnswer: v.ruby, hint: 'Verb-Stamm + ましょう.', explanationDe: `${f.verb.dict} → ${v.dict}.`,
+        cue: `${f.verb.ruby} → 〜ましょう`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
+        displayAnswer: v.ruby, hint: 'Verb-Stamm + ましょう.', explanationDe: `${f.verb.ruby} → ${v.dict}.`,
       };
     }
     case 'n5-masen-ka': {
@@ -950,7 +960,7 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
       return {
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
         promptDe: `Einladung: „Möchtest du ${f.infinitiveDe}?“`, sentenceBefore: `一緒[いっしょ]に${objR}`, sentenceAfter: 'か。',
-        cue: `${f.verb.dict} → 〜ませんか`, acceptedAnswers: [v.dict, v.kana, `${v.dict}か`, `${v.kana}か`], acceptedKana: [v.kana, `${v.kana}か`],
+        cue: `${f.verb.ruby} → 〜ませんか`, acceptedAnswers: [v.dict, v.kana, `${v.dict}か`, `${v.kana}か`], acceptedKana: [v.kana, `${v.kana}か`],
         displayAnswer: v.ruby, hint: 'Verb-Stamm + ませんか.', explanationDe: `Mit ${v.dict}か lädst du höflich ein.`,
       };
     }
@@ -1238,7 +1248,7 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
         promptDe: `„Je mehr man es tut (${f.infinitiveDe}), desto besser.“`, sentenceBefore: `${vBa.ruby}${f.verb.ruby}`, sentenceAfter: '上手[じょうず]になります。',
         cue: 'desto', acceptedAnswers: ['ほど'], acceptedKana: ['ほど'],
-        displayAnswer: 'ほど', hint: '〜ば〜ほど.', explanationDe: `${vBa.dict}${f.verb.dict}ほど.`,
+        displayAnswer: 'ほど', hint: '〜ば〜ほど.', explanationDe: `${vBa.dict}${f.verb.ruby}ほど.`,
       };
     }
     case 'n4-te-aru': {
@@ -1298,8 +1308,8 @@ function generateExtraCloze(grammarId: string, rng: () => number): Exercise | nu
       return {
         id: makeId(grammarId, 'cloze', rng), grammarId, type: 'cloze', isGenerated: true,
         promptDe: `„${s.agentDe} zwang mich: ${s.de}.“`, sentenceBefore: `${s.agentRuby}に${s.objectRuby}`, sentenceAfter: '。',
-        cue: `${s.verb.dict} → Kausativ-Passiv (Verg.)`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
-        displayAnswer: v.ruby, hint: 'Ichidan: させられました · Godan: 〜されました.', explanationDe: `${s.verb.dict} → ${v.dict}.`,
+        cue: `${s.verb.ruby} → Kausativ-Passiv (Verg.)`, acceptedAnswers: [v.dict, v.kana], acceptedKana: [v.kana],
+        displayAnswer: v.ruby, hint: 'Ichidan: させられました · Godan: 〜されました.', explanationDe: `${s.verb.ruby} → ${v.dict}.`,
       };
     }
     case 'n4-garu': {

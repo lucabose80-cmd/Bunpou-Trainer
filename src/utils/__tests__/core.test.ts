@@ -169,5 +169,30 @@ describe('tts', () => {
     const state = createDefaultState();
     expect(state.settings.ttsSpeed).toBe('normal');
     expect(state.settings.autoSpeak).toBe(true);
+    expect(state.seenIntroIds).toEqual([]);
+  });
+});
+
+describe('ruby alignment & SRS ordering', () => {
+  it('wraps only the Kanji cluster in ruby, not preceding kana', () => {
+    expect(parseRuby('このラーメンを食[た]べる')).toEqual([
+      { type: 'text', value: 'このラーメンを' },
+      { type: 'ruby', base: '食', rt: 'た' },
+      { type: 'text', value: 'べる' },
+    ]);
+    expect(rubyToKana('このラーメンを食[た]べる')).toBe('このラーメンをたべる');
+  });
+
+  it('places SRS-due grammar points strictly before fresh ones', () => {
+    const overdue = {
+      mastery: 1,
+      correctCount: 1,
+      wrongCount: 0,
+      streak: 1,
+      lastPracticedAt: new Date(Date.now() - 86_400_000 * 3).toISOString(),
+      nextDueAt: new Date(Date.now() - 86_400_000).toISOString(),
+    };
+    const session = buildSession({ mode: 'daily', levelFilter: 'N5', count: 5 }, { 'n5-wa-ga': overdue });
+    expect(session[0].grammarId).toBe('n5-wa-ga');
   });
 });

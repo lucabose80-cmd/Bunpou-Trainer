@@ -902,7 +902,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-cp-1', grammarId: 'n4-causative-passive', type: 'cloze',
     promptDe: '„Ich musste am Bahnhof warten.“', sentenceBefore: '駅[えき]で一時間[いちじかん]', sentenceAfter: '。',
-    cue: '待つ → gezwungen werden zu warten (Verg.)', acceptedAnswers: ['待たされました', 'またされました'], acceptedKana: ['またされました'],
+    cue: '待[ま]つ → gezwungen werden zu warten (Verg.)', acceptedAnswers: ['待たされました', 'またされました'], acceptedKana: ['またされました'],
     displayAnswer: '待[ま]たされました', hint: 'Godan 待つ → 待たされる.', explanationDe: 'Kurze Kausativ-Passiv-Form.',
   },
   {
@@ -918,7 +918,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-cp-4', grammarId: 'n4-causative-passive', type: 'fix',
-    promptDe: 'Korrigiere das Kausativ-Passiv von 飲む.', segments: ['先輩[せんぱい]に', 'お酒[さけ]を', '飲[の]みさせられました。'], errorIndex: 2,
+    promptDe: 'Korrigiere das Kausativ-Passiv von 飲[の]む.', segments: ['先輩[せんぱい]に', 'お酒[さけ]を', '飲[の]みさせられました。'], errorIndex: 2,
     acceptedFixes: ['飲まされました', 'のまされました'], acceptedFixesKana: ['のまされました'],
     displayFix: '飲まされました', correctedFullSentence: '先輩[せんぱい]にお酒[さけ]を飲[の]まされました。',
     hint: '飲む ist ein Godan-Verb (a-Reihe + される).', explanationDe: '飲む → 飲まされました.',
@@ -1012,7 +1012,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-kenjou-2', grammarId: 'n4-kenjougo', type: 'cloze',
     promptDe: '„Morgen komme ich zu Ihnen.“ (Bescheidenheitssprache)', sentenceBefore: '明日[あした]そちらへ', sentenceAfter: '。',
-    cue: '行く/来る im Kenjougo', acceptedAnswers: ['まいります', '参ります'], acceptedKana: ['まいります'],
+    cue: '行[い]く/来[く]る im Kenjougo', acceptedAnswers: ['まいります', '参ります'], acceptedKana: ['まいります'],
     displayAnswer: 'まいります', hint: 'Bescheidene Form von 行きます/来ます.', explanationDe: 'まいります senkt die eigene Handlung ab.',
   },
   {

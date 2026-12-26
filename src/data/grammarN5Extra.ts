@@ -8,12 +8,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     pattern: '〜です / 〜じゃないです',
     reading: 'です / じゃないです',
     titleDe: 'Höfliche Kopula (sein / nicht sein)',
-    summaryDe: 'Verbindet Nomen und な-Adjektive höflich mit dem Subjekt und verneint sie im Alltag.',
-    formation: 'Nomen / な-Adj + です · Verneinung: + じゃないです (formeller: ではありません)',
+    summaryDe: 'Verbindet Nomen und な-Adjektive höflich mit dem Subjekt und verneint sie im Alltag. Das Thema wird mit は (gelesen „wa“) markiert.',
+    formation: 'Nomen A + は + Nomen B / な-Adj + です · Verneinung: + じゃないです (formeller: ではありません)',
     tipDe: 'Im gesprochenen Alltag ist じゃないです deutlich häufiger als ではありません.',
     examples: [
       { jp: '私[わたし]は学生[がくせい]です。', de: 'Ich bin Student.' },
-      { jp: 'これ[これ]は私[わたし]の傘[かさ]じゃないです。', de: 'Das ist nicht mein Regenschirm.' },
+      { jp: '田中[たなか]さんは先生[せんせい]じゃないです。', de: 'Herr Tanaka ist kein Lehrer.' },
     ],
   },
   {
@@ -42,8 +42,8 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     formation: 'Höflicher Satz + か',
     tipDe: 'Im Japanischen brauchst du am Ende bei か eigentlich kein Fragezeichen (im Alltag nutzt man es manchmal locker).',
     examples: [
-      { jp: 'これは何[なん]ですか。', de: 'Was ist das?' },
-      { jp: 'トイレはどこですか。', de: 'Wo ist die Toilette?' },
+      { jp: '学生[がくせい]ですか。', de: 'Sind Sie Student?' },
+      { jp: '田中[たなか]さんは日本人[にほんじん]ですか。', de: 'Ist Herr Tanaka Japaner?' },
     ],
   },
   {
@@ -57,8 +57,8 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     formation: 'Nomen A + の + Nomen B',
     tipDe: 'Der Hauptbegriff steht im Japanischen immer hinten: 日本の本 = Buch aus Japan.',
     examples: [
-      { jp: '田中[たなか]さんの車[くるま]は新[あたら]しいです。', de: 'Herr Tanakas Auto ist neu.' },
-      { jp: '日本語[にほんご]の本[ほん]を買[か]いました。', de: 'Ich habe ein Japanischbuch gekauft.' },
+      { jp: '私[わたし]の本[ほん]です。', de: 'Das ist mein Buch.' },
+      { jp: '田中[たなか]さんの車[くるま]です。', de: 'Das ist Herr Tanakas Auto.' },
     ],
   },
   {
@@ -394,8 +394,8 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n5-desu-3', grammarId: 'n5-desu-janai', type: 'puzzle',
-    promptDe: 'Baue: „Das ist nicht mein Buch.“', tokens: ['これ[これ]は', '私[わたし]の', '本[ほん]', 'じゃないです。'], distractor: 'じゃなかった',
-    hint: 'Besitzer mit の, Verneinung am Ende.', explanationDe: '私の本じゃないです bedeutet „ist nicht mein Buch“.',
+    promptDe: 'Baue: „Ich bin kein Lehrer.“', tokens: ['私[わたし]は', '先生[せんせい]', 'じゃないです。'], distractor: 'じゃなかった',
+    hint: 'Thema + は + Nomen + じゃないです.', explanationDe: '私は先生じゃないです bedeutet „Ich bin kein Lehrer.“',
   },
   {
     id: 'ex-n5-desu-4', grammarId: 'n5-desu-janai', type: 'fix',
@@ -434,15 +434,15 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   // n5-ka-question
   {
     id: 'ex-n5-ka-1', grammarId: 'n5-ka-question', type: 'cloze',
-    promptDe: '„Was ist das?“', sentenceBefore: 'これは何[なん]です', sentenceAfter: '。',
+    promptDe: '„Sind Sie Lehrer?“', sentenceBefore: '先生[せんせい]です', sentenceAfter: '。',
     cue: 'Fragepartikel', acceptedAnswers: ['か'], acceptedKana: ['か'],
     displayAnswer: 'か', hint: 'Am Satzende anhängen.', explanationDe: 'か macht einen höflichen Satz zur Frage.',
   },
   {
     id: 'ex-n5-ka-2', grammarId: 'n5-ka-question', type: 'translate',
-    promptDe: 'Schreibe: „Wo ist der Bahnhof?“', vocabHints: [{ jp: '駅 (えき)', de: 'Bahnhof' }, { jp: 'どこ', de: 'wo' }],
-    acceptedAnswers: ['駅はどこですか'], acceptedKana: ['えきはどこですか'],
-    displayAnswer: '駅[えき]はどこですか。', hint: 'Nomen + は + どこですか.', explanationDe: 'W-Fragen behalten im Japanischen die normale Satzstellung.',
+    promptDe: 'Schreibe: „Sind Sie Student?“', vocabHints: [{ jp: '学生 (がくせい)', de: 'Student' }],
+    acceptedAnswers: ['学生ですか', 'あなたは学生ですか'], acceptedKana: ['がくせいですか', 'あなたはがくせいですか'],
+    displayAnswer: '学生[がくせい]ですか。', hint: 'Nomen + ですか.', explanationDe: 'Mit ですか wird eine höfliche Aussage zur Frage.',
   },
   {
     id: 'ex-n5-ka-3', grammarId: 'n5-ka-question', type: 'puzzle',
@@ -451,10 +451,10 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n5-ka-4', grammarId: 'n5-ka-question', type: 'dialogue',
-    contextDe: 'Du suchst die Toilette im Bahnhof.', speakerA: { name: 'Mitarbeiter', jp: '何[なに]かお探[さが]しですか。', de: 'Suchen Sie etwas?' },
-    replyGoalDe: 'Frage höflich: „Wo ist die Toilette?“', vocabHints: [{ jp: 'トイレ', de: 'Toilette' }],
-    acceptedAnswers: ['トイレはどこですか'], acceptedKana: ['といれはどこですか'], displayAnswer: 'トイレはどこですか。',
-    hint: 'トイレは + どこですか.', explanationDe: 'Eine der wichtigsten Alltagsfragen in Japan.',
+    contextDe: 'Du lernst jemanden neu kennen.', speakerA: { name: 'Kenji', jp: 'こんにちは。学生[がくせい]ですか。', de: 'Hallo. Bist du Student?' },
+    replyGoalDe: 'Frage zurück: „Sind Sie Japaner?“', vocabHints: [{ jp: '日本人 (にほんじん)', de: 'Japaner' }],
+    acceptedAnswers: ['日本人ですか', 'あなたは日本人ですか'], acceptedKana: ['にほんじんですか', 'あなたはにほんじんですか'], displayAnswer: '日本人[にほんじん]ですか。',
+    hint: 'Nomen + ですか.', explanationDe: 'Einfache höfliche Frage ohne Wortstellungswechsel.',
   },
 
   // n5-no-possession
@@ -472,7 +472,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n5-no-3', grammarId: 'n5-no-possession', type: 'puzzle',
-    promptDe: 'Baue: „Herr Tanakas Auto ist neu.“', tokens: ['田中[たなか]さんの', '車[くるま]は', '新[あたら]しいです。'], distractor: 'が',
+    promptDe: 'Baue: „Das ist Herr Tanakas Auto.“', tokens: ['田中[たなか]さんの', '車[くるま]', 'です。'], distractor: 'が',
     hint: 'Besitzer zuerst mit の.', explanationDe: '田中さんの車 = Herr Tanakas Auto.',
   },
   {
@@ -494,7 +494,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-mo-2', grammarId: 'n5-mo', type: 'translate',
     promptDe: 'Schreibe: „Ich trinke auch Tee.“', vocabHints: [{ jp: 'お茶 (おちゃ)', de: 'Tee' }, { jp: '飲みます (のみます)', de: 'trinke' }],
     acceptedAnswers: ['お茶も飲みます', '私もお茶を飲みます'], acceptedKana: ['おちゃものみます', 'わたしもおちゃをのみます'],
-    displayAnswer: 'お茶[おちゃ]も飲[の]みます。', hint: 'も ersetzt を.', explanationDe: 'お茶も飲みます betont, dass auch Tee getrunken wird.',
+    displayAnswer: 'お茶[ちゃ]も飲[の]みます。', hint: 'も ersetzt を.', explanationDe: 'お茶も飲みます betont, dass auch Tee getrunken wird.',
   },
   {
     id: 'ex-n5-mo-3', grammarId: 'n5-mo', type: 'puzzle',
@@ -616,13 +616,13 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-mneg-1', grammarId: 'n5-masu-neg', type: 'cloze',
     promptDe: '„Ich trinke keinen Kaffee.“', sentenceBefore: 'コーヒーを飲[の]', sentenceAfter: '。',
-    cue: '飲む → nicht trinken (höflich)', acceptedAnswers: ['みません'], acceptedKana: ['みません'],
+    cue: '飲[の]む → nicht trinken (höflich)', acceptedAnswers: ['みません'], acceptedKana: ['みません'],
     displayAnswer: 'みません', hint: 'ます-Stamm + ません.', explanationDe: '飲む → 飲みません.',
   },
   {
     id: 'ex-n5-mneg-2', grammarId: 'n5-masu-neg', type: 'cloze',
     promptDe: '„Gestern bin ich nicht gegangen.“', sentenceBefore: '昨日[きのう]は行[い]', sentenceAfter: '。',
-    cue: '行く → ging nicht (höflich)', acceptedAnswers: ['きませんでした'], acceptedKana: ['きませんでした'],
+    cue: '行[い]く → ging nicht (höflich)', acceptedAnswers: ['きませんでした'], acceptedKana: ['きませんでした'],
     displayAnswer: 'きませんでした', hint: 'ませんでした für Vergangenheit.', explanationDe: '行く → 行きませんでした.',
   },
   {
@@ -641,7 +641,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-mashou-1', grammarId: 'n5-mashou', type: 'cloze',
     promptDe: '„Lass uns kurz Pause machen!“', sentenceBefore: '少[すこ]し休[やす]', sentenceAfter: '。',
-    cue: '休む → Lass uns …', acceptedAnswers: ['みましょう'], acceptedKana: ['みましょう'],
+    cue: '休[やす]む → Lass uns …', acceptedAnswers: ['みましょう'], acceptedKana: ['みましょう'],
     displayAnswer: 'みましょう', hint: 'ます-Stamm + ましょう.', explanationDe: '休む → 休みましょう.',
   },
   {
@@ -719,7 +719,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-suki-1', grammarId: 'n5-suki-kirai', type: 'cloze',
     promptDe: '„Ich mag Musik.“', sentenceBefore: '音楽[おんがく]', sentenceAfter: '好[す]きです。',
-    cue: 'Partikel vor 好き', acceptedAnswers: ['が'], acceptedKana: ['が'],
+    cue: 'Partikel vor 好[す]き', acceptedAnswers: ['が'], acceptedKana: ['が'],
     displayAnswer: 'が', hint: 'Nicht を!', explanationDe: '好き und 嫌い verlangen immer が.',
   },
   {
@@ -808,7 +808,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-yori-3', grammarId: 'n5-yori-no-hou', type: 'translate',
     promptDe: 'Schreibe: „Tee ist günstiger als Kaffee.“', vocabHints: [{ jp: 'コーヒー', de: 'Kaffee' }, { jp: 'お茶 (おちゃ)', de: 'Tee' }, { jp: '安い (やすい)', de: 'günstig' }],
     acceptedAnswers: ['コーヒーよりお茶のほうが安いです', 'お茶のほうがコーヒーより安いです'], acceptedKana: ['こーひーよりおちゃのほうがやすいです', 'おちゃのほうがこーひーよりやすいです'],
-    displayAnswer: 'コーヒーよりお茶[おちゃ]のほうが安[やす]いです。', hint: 'AよりBのほうが〜.', explanationDe: 'Klassischer Vergleichssatz.',
+    displayAnswer: 'コーヒーよりお茶[ちゃ]のほうが安[やす]いです。', hint: 'AよりBのほうが〜.', explanationDe: 'Klassischer Vergleichssatz.',
   },
   {
     id: 'ex-n5-yori-4', grammarId: 'n5-yori-no-hou', type: 'fix',

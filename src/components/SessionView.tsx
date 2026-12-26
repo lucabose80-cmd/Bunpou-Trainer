@@ -47,6 +47,8 @@ function getExerciseAppearSpeakText(ex: Exercise): string | null {
 interface SessionViewProps {
   exercises: Exercise[];
   progressMap: Record<string, GrammarProgress>;
+  seenIntroIds: string[];
+  onMarkIntroSeen: (grammarId: string) => void;
   showFurigana: boolean;
   romajiEnabled: boolean;
   vocabHelpMode: VocabHelpMode;
@@ -84,6 +86,8 @@ function deterministicShuffle(items: string[], seedStr: string): string[] {
 export function SessionView({
   exercises,
   progressMap,
+  seenIntroIds,
+  onMarkIntroSeen,
   showFurigana,
   romajiEnabled,
   vocabHelpMode,
@@ -120,8 +124,8 @@ export function SessionView({
     !!grammar &&
     !feedback &&
     !introducedGrammarIds.has(grammar.id) &&
-    (gpProgress?.correctCount ?? 0) === 0 &&
-    (gpProgress?.wrongCount ?? 0) === 0;
+    !seenIntroIds.includes(grammar.id) &&
+    (gpProgress?.mastery ?? 0) < 2;
 
   useEffect(() => {
     unlockWebTts();
@@ -349,8 +353,8 @@ export function SessionView({
     const upcomingNeedsIntro =
       !!upcomingGrammar &&
       !introducedGrammarIds.has(upcomingGrammar.id) &&
-      (upcomingProg?.correctCount ?? 0) === 0 &&
-      (upcomingProg?.wrongCount ?? 0) === 0;
+      !seenIntroIds.includes(upcomingGrammar.id) &&
+      (upcomingProg?.mastery ?? 0) < 2;
 
     if (upcomingNeedsIntro && upcomingGrammar) {
       const sample = upcomingGrammar.examples[0]?.jp;
@@ -395,11 +399,13 @@ export function SessionView({
           <p style={{ lineHeight: 1.55 }}>{grammar.summaryDe}</p>
           <div style={{ background: 'var(--surface-2)', padding: '10px 12px', borderRadius: 10 }}>
             <div className="eyebrow" style={{ marginBottom: 4 }}>Bildung / Struktur</div>
-            <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{grammar.formation}</div>
+            <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
+              <RubyText text={grammar.formation} showFurigana={showFurigana} />
+            </div>
           </div>
           {grammar.tipDe && (
             <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
-              <strong>Merkhilfe:</strong> {grammar.tipDe}
+              <strong>Merkhilfe:</strong> <RubyText text={grammar.tipDe} showFurigana={showFurigana} />
             </div>
           )}
           <div className="stack" style={{ gap: 8 }}>
@@ -432,6 +438,7 @@ export function SessionView({
             className="btn-primary"
             onClick={() => {
               stopSpeaking();
+              onMarkIntroSeen(grammar.id);
               setIntroducedGrammarIds((prev) => new Set(prev).add(grammar.id));
               if (autoSpeak) {
                 const appearText = getExerciseAppearSpeakText(current);
@@ -491,14 +498,14 @@ export function SessionView({
         {/* Exercise Body */}
         {current.type === 'cloze' && (
           <>
-            <h2>{current.promptDe}</h2>
+            <h2><RubyText text={current.promptDe} showFurigana={showFurigana} /></h2>
             <div className="sentence-box">
               <div className="jp-large">
                 <RubyText text={current.sentenceBefore} showFurigana={showFurigana} />
                 <span className="blank-slot">{textInput || '＿＿＿'}</span>
                 <RubyText text={current.sentenceAfter} showFurigana={showFurigana} />
               </div>
-              <div className="cue-line">{current.cue}</div>
+              <div className="cue-line"><RubyText text={current.cue} showFurigana={showFurigana} /></div>
             </div>
             <JapaneseInput
               id={`input-${current.id}`}
@@ -514,7 +521,7 @@ export function SessionView({
 
         {current.type === 'translate' && (
           <>
-            <h2>{current.promptDe}</h2>
+            <h2><RubyText text={current.promptDe} showFurigana={showFurigana} /></h2>
             {renderVocabHints(current.vocabHints)}
             <JapaneseInput
               id={`input-${current.id}`}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { JlptLevel, ReadingPassageProgress, UnknownKanjiMode } from '../types/grammar';
 import { ConjugationDrillView } from './ConjugationDrillView';
+import { ListeningTrainerView } from './ListeningTrainerView';
 import { ReadingTrainerView } from './ReadingTrainerView';
 
 interface PracticeHubViewProps {
@@ -12,6 +13,7 @@ interface PracticeHubViewProps {
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
+  onCompleteListening: (key: string, correct: boolean) => void;
 }
 
 export function PracticeHubView({
@@ -23,17 +25,27 @@ export function PracticeHubView({
   hapticsEnabled,
   onRecordAnswer,
   onCompletePassage,
+  onCompleteListening,
 }: PracticeHubViewProps) {
-  const [subTab, setSubTab] = useState<'reading' | 'conjugation'>('reading');
+  const [subTab, setSubTab] = useState<'listening' | 'reading' | 'conjugation'>('listening');
 
   return (
     <div className="stack">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div>
-          <span className="eyebrow">Lesen &amp; Formen trainieren</span>
+          <span className="eyebrow">Hören, Lesen &amp; Formen</span>
           <h1 style={{ margin: '2px 0 0', fontSize: '1.45rem' }}>Üben</h1>
         </div>
         <div className="segmented" role="tablist" aria-label="Übungsbereich wählen">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'listening'}
+            className={subTab === 'listening' ? 'active' : ''}
+            onClick={() => setSubTab('listening')}
+          >
+            Hören (16)
+          </button>
           <button
             type="button"
             role="tab"
@@ -41,7 +53,7 @@ export function PracticeHubView({
             className={subTab === 'reading' ? 'active' : ''}
             onClick={() => setSubTab('reading')}
           >
-            Lesetexte (12)
+            Lesen (12)
           </button>
           <button
             type="button"
@@ -55,7 +67,16 @@ export function PracticeHubView({
         </div>
       </div>
 
-      {subTab === 'reading' ? (
+      {subTab === 'listening' ? (
+        <ListeningTrainerView
+          defaultLevel={defaultLevel}
+          showFurigana={furiganaEnabled}
+          readingProgress={readingProgress}
+          hapticsEnabled={hapticsEnabled}
+          onRecordAnswer={onRecordAnswer}
+          onCompleteListening={onCompleteListening}
+        />
+      ) : subTab === 'reading' ? (
         <ReadingTrainerView
           defaultLevel={defaultLevel}
           knownKanji={knownKanji}

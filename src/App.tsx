@@ -651,6 +651,21 @@ export function App() {
                   };
                 });
               }}
+              onCompleteListening={(key, ok) => {
+                setState((prev) => {
+                  const existing = prev.readingProgress?.[key];
+                  const bestScore = Math.max(existing?.bestScore ?? 0, ok ? 1 : 0);
+                  const passed = Boolean(existing?.passed || ok);
+                  return {
+                    ...prev,
+                    readingProgress: {
+                      ...(prev.readingProgress ?? {}),
+                      [key]: { bestScore, total: 1, passed, completedAt: new Date().toISOString() },
+                    },
+                    updatedAt: new Date().toISOString(),
+                  };
+                });
+              }}
             />
           ) : tab === 'library' ? (
             <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />

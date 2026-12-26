@@ -100,7 +100,7 @@ export const READING_BANK: ReadingPassage[] = [
     title: '東京[とうきょう]への電車[でんしゃ]',
     genreDe: 'Unterwegs',
     textJp:
-      '日曜日[にちようび]の午前[ごぜん]、新幹線[しんかんせん]で東京[とうきょう]へ行[い]きました。電車[でんしゃ]は早[はや]くて、とても快適[かいてき]でした。駅[えき]で友[とも]だちに会[あ]いました。',
+      '日曜日[にちようび]の午前[ごぜん]、新幹線[しんかんせん]で東京[とうきょう]へ行[い]きました。電車[でんしゃ]は早[はや]くて、とてもきれいでした。駅[えき]で友[とも]だちに会[あ]いました。',
     summaryDe: 'Mit dem Shinkansen am Sonntagmorgen nach Tokio.',
     glossary: [
       { jp: '新幹線', reading: 'しんかんせん', de: 'Shinkansen (Schnellzug)' },
@@ -174,20 +174,20 @@ export const READING_BANK: ReadingPassage[] = [
     title: 'ラーメン屋[や]さん',
     genreDe: 'Essen',
     textJp:
-      '今日[きょう]の昼[ひる]、新[あたら]しいラーメン屋[や]さんへ行[い]きました。みそラーメンを頼[たの]みました。ちょっと辛[から]かったですが、とてもおいしかったです。また行[い]きたいです。',
+      '今日[きょう]の昼[ひる]、新[あたら]しいラーメン屋[や]さんへ行[い]きました。みそラーメンを食[た]べました。ちょっと辛[から]かったですが、とてもおいしかったです。また行[い]きたいです。',
     summaryDe: 'Besuch in einem neuen Ramen-Laden zu Mittag.',
     glossary: [
-      { jp: '頼む', reading: 'たのむ', de: 'bestellen' },
+      { jp: '新しい', reading: 'あたらしい', de: 'neu' },
       { jp: '辛い', reading: 'からい', de: 'scharf' },
       { jp: 'また', reading: 'また', de: 'wieder / nochmal' },
     ],
     questions: [
       {
         id: 'brq-n5-5a',
-        questionDe: 'Was wurde bestellt?',
+        questionDe: 'Was wurde gegessen?',
         choices: ['Miso-Ramen', 'Shoyu-Ramen', 'Curry'],
         answer: 'Miso-Ramen',
-        explanationDe: '„みそラーメンを頼みました“.',
+        explanationDe: '„みそラーメンを食べました“.',
       },
       {
         id: 'brq-n5-5b',

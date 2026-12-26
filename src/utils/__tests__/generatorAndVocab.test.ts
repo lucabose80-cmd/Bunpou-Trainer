@@ -59,6 +59,12 @@ describe('vocabKnowledge', () => {
     map = recordVocabLookup(map, '写真');
     expect(isVocabKnown(map, '写真')).toBe(false);
 
+    map = recordVocabUnassistedExposure(map, ['写真']);
+    map = recordVocabUnassistedExposure(map, ['写真']);
+    expect(isVocabKnown(map, '写真')).toBe(false);
+    map = recordVocabUnassistedExposure(map, ['写真']);
+    expect(isVocabKnown(map, '写真')).toBe(true);
+
     map = setVocabKnownManual(map, '写真', true);
     expect(isVocabKnown(map, '写真')).toBe(true);
 

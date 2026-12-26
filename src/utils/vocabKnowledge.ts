@@ -26,11 +26,25 @@ export function isVocabKnown(
 ): boolean {
   const entry = map[normalizeVocabKey(key)];
   if (!entry) return false;
-  return entry.known || (entry.exposures >= 3 && entry.lookups === 0);
+  return entry.known || entry.exposures >= 3;
 }
 
 export function countKnownVocab(map: Record<string, VocabProgress>): number {
   return Object.keys(map).filter((k) => isVocabKnown(map, k)).length;
+}
+
+export function extractVocabKeysFromJapaneseText(textWithOrWithoutRuby: string): string[] {
+  const plain = textWithOrWithoutRuby.replace(/\[[^\]]*\]/g, '');
+  const found = new Set<string>();
+  for (const item of VOCAB_DICTIONARY) {
+    const key = normalizeVocabKey(item.jp);
+    if (!key) continue;
+    const hasKanji = /[\u4e00-\u9faf]/.test(key);
+    if ((key.length >= 2 || hasKanji) && plain.includes(key)) {
+      found.add(key);
+    }
+  }
+  return Array.from(found);
 }
 
 export function recordVocabLookup(
@@ -64,10 +78,12 @@ export function recordVocabUnassistedExposure(
     if (!norm) continue;
     const prev = getVocabProgress(next, norm);
     const exposures = prev.exposures + 1;
+    const promoted = prev.known || exposures >= 3;
     next[norm] = {
       ...prev,
       exposures,
-      known: prev.known || (exposures >= 3 && prev.lookups === 0),
+      lookups: promoted ? 0 : prev.lookups,
+      known: promoted,
       lastSeenAt: now,
     };
   }

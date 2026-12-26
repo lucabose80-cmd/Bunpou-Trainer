@@ -1,7 +1,9 @@
 import { GRAMMAR_CATEGORIES, GRAMMAR_POINTS } from '../data';
 import { GrammarCategoryId, JlptLevel, UserState } from '../types/grammar';
 import { getDueCount, isGrammarWeak } from '../utils/sessionEngine';
-import { Flame, Play, Sparkles, Target } from 'lucide-react';
+import { getTodayKey } from '../utils/storage';
+import { CheckCircle2, Flame, Play, Sparkles, Target, Zap } from 'lucide-react';
+import { WeeklySummaryStrip } from './WeeklySummaryStrip';
 
 interface HomeViewProps {
   state: UserState;
@@ -10,6 +12,7 @@ interface HomeViewProps {
   onStartQuick5: () => void;
   onStartWeak: () => void;
   onStartEndless: () => void;
+  onStartLevelCheck: (level: JlptLevel) => void;
   onStartCategory: (categoryId: GrammarCategoryId) => void;
 }
 
@@ -20,6 +23,7 @@ export function HomeView({
   onStartQuick5,
   onStartWeak,
   onStartEndless,
+  onStartLevelCheck,
   onStartCategory,
 }: HomeViewProps) {
   const { levelFilter, dailyGoal } = state.settings;
@@ -34,6 +38,8 @@ export function HomeView({
     (gp) => (state.progress[gp.id]?.mastery ?? 0) >= 4,
   ).length;
   const goalPct = Math.min(100, Math.round((state.todayStats.answered / Math.max(1, dailyGoal)) * 100));
+  const checkLevel: JlptLevel = levelFilter === 'N4' ? 'N4' : 'N5';
+  const checkPassed = (state.passedChecks ?? []).includes(checkLevel);
 
   return (
     <div className="stack">
@@ -89,28 +95,42 @@ export function HomeView({
 
         <button type="button" className="btn-primary" onClick={onStartDaily}>
           <Play size={18} />
-          Tages-Session starten {dueCount > 0 ? `(${dueCount} fällig)` : '(8 Aufgaben)'}
+          Tages-Session starten {dueCount > 0 ? `(${dueCount} fällig)` : `(${dailyGoal} Aufgaben)`}
         </button>
       </section>
 
       <section className="quick-actions">
-        <button type="button" className="quick-card" onClick={onStartEndless}>
+        <button type="button" className="quick-card" onClick={onStartQuick5}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={16} color="var(--matcha)" /> Endlos-Generator
+            <Zap size={16} color="var(--accent)" /> 5er-Sprint
           </strong>
-          <span>Immer neue Sätze (offline)</span>
+          <span>Kurze Runde für zwischendurch</span>
         </button>
         <button type="button" className="quick-card" onClick={onStartWeak}>
           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Target size={16} color="var(--accent)" /> Schwächen-Drill
+            <Target size={16} color="var(--accent)" /> Schwächen üben
           </strong>
           <span>{weakCount > 0 ? `${weakCount} Themen wiederholen` : 'Neue & fällige mischen'}</span>
         </button>
+        <button type="button" className="quick-card" onClick={onStartEndless}>
+          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Sparkles size={16} color="var(--matcha)" /> Endlos-Sätze
+          </strong>
+          <span>Immer neue Sätze (offline)</span>
+        </button>
+        <button type="button" className="quick-card" onClick={() => onStartLevelCheck(checkLevel)}>
+          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <CheckCircle2 size={16} color="var(--matcha)" /> {checkLevel}-Test {checkPassed ? '✓' : ''}
+          </strong>
+          <span>15 gemischte Prüfungsfragen</span>
+        </button>
       </section>
 
-      <button type="button" className="btn-secondary" onClick={onStartQuick5}>
-        <Sparkles size={16} /> 5-Aufgaben-Quicky für zwischendurch
-      </button>
+      <WeeklySummaryStrip
+        history={state.history ?? {}}
+        todayKey={getTodayKey()}
+        dailyGoal={dailyGoal}
+      />
 
       <section className="stack" style={{ gap: 10 }}>
         <h2>Nach Thema üben</h2>

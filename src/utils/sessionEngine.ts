@@ -314,6 +314,15 @@ export function recordExerciseResult(
       ? [...state.completedStaticIds, exerciseId]
       : state.completedStaticIds;
 
+  const prevHist = state.history?.[today] ?? { answered: 0, correct: 0 };
+  const nextHistory = {
+    ...(state.history ?? {}),
+    [today]: {
+      answered: prevHist.answered + 1,
+      correct: prevHist.correct + (isCorrect ? 1 : 0),
+    },
+  };
+
   return {
     ...state,
     progress: {
@@ -325,8 +334,10 @@ export function recordExerciseResult(
     streakDays,
     lastActiveDate: today,
     todayStats,
+    history: nextHistory,
     totalAnswered: state.totalAnswered + 1,
     totalCorrect: state.totalCorrect + (isCorrect ? 1 : 0),
+    updatedAt: new Date(now).toISOString(),
   };
 }
 

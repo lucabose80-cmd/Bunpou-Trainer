@@ -40,8 +40,12 @@ export function createDefaultState(): UserState {
       answered: 0,
       correct: 0,
     },
+    history: {},
     totalAnswered: 0,
     totalCorrect: 0,
+    passedChecks: [],
+    readingProgress: {},
+    updatedAt: new Date().toISOString(),
     settings: {
       furiganaEnabled: true,
       unknownKanjiMode: 'furigana',
@@ -52,6 +56,7 @@ export function createDefaultState(): UserState {
       colorScheme: 'system',
       ttsSpeed: 'normal',
       autoSpeak: true,
+      hapticsEnabled: true,
     },
   };
 }
@@ -65,6 +70,7 @@ function sanitizeSettings(
     ...(incoming ?? {}),
     ttsSpeed: incoming?.ttsSpeed === 'slow' || incoming?.ttsSpeed === 'normal' ? incoming.ttsSpeed : 'normal',
     autoSpeak: typeof incoming?.autoSpeak === 'boolean' ? incoming.autoSpeak : true,
+    hapticsEnabled: typeof incoming?.hapticsEnabled === 'boolean' ? incoming.hapticsEnabled : true,
   };
 }
 
@@ -102,6 +108,10 @@ export function loadUserState(): UserState {
       completedStaticIds: Array.isArray(parsed.completedStaticIds) ? parsed.completedStaticIds : [],
       recentExerciseIds: Array.isArray(parsed.recentExerciseIds) ? parsed.recentExerciseIds : [],
       seenIntroIds: Array.isArray(parsed.seenIntroIds) ? parsed.seenIntroIds : [],
+      history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+      passedChecks: Array.isArray(parsed.passedChecks) ? parsed.passedChecks : [],
+      readingProgress: parsed.readingProgress && typeof parsed.readingProgress === 'object' ? parsed.readingProgress : {},
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : defaults.updatedAt,
       todayStats: parsed.todayStats ?? defaults.todayStats,
       settings: sanitizeSettings(defaults.settings, parsed.settings),
     };
@@ -132,6 +142,10 @@ export function importUserStateJson(json: string): UserState {
   return normalizeRollover({
     ...defaults,
     ...parsed,
+    history: parsed.history && typeof parsed.history === 'object' ? parsed.history : {},
+    passedChecks: Array.isArray(parsed.passedChecks) ? parsed.passedChecks : [],
+    readingProgress: parsed.readingProgress && typeof parsed.readingProgress === 'object' ? parsed.readingProgress : {},
+    updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : defaults.updatedAt,
     seenIntroIds: Array.isArray(parsed.seenIntroIds) ? parsed.seenIntroIds : [],
     settings: sanitizeSettings(defaults.settings, parsed.settings),
   });

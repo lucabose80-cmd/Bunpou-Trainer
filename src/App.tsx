@@ -7,11 +7,12 @@ import {
   signInWithEmailAndPassword,
   User,
 } from 'firebase/auth';
-import { BookOpen, Home, Languages, Settings } from 'lucide-react';
+import { BookOpen, BookText, Cloud, Home, Languages, Settings } from 'lucide-react';
 import { GrammarDetailDialog } from './components/GrammarDetailDialog';
 import { HomeView } from './components/HomeView';
 import { KnownKanjiContext } from './components/JapaneseText';
 import { LibraryView } from './components/LibraryView';
+import { PracticeHubView } from './components/PracticeHubView';
 import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -26,6 +27,14 @@ import {
   UserState,
 } from './types/grammar';
 import { ApkUpdateInfo, checkForApkUpdate } from './utils/apkUpdateCheck';
+import {
+  CloudSyncStatus,
+  flushCloudStatePush,
+  mergeUserStateWithRemote,
+  scheduleCloudStatePush,
+  subscribeCloudState,
+} from './utils/cloudSync';
+import { triggerHaptic } from './utils/haptics';
 import {
   KnownKanjiCache,
   loadCachedKnownKanji,
@@ -74,7 +83,7 @@ import {
   setVocabKnownManual,
 } from './utils/vocabKnowledge';
 
-type Tab = 'home' | 'library' | 'vocab';
+type Tab = 'home' | 'practice' | 'library' | 'vocab';
 
 export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
@@ -85,8 +94,13 @@ export function App() {
   const [otaUpdate, setOtaUpdate] = useState<OtaCheckResult | null>(null);
   const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('local');
   const [dailySyncCode, setDailySyncCode] = useState<string | null>(() => loadCachedSyncCode());
   const [resetHour, setResetHour] = useState<number>(() => loadDailyResetHour());
+  const stateRef = useRef<UserState>(state);
+  const userRef = useRef<User | null>(user);
+  stateRef.current = state;
+  userRef.current = user;
 
   useEffect(() => {
     if (!user?.uid) return undefined;
@@ -110,18 +124,39 @@ export function App() {
 
   useEffect(() => {
     saveUserState(state);
-  }, [state]);
+    if (user?.uid) {
+      scheduleCloudStatePush(user.uid, state, setCloudStatus);
+    }
+  }, [state, user?.uid]);
+
+  useEffect(() => {
+    const flushAll = () => {
+      const uid = userRef.current?.uid ?? null;
+      if (uid) {
+        flushCloudStatePush(uid, stateRef.current, setCloudStatus);
+      }
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flushAll();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', flushAll);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', flushAll);
+    };
+  }, []);
 
   useEffect(() => {
     applyColorScheme(state.settings.colorScheme);
   }, [state.settings.colorScheme]);
 
-  // Firebase Auth & shared knownKanji + knownVocab Firestore listeners
-  // Firebase Auth & shared knownKanji Firestore listener + daily sync code
+  // Firebase Auth & shared knownKanji, knownVocab & full cloud backup listeners
   useEffect(() => {
     void getRedirectResult(auth).catch(() => undefined);
     let unsubKanji: (() => void) | null = null;
     let unsubVocab: (() => void) | null = null;
+    let unsubCloud: (() => void) | null = null;
     const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       if (unsubKanji) {
@@ -132,7 +167,18 @@ export function App() {
         unsubVocab();
         unsubVocab = null;
       }
+      if (unsubCloud) {
+        unsubCloud();
+        unsubCloud = null;
+      }
       if (nextUser) {
+        unsubCloud = subscribeCloudState(
+          nextUser.uid,
+          (remote) => {
+            setState((prev) => mergeUserStateWithRemote(prev, remote));
+          },
+          setCloudStatus,
+        );
         unsubKanji = subscribeKnownKanji(nextUser.uid, (cache) => {
           setKnownKanjiCache(cache);
         });
@@ -146,6 +192,7 @@ export function App() {
           .then((code) => setDailySyncCode(code))
           .catch((err) => console.warn('Daily sync code init deferred:', err));
       } else {
+        setCloudStatus('local');
         setDailySyncCode(null);
       }
     });
@@ -153,6 +200,7 @@ export function App() {
       unsubAuth();
       if (unsubKanji) unsubKanji();
       if (unsubVocab) unsubVocab();
+      if (unsubCloud) unsubCloud();
     };
   }, []);
 
@@ -405,6 +453,16 @@ export function App() {
             </button>
             <button
               type="button"
+              className={`nav-item ${!activeSession && tab === 'practice' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveSession(null);
+                setTab('practice');
+              }}
+            >
+              <BookText size={17} /> Üben
+            </button>
+            <button
+              type="button"
               className={`nav-item ${!activeSession && tab === 'library' ? 'active' : ''}`}
               onClick={() => {
                 setActiveSession(null);
@@ -425,7 +483,25 @@ export function App() {
             </button>
           </nav>
 
-          <div className="header-actions">
+          <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="sync-pill"
+              style={{ border: 'none', cursor: 'pointer', fontSize: '0.72rem' }}
+              onClick={() => setSettingsOpen(true)}
+              title="Cloud-Sync-Status"
+            >
+              <Cloud size={12} />
+              <span>
+                {cloudStatus === 'synced'
+                  ? 'Aktuell'
+                  : cloudStatus === 'syncing'
+                    ? 'Speichert…'
+                    : cloudStatus === 'offline'
+                      ? 'Offline'
+                      : 'Lokal'}
+              </span>
+            </button>
             <button
               type="button"
               className="pill-toggle"
@@ -477,7 +553,10 @@ export function App() {
               autoSpeak={state.settings.autoSpeak}
               onVocabLookup={handleVocabLookup}
               onVocabUnassisted={handleVocabUnassisted}
-              onResult={handleExerciseResult}
+              onResult={(grammarId, exerciseId, ok) => {
+                triggerHaptic(ok ? 'success' : 'error', state.settings.hapticsEnabled);
+                handleExerciseResult(grammarId, exerciseId, ok);
+              }}
               onOpenGrammar={setSelectedGrammar}
               onExit={() => setActiveSession(null)}
               onRestart={() => startSession(activeSession.config)}
@@ -514,6 +593,13 @@ export function App() {
                   count: state.settings.dailyGoal,
                 })
               }
+              onStartLevelCheck={(lvl) =>
+                startSession({
+                  mode: 'daily',
+                  levelFilter: lvl,
+                  count: 15,
+                })
+              }
               onStartCategory={(categoryId) =>
                 startSession({
                   mode: 'category',
@@ -522,6 +608,49 @@ export function App() {
                   count: 6,
                 })
               }
+            />
+          ) : tab === 'practice' ? (
+            <PracticeHubView
+              defaultLevel={state.settings.levelFilter}
+              knownKanji={knownKanjiSet}
+              furiganaEnabled={state.settings.furiganaEnabled}
+              unknownKanjiMode={state.settings.unknownKanjiMode}
+              readingProgress={state.readingProgress ?? {}}
+              hapticsEnabled={state.settings.hapticsEnabled}
+              onRecordAnswer={(ok) => {
+                setState((prev) => {
+                  const today = getTodayKey();
+                  const prevToday = prev.todayStats.date === today ? prev.todayStats : { date: today, answered: 0, correct: 0 };
+                  const prevHist = prev.history?.[today] ?? { answered: 0, correct: 0 };
+                  return {
+                    ...prev,
+                    todayStats: { date: today, answered: prevToday.answered + 1, correct: prevToday.correct + (ok ? 1 : 0) },
+                    history: {
+                      ...(prev.history ?? {}),
+                      [today]: { answered: prevHist.answered + 1, correct: prevHist.correct + (ok ? 1 : 0) },
+                    },
+                    lastActiveDate: today,
+                    totalAnswered: prev.totalAnswered + 1,
+                    totalCorrect: prev.totalCorrect + (ok ? 1 : 0),
+                    updatedAt: new Date().toISOString(),
+                  };
+                });
+              }}
+              onCompletePassage={(passageId, score, total) => {
+                setState((prev) => {
+                  const existing = prev.readingProgress?.[passageId];
+                  const bestScore = Math.max(existing?.bestScore ?? 0, score);
+                  const passed = Boolean(existing?.passed || score / Math.max(1, total) >= 0.66);
+                  return {
+                    ...prev,
+                    readingProgress: {
+                      ...(prev.readingProgress ?? {}),
+                      [passageId]: { bestScore, total, passed, completedAt: new Date().toISOString() },
+                    },
+                    updatedAt: new Date().toISOString(),
+                  };
+                });
+              }}
             />
           ) : tab === 'library' ? (
             <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
@@ -545,6 +674,14 @@ export function App() {
             >
               <Home size={20} />
               <span>Start</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${tab === 'practice' ? 'active' : ''}`}
+              onClick={() => setTab('practice')}
+            >
+              <BookText size={20} />
+              <span>Üben</span>
             </button>
             <button
               type="button"

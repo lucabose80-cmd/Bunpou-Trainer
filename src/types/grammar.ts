@@ -140,6 +140,18 @@ export interface VocabProgress {
   lastSeenAt: string | null;
 }
 
+export interface HistoryDayStats {
+  answered: number;
+  correct: number;
+}
+
+export interface ReadingPassageProgress {
+  bestScore: number;
+  total: number;
+  passed: boolean;
+  completedAt: string;
+}
+
 export interface AppSettings {
   furiganaEnabled: boolean;
   unknownKanjiMode: UnknownKanjiMode;
@@ -150,6 +162,7 @@ export interface AppSettings {
   colorScheme: ColorSchemePreference;
   ttsSpeed: TtsSpeed;
   autoSpeak: boolean;
+  hapticsEnabled: boolean;
 }
 
 export interface UserState {
@@ -162,12 +175,16 @@ export interface UserState {
   streakDays: number;
   lastActiveDate: string | null;
   todayStats: DailyStats;
+  history: Record<string, HistoryDayStats>;
   totalAnswered: number;
   totalCorrect: number;
+  passedChecks: JlptLevel[];
+  readingProgress: Record<string, ReadingPassageProgress>;
+  updatedAt: string;
   settings: AppSettings;
 }
 
-export type SessionMode = 'daily' | 'weak' | 'quick5' | 'topic' | 'category' | 'endless';
+export type SessionMode = 'daily' | 'weak' | 'quick5' | 'topic' | 'category' | 'endless' | 'level_check';
 
 export interface SessionConfig {
   mode: SessionMode;
@@ -175,4 +192,5 @@ export interface SessionConfig {
   topicId?: string;
   categoryId?: GrammarCategoryId;
   count?: number;
+  checkLevel?: JlptLevel;
 }

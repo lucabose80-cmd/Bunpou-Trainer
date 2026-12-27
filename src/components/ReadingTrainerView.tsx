@@ -35,16 +35,6 @@ interface ReadingTrainerViewProps {
 
 const FIT_ORDER: Record<TextFitTier, number> = { fit: 0, stretch: 1, hard: 2 };
 
-function fitBadgeStyle(tier: TextFitTier): React.CSSProperties {
-  if (tier === 'fit') {
-    return { background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' };
-  }
-  if (tier === 'stretch') {
-    return { background: 'rgba(217, 119, 6, 0.14)', color: '#b45309' };
-  }
-  return { background: 'rgba(220, 38, 38, 0.12)', color: '#b91c1c' };
-}
-
 type Step = 'read' | 'quiz' | 'result';
 
 function stripFurigana(raw: string): string {
@@ -68,7 +58,7 @@ export function ReadingTrainerView({
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [generatedPassage, setGeneratedPassage] = useState<ReadingPassage | null>(null);
-  const [genSeed, setGenSeed] = useState(1);
+  const [genSeed, setGenSeed] = useState(() => Date.now());
   const [step, setStep] = useState<Step>('read');
   const [showGlossary, setShowGlossary] = useState(false);
   const [showTextInQuiz, setShowTextInQuiz] = useState(false);
@@ -92,7 +82,9 @@ export function ReadingTrainerView({
       }))
       .sort((a, b) => a.rank - b.rank || a.idx - b.idx)
       .map((entry) => entry.p);
-  }, [level, vocabKnowledge, grammarProgress]);
+    // Answers change the ranking inputs. Re-sorting then would swap the item on screen,
+    // so the order is fixed until the level changes.
+  }, [level]);
 
   const currentIdx = Math.max(0, pool.findIndex((p) => p.id === selectedId));
   const passage = generatedPassage ?? pool[currentIdx] ?? pool[0];
@@ -127,8 +119,15 @@ export function ReadingTrainerView({
 
   const generateFresh = () => {
     const target: JlptLevel = level === 'all' ? recommendedLevel : level;
-    setGeneratedPassage(generateJapaneseReading(target, Date.now() + genSeed));
-    setGenSeed((s) => s + 1);
+    let seed = genSeed + 1;
+    let fresh = generateJapaneseReading(target, seed);
+    // Never show the same text twice in a row.
+    while (fresh.textJp === passage.textJp) {
+      seed += 1;
+      fresh = generateJapaneseReading(target, seed);
+    }
+    setGeneratedPassage(fresh);
+    setGenSeed(seed);
     setStep('read');
     setAnswers({});
     setShowGlossary(false);
@@ -259,7 +258,7 @@ export function ReadingTrainerView({
           <div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
               <span className={`badge ${passage.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{passage.level}</span>
-              <span className="badge" style={fitBadgeStyle(fit.tier)}>{fit.labelDe}</span>
+              <span className={`badge badge-${fit.tier}`}>{fit.labelDe}</span>
               <span className="muted" style={{ fontSize: '0.78rem' }}>{passage.genreDe}</span>
               {saved?.passed && (
                 <span className="badge badge-mastered">
@@ -425,7 +424,7 @@ export function ReadingTrainerView({
                                 ? isRightChoice
                                   ? 'var(--matcha-soft, rgba(22,163,74,0.14))'
                                   : isPicked
-                                    ? 'rgba(220,38,38,0.12)'
+                                    ? 'var(--accent-soft)'
                                     : undefined
                                 : undefined,
                             }}
@@ -459,7 +458,7 @@ export function ReadingTrainerView({
                   background:
                     pct >= 66
                       ? 'var(--matcha-soft, rgba(22,163,74,0.12))'
-                      : 'rgba(220,38,38,0.1)',
+                      : 'var(--accent-soft)',
                   display: 'grid',
                   gap: 10,
                 }}

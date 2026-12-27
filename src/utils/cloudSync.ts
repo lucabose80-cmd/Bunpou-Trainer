@@ -13,6 +13,29 @@ export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
 
 let cloudTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPayload: { uid: string; state: UserState } | null = null;
+/** Content last seen on the server; pushing it again would only echo back through the listener. */
+let lastRemoteContent: { uid: string; key: string } | null = null;
+
+function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+    const rec = v as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(rec).sort().map((k) => [k, rec[k]]));
+  }) ?? '';
+}
+
+/** Compares learning content only: ignores `updatedAt`, key order and the order of set-like lists. */
+export function cloudContentKey(payload: Partial<UserState>): string {
+  const { updatedAt: _updatedAt, ...content } = payload;
+  const sorted = (list?: string[]) => (Array.isArray(list) ? [...list].sort() : []);
+  return stableStringify({
+    ...content,
+    completedStaticIds: sorted(payload.completedStaticIds),
+    seenIntroIds: sorted(payload.seenIntroIds),
+    passedChecks: sorted(payload.passedChecks),
+    history: trimHistory(payload.history ?? {}),
+  });
+}
 
 function trimHistory(
   history: Record<string, HistoryDayStats>,
@@ -48,6 +71,21 @@ export function buildBunpouCloudPayload(state: UserState) {
   };
 }
 
+/** The streak belongs to its last active day, so an expired one must not survive the merge. */
+function mergeStreak(
+  local: UserState,
+  remote: Partial<UserState>,
+): Pick<UserState, 'streakDays' | 'lastActiveDate'> {
+  const l = { streakDays: local.streakDays ?? 0, lastActiveDate: local.lastActiveDate ?? null };
+  const r = { streakDays: remote.streakDays ?? 0, lastActiveDate: remote.lastActiveDate ?? null };
+  const lDate = l.lastActiveDate ?? '';
+  const rDate = r.lastActiveDate ?? '';
+  if (rDate > lDate) return r;
+  if (rDate < lDate) return l;
+  return { ...l, streakDays: Math.max(l.streakDays, r.streakDays) };
+}
+
+/** Returns the same `local` reference when the remote state adds nothing new. */
 export function mergeUserStateWithRemote(
   local: UserState,
   remote: Partial<UserState>,
@@ -80,11 +118,16 @@ export function mergeUserStateWithRemote(
       }
       const lTime = l.lastSeenAt ?? '';
       const rTime = r.lastSeenAt ?? '';
+      if (rTime !== lTime) {
+        // The later action wins, so a word marked as unknown again stays unknown.
+        mergedVocab[id] = rTime > lTime ? r : l;
+        continue;
+      }
       mergedVocab[id] = {
         exposures: Math.max(l.exposures ?? 0, r.exposures ?? 0),
         lookups: Math.max(l.lookups ?? 0, r.lookups ?? 0),
         known: Boolean(l.known || r.known),
-        lastSeenAt: rTime > lTime ? r.lastSeenAt : l.lastSeenAt,
+        lastSeenAt: l.lastSeenAt,
       };
     }
   }
@@ -132,16 +175,13 @@ export function mergeUserStateWithRemote(
         answered: Math.max(local.todayStats.answered, remote.todayStats?.answered ?? 0),
         correct: Math.max(local.todayStats.correct, remote.todayStats?.correct ?? 0),
       }
-    : local.todayStats;
+    : remote.todayStats && remote.todayStats.date > local.todayStats.date
+      ? remote.todayStats
+      : local.todayStats;
 
   const completedSet = new Set<string>([
     ...(local.completedStaticIds ?? []),
     ...(Array.isArray(remote.completedStaticIds) ? remote.completedStaticIds : []),
-  ]);
-
-  const recentSet = new Set<string>([
-    ...(local.recentExerciseIds ?? []),
-    ...(Array.isArray(remote.recentExerciseIds) ? remote.recentExerciseIds : []),
   ]);
 
   const seenSet = new Set<string>([
@@ -160,15 +200,17 @@ export function mergeUserStateWithRemote(
   const remoteUpdated = typeof remote.updatedAt === 'string' ? remote.updatedAt : '';
   const remoteIsNewer = remoteUpdated > localUpdated;
 
-  return {
+  const merged: UserState = {
     ...local,
     progress: mergedProgress,
     vocabKnowledge: mergedVocab,
     completedStaticIds: Array.from(completedSet),
-    recentExerciseIds: Array.from(recentSet).slice(-40),
+    recentExerciseIds:
+      remoteIsNewer && Array.isArray(remote.recentExerciseIds)
+        ? remote.recentExerciseIds
+        : local.recentExerciseIds,
     seenIntroIds: Array.from(seenSet),
-    streakDays: Math.max(local.streakDays ?? 0, remote.streakDays ?? 0),
-    lastActiveDate: local.lastActiveDate ?? remote.lastActiveDate ?? null,
+    ...mergeStreak(local, remote),
     todayStats: mergedToday,
     history: trimHistory(mergedHistory),
     totalAnswered: Math.max(local.totalAnswered ?? 0, remote.totalAnswered ?? 0),
@@ -176,11 +218,12 @@ export function mergeUserStateWithRemote(
     passedChecks: Array.from(passedSet),
     readingProgress: mergedReading,
     settings:
-      remoteIsNewer && remote.settings
+      remoteUpdated >= localUpdated && remote.settings
         ? { ...local.settings, ...remote.settings }
         : local.settings,
     updatedAt: remoteIsNewer ? remoteUpdated : local.updatedAt,
   };
+  return stableStringify(merged) === stableStringify(local) ? local : merged;
 }
 
 export function subscribeCloudState(
@@ -192,9 +235,11 @@ export function subscribeCloudState(
   return onSnapshot(
     ref,
     (snap) => {
-      onStatus?.('synced');
+      if (!snap.metadata.hasPendingWrites) onStatus?.('synced');
       if (snap.exists()) {
-        onRemote(snap.data() as Partial<UserState>);
+        const remote = snap.data() as Partial<UserState>;
+        lastRemoteContent = { uid, key: cloudContentKey(remote) };
+        onRemote(remote);
       }
     },
     (err) => {
@@ -232,8 +277,18 @@ export function scheduleCloudStatePush(
     onStatus?.('local');
     return;
   }
-  pendingPayload = { uid, state };
   if (cloudTimer) clearTimeout(cloudTimer);
+  cloudTimer = null;
+  if (
+    lastRemoteContent?.uid === uid &&
+    lastRemoteContent.key === cloudContentKey(buildBunpouCloudPayload(state))
+  ) {
+    // Only reset the status of a push that was just cancelled, never of one still in flight.
+    if (pendingPayload) onStatus?.('synced');
+    pendingPayload = null;
+    return;
+  }
+  pendingPayload = { uid, state };
   onStatus?.('syncing');
   cloudTimer = setTimeout(() => {
     const job = pendingPayload;
@@ -257,4 +312,20 @@ export function flushCloudStatePush(
   }
   pendingPayload = null;
   void pushNow(uid, state, onStatus);
+}
+
+/** Replaces the cloud copy completely; a merging write would bring the deleted progress back. */
+export async function overwriteCloudState(
+  uid: string,
+  state: UserState,
+  onStatus?: (status: CloudSyncStatus) => void,
+): Promise<void> {
+  try {
+    onStatus?.('syncing');
+    await setDoc(doc(db, 'users', uid, 'apps', 'bunpou-trainer'), buildBunpouCloudPayload(state));
+    onStatus?.('synced');
+  } catch (err) {
+    console.warn('Cloud reset deferred/offline:', err);
+    onStatus?.('offline');
+  }
 }

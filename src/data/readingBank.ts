@@ -100,11 +100,11 @@ export const READING_BANK: ReadingPassage[] = [
     title: '東京[とうきょう]への電車[でんしゃ]',
     genreDe: 'Unterwegs',
     textJp:
-      '日曜日[にちようび]の午前[ごぜん]、新幹線[しんかんせん]で東京[とうきょう]へ行[い]きました。電車[でんしゃ]は早[はや]くて、とてもきれいでした。駅[えき]で友[とも]だちに会[あ]いました。',
+      '日曜日[にちようび]の午前[ごぜん]、新幹線[しんかんせん]で東京[とうきょう]へ行[い]きました。電車[でんしゃ]は速[はや]くて、とてもきれいでした。駅[えき]で友[とも]だちに会[あ]いました。',
     summaryDe: 'Mit dem Shinkansen am Sonntagmorgen nach Tokio.',
     glossary: [
       { jp: '新幹線', reading: 'しんかんせん', de: 'Shinkansen (Schnellzug)' },
-      { jp: '早い', reading: 'はやい', de: 'schnell' },
+      { jp: '速い', reading: 'はやい', de: 'schnell' },
       { jp: '会いました', reading: 'あいました', de: 'hat getroffen' },
     ],
     questions: [

@@ -48,7 +48,7 @@ export function LibraryView({ state, showFurigana, onSelectGrammar }: LibraryVie
       <input
         type="search"
         className="search-input"
-        placeholder="Suche nach Struktur, Bedeutung oder Lesung …"
+        placeholder="Struktur, Bedeutung, Lesung …"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Grammatik durchsuchen"
@@ -61,7 +61,7 @@ export function LibraryView({ state, showFurigana, onSelectGrammar }: LibraryVie
           <section key={cat.id} className="stack" style={{ gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <h2>{cat.labelDe}</h2>
-              <span className="cat-jp">{cat.labelJp}</span>
+              <span className="cat-jp"><RubyText text={cat.labelJp} showFurigana={showFurigana} interactive={false} /></span>
             </div>
             <div className="grammar-list">
               {items.map((gp) => {

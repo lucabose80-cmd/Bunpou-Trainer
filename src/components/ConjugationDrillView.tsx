@@ -9,7 +9,7 @@ import {
 import { GrammarProgress, JlptLevel } from '../types/grammar';
 import { getRecommendedJlptLevel } from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
-import { conjugateAdj, conjugateVerb } from '../utils/japaneseConjugator';
+import { ConjugatedSurface, conjugateAdj, conjugateVerb } from '../utils/japaneseConjugator';
 import { SpeakButton } from './SpeakButton';
 
 interface ConjugationDrillViewProps {
@@ -33,20 +33,43 @@ interface DrillQuestion {
   level: JlptLevel;
 }
 
-function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQuestion {
-  const useVerb = seed % 3 !== 2;
-  if (useVerb) {
+function mix(seed: number, salt: number): number {
+  let h = Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(salt, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 15), 0xc2b2ae35);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+
+/** Three different wrong forms in varying selection, so the answer never stands out. */
+function pickDistractors(
+  correct: ConjugatedSurface,
+  candidates: ConjugatedSurface[],
+  seed: number,
+): ConjugatedSurface[] {
+  const byDict = new Map<string, ConjugatedSurface>();
+  for (const c of candidates) {
+    if (c.dict !== correct.dict) byDict.set(c.dict, c);
+  }
+  return Array.from(byDict.values())
+    .map((c, i) => ({ c, order: mix(seed, i + 11) }))
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 3)
+    .map(({ c }) => c);
+}
+
+export function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQuestion {
+  // Two verbs, then one adjective. Each kind walks through its own list so no word is left out.
+  const round = Math.floor(seed / 3);
+  const step = seed % 3;
+  if (step !== 2) {
     const verbs = level === 'all' ? CONJUGATION_VERBS : CONJUGATION_VERBS.filter((v) => v.level === level);
     const forms = level === 'N5' ? VERB_FORM_LABELS.filter((f) => f.level === 'N5') : VERB_FORM_LABELS;
-    const v = verbs[seed % verbs.length] ?? CONJUGATION_VERBS[0];
-    const f = forms[(seed * 7 + 3) % forms.length] ?? VERB_FORM_LABELS[0];
+    const v = verbs[(round * 2 + step) % verbs.length];
+    const f = forms[mix(seed, 1) % forms.length];
     const correct = conjugateVerb(v, f.form);
-    const distractors = forms
-      .filter((other) => other.form !== f.form)
-      .map((other) => conjugateVerb(v, other.form))
-      .filter((c) => c.dict !== correct.dict)
-      .slice(0, 3);
-    const options = [correct, ...distractors].sort((a, b) => a.kana.localeCompare(b.kana));
+    const options = [
+      correct,
+      ...pickDistractors(correct, forms.map((o) => conjugateVerb(v, o.form)), seed),
+    ].sort((a, b) => a.kana.localeCompare(b.kana));
     return {
       baseDict: v.dict,
       baseKana: v.kana,
@@ -62,15 +85,14 @@ function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQuestion {
 
   const adjs = level === 'all' ? CONJUGATION_ADJS : CONJUGATION_ADJS.filter((a) => a.level === level);
   const forms = level === 'N5' ? ADJ_FORM_LABELS.filter((f) => f.level === 'N5') : ADJ_FORM_LABELS;
-  const a = adjs[seed % adjs.length] ?? CONJUGATION_ADJS[0];
-  const f = forms[(seed * 5 + 1) % forms.length] ?? ADJ_FORM_LABELS[0];
+  const a = adjs[round % adjs.length];
+  const f = forms[mix(seed, 2) % forms.length];
   const correct = conjugateAdj(a, f.form);
-  const distractors = forms
-    .filter((other) => other.form !== f.form)
-    .map((other) => conjugateAdj(a, other.form))
-    .filter((c) => c.dict !== correct.dict)
-    .slice(0, 3);
-  const options = [correct, ...distractors].sort((x, y) => x.kana.localeCompare(y.kana));
+  // N5 asks only two adjective forms, so the wrong choices come from all of them.
+  const options = [
+    correct,
+    ...pickDistractors(correct, ADJ_FORM_LABELS.map((o) => conjugateAdj(a, o.form)), seed),
+  ].sort((x, y) => x.kana.localeCompare(y.kana));
   return {
     baseDict: a.dict,
     baseKana: a.kana,
@@ -93,7 +115,7 @@ export function ConjugationDrillView({
   onVocabLookup,
 }: ConjugationDrillViewProps) {
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
-  const [seed, setSeed] = useState(0);
+  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 10_000));
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
 
@@ -151,8 +173,7 @@ export function ConjugationDrillView({
           <span className="badge badge-type">{q.kindLabel}</span>
           {level === 'all' && recommendedLevel === 'N5' && (
             <span
-              className="badge"
-              style={{ background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' }}
+              className="badge badge-fit"
             >
               Passt gut · N5
             </span>
@@ -192,7 +213,8 @@ export function ConjugationDrillView({
                   padding: '12px 14px',
                   display: 'grid',
                   gap: 2,
-                  textAlign: 'left',
+                  justifyItems: 'center',
+                  textAlign: 'center',
                   borderColor: picked
                     ? isRight
                       ? 'var(--matcha, #16a34a)'
@@ -204,7 +226,7 @@ export function ConjugationDrillView({
                     ? isRight
                       ? 'var(--matcha-soft, rgba(22,163,74,0.14))'
                       : isPicked
-                        ? 'rgba(220,38,38,0.12)'
+                        ? 'var(--accent-soft)'
                         : undefined
                     : undefined,
                 }}

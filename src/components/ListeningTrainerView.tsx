@@ -32,16 +32,6 @@ interface ListeningTrainerViewProps {
 
 const FIT_ORDER: Record<TextFitTier, number> = { fit: 0, stretch: 1, hard: 2 };
 
-function fitBadgeStyle(tier: TextFitTier): React.CSSProperties {
-  if (tier === 'fit') {
-    return { background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' };
-  }
-  if (tier === 'stretch') {
-    return { background: 'rgba(217, 119, 6, 0.14)', color: '#b45309' };
-  }
-  return { background: 'rgba(220, 38, 38, 0.12)', color: '#b91c1c' };
-}
-
 export function ListeningTrainerView({
   defaultLevel,
   showFurigana,
@@ -57,7 +47,7 @@ export function ListeningTrainerView({
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [generatedItem, setGeneratedItem] = useState<ListeningExercise | null>(null);
-  const [genSeed, setGenSeed] = useState(1);
+  const [genSeed, setGenSeed] = useState(() => Date.now());
   const [picked, setPicked] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
   const lookedUpRef = useRef<Set<string>>(new Set());
@@ -80,7 +70,9 @@ export function ListeningTrainerView({
       }))
       .sort((a, b) => a.rank - b.rank || a.idx - b.idx)
       .map((entry) => entry.i);
-  }, [level, vocabKnowledge, grammarProgress]);
+    // Answers change the ranking inputs. Re-sorting then would swap the item on screen,
+    // so the order is fixed until the level changes.
+  }, [level]);
 
   const currentIdx = Math.max(0, pool.findIndex((i) => i.id === selectedId));
   const item = generatedItem ?? pool[currentIdx] ?? pool[0];
@@ -114,8 +106,15 @@ export function ListeningTrainerView({
 
   const generateFresh = () => {
     const target: JlptLevel = level === 'all' ? recommendedLevel : level;
-    setGeneratedItem(generateJapaneseListening(target, Date.now() + genSeed));
-    setGenSeed((s) => s + 1);
+    let seed = genSeed + 1;
+    let fresh = generateJapaneseListening(target, seed);
+    // Never show the same text twice in a row.
+    while (fresh.transcriptRuby === item.transcriptRuby) {
+      seed += 1;
+      fresh = generateJapaneseListening(target, seed);
+    }
+    setGeneratedItem(fresh);
+    setGenSeed(seed);
     setPicked(null);
     setShowTranscript(false);
     lookedUpRef.current.clear();
@@ -212,7 +211,7 @@ export function ListeningTrainerView({
           <div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
               <span className={`badge ${item.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{item.level}</span>
-              <span className="badge" style={fitBadgeStyle(fit.tier)}>{fit.labelDe}</span>
+              <span className={`badge badge-${fit.tier}`}>{fit.labelDe}</span>
               <span className="muted" style={{ fontSize: '0.78rem' }}>{item.situationDe}</span>
               {isDone && (
                 <span className="badge badge-mastered">
@@ -295,7 +294,7 @@ export function ListeningTrainerView({
                     ? isRight
                       ? 'var(--matcha-soft, rgba(22,163,74,0.14))'
                       : isPicked
-                        ? 'rgba(220,38,38,0.12)'
+                        ? 'var(--accent-soft)'
                         : undefined
                     : undefined,
                 }}

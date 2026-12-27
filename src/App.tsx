@@ -7,7 +7,7 @@ import {
   signInWithEmailAndPassword,
   User,
 } from 'firebase/auth';
-import { BookOpen, BookText, Cloud, Home, Languages, Settings } from 'lucide-react';
+import { BookOpen, BookText, Cloud, CloudOff, CloudUpload, Home, Languages, Settings } from 'lucide-react';
 import { GrammarDetailDialog } from './components/GrammarDetailDialog';
 import { HomeView } from './components/HomeView';
 import { KnownKanjiContext } from './components/JapaneseText';
@@ -23,6 +23,7 @@ import {
   AppSettings,
   Exercise,
   GrammarPoint,
+  GrammarProgress,
   SessionConfig,
   UserState,
 } from './types/grammar';
@@ -30,6 +31,7 @@ import { ApkUpdateInfo, checkForApkUpdate } from './utils/apkUpdateCheck';
 import {
   CloudSyncStatus,
   flushCloudStatePush,
+  overwriteCloudState,
   mergeUserStateWithRemote,
   scheduleCloudStatePush,
   subscribeCloudState,
@@ -67,7 +69,12 @@ import {
   notifyNativeAppResumed,
   OtaCheckResult,
 } from './utils/nativeUpdater';
-import { buildSession, recordExerciseResult } from './utils/sessionEngine';
+import {
+  buildSession,
+  overrideResultAsCorrect,
+  recordExerciseResult,
+  recordPracticeAnswer,
+} from './utils/sessionEngine';
 import {
   exportUserStateJson,
   importUserStateJson,
@@ -83,12 +90,26 @@ import {
   setVocabKnownManual,
 } from './utils/vocabKnowledge';
 
+const CLOUD_STATUS_LABELS: Record<CloudSyncStatus, string> = {
+  local: 'Lokal',
+  syncing: 'Speichert',
+  synced: 'Aktuell',
+  offline: 'Offline',
+};
+
+const CLOUD_STATUS_ICONS: Record<CloudSyncStatus, typeof Cloud> = {
+  local: Cloud,
+  syncing: CloudUpload,
+  synced: Cloud,
+  offline: CloudOff,
+};
+
 type Tab = 'home' | 'practice' | 'library' | 'vocab';
 
 export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
   const [tab, setTab] = useState<Tab>('home');
-  const [activeSession, setActiveSession] = useState<{ config: SessionConfig; exercises: Exercise[] } | null>(null);
+  const [activeSession, setActiveSession] = useState<{ id: number; config: SessionConfig; exercises: Exercise[] } | null>(null);
   const [selectedGrammar, setSelectedGrammar] = useState<GrammarPoint | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [otaUpdate, setOtaUpdate] = useState<OtaCheckResult | null>(null);
@@ -101,6 +122,11 @@ export function App() {
   const userRef = useRef<User | null>(user);
   stateRef.current = state;
   userRef.current = user;
+
+  // A new view starts at its top, not at the scroll position of the previous one.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab, activeSession?.id]);
 
   useEffect(() => {
     if (!user?.uid) return undefined;
@@ -175,7 +201,10 @@ export function App() {
         unsubCloud = subscribeCloudState(
           nextUser.uid,
           (remote) => {
-            setState((prev) => mergeUserStateWithRemote(prev, remote));
+            setState((prev) => {
+              const merged = mergeUserStateWithRemote(prev, remote);
+              return merged === prev ? prev : normalizeRollover(merged);
+            });
           },
           setCloudStatus,
         );
@@ -183,10 +212,10 @@ export function App() {
           setKnownKanjiCache(cache);
         });
         unsubVocab = subscribeKnownVocab(nextUser.uid, (payload) => {
-          setState((prev) => ({
-            ...prev,
-            vocabKnowledge: mergeRemoteKnownVocab(prev.vocabKnowledge, payload),
-          }));
+          setState((prev) => {
+            const vocabKnowledge = mergeRemoteKnownVocab(prev.vocabKnowledge, payload);
+            return vocabKnowledge === prev.vocabKnowledge ? prev : { ...prev, vocabKnowledge };
+          });
         });
         void ensureDailySyncCode(nextUser.uid)
           .then((code) => setDailySyncCode(code))
@@ -310,6 +339,7 @@ export function App() {
     setState((prev) => ({
       ...prev,
       settings: { ...prev.settings, ...patch },
+      updatedAt: new Date().toISOString(),
     }));
   }, []);
 
@@ -321,7 +351,7 @@ export function App() {
         state.recentExerciseIds,
         state.completedStaticIds,
       );
-      setActiveSession({ config, exercises });
+      setActiveSession({ id: Date.now(), config, exercises });
     },
     [state.progress, state.recentExerciseIds, state.completedStaticIds],
   );
@@ -329,6 +359,13 @@ export function App() {
   const handleExerciseResult = useCallback(
     (grammarId: string, exerciseId: string, isCorrect: boolean) => {
       setState((prev) => recordExerciseResult(prev, grammarId, exerciseId, isCorrect));
+    },
+    [],
+  );
+
+  const handleOverrideCorrect = useCallback(
+    (grammarId: string, before: GrammarProgress) => {
+      setState((prev) => overrideResultAsCorrect(prev, grammarId, before));
     },
     [],
   );
@@ -401,23 +438,7 @@ export function App() {
   }, []);
 
   const handlePracticeAnswer = useCallback((ok: boolean) => {
-    setState((prev) => {
-      const today = getTodayKey();
-      const prevToday = prev.todayStats.date === today ? prev.todayStats : { date: today, answered: 0, correct: 0 };
-      const prevHist = prev.history?.[today] ?? { answered: 0, correct: 0 };
-      return {
-        ...prev,
-        todayStats: { date: today, answered: prevToday.answered + 1, correct: prevToday.correct + (ok ? 1 : 0) },
-        history: {
-          ...(prev.history ?? {}),
-          [today]: { answered: prevHist.answered + 1, correct: prevHist.correct + (ok ? 1 : 0) },
-        },
-        lastActiveDate: today,
-        totalAnswered: prev.totalAnswered + 1,
-        totalCorrect: prev.totalCorrect + (ok ? 1 : 0),
-        updatedAt: new Date().toISOString(),
-      };
-    });
+    setState((prev) => recordPracticeAnswer(prev, ok));
   }, []);
 
   const knownVocabCount = useMemo(
@@ -443,6 +464,8 @@ export function App() {
       handleToggleVocabKnown,
     ],
   );
+
+  const CloudStatusIcon = CLOUD_STATUS_ICONS[cloudStatus];
 
   return (
     <KnownKanjiContext.Provider value={kanjiCtx}>
@@ -503,24 +526,17 @@ export function App() {
             </button>
           </nav>
 
-          <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="header-actions">
             <button
               type="button"
-              className="sync-pill"
-              style={{ border: 'none', cursor: 'pointer', fontSize: '0.72rem' }}
+              className="sync-pill header-sync"
+              data-status={cloudStatus}
               onClick={() => setSettingsOpen(true)}
-              title="Cloud-Sync-Status"
+              title={`Cloud-Sync: ${CLOUD_STATUS_LABELS[cloudStatus]}`}
+              aria-label={`Cloud-Sync: ${CLOUD_STATUS_LABELS[cloudStatus]}`}
             >
-              <Cloud size={12} />
-              <span>
-                {cloudStatus === 'synced'
-                  ? 'Aktuell'
-                  : cloudStatus === 'syncing'
-                    ? 'Speichert…'
-                    : cloudStatus === 'offline'
-                      ? 'Offline'
-                      : 'Lokal'}
-              </span>
+              <CloudStatusIcon size={15} />
+              <span className="header-sync-label">{CLOUD_STATUS_LABELS[cloudStatus]}</span>
             </button>
             <button
               type="button"
@@ -528,8 +544,10 @@ export function App() {
               aria-pressed={forceRevealAll}
               onClick={() => setForceRevealAll((v) => !v)}
               title="Alle Furigana kurz einblenden"
+              aria-label="Alle Furigana einblenden"
             >
-              あ {forceRevealAll ? 'Alle an' : 'Furigana'}
+              <span aria-hidden="true">あ</span>
+              <span className="pill-toggle-label">Furigana</span>
             </button>
             <button
               type="button"
@@ -555,6 +573,7 @@ export function App() {
 
           {activeSession ? (
             <SessionView
+              key={activeSession.id}
               exercises={activeSession.exercises}
               progressMap={state.progress}
               seenIntroIds={state.seenIntroIds}
@@ -577,6 +596,7 @@ export function App() {
                 triggerHaptic(ok ? 'success' : 'error', state.settings.hapticsEnabled);
                 handleExerciseResult(grammarId, exerciseId, ok);
               }}
+              onOverrideCorrect={handleOverrideCorrect}
               onOpenGrammar={setSelectedGrammar}
               onExit={() => setActiveSession(null)}
               onRestart={() => startSession(activeSession.config)}
@@ -650,6 +670,8 @@ export function App() {
               hapticsEnabled={state.settings.hapticsEnabled}
               onRecordAnswer={handlePracticeAnswer}
               onCompletePassage={(passageId, score, total) => {
+                // Generated texts have a one-time id; storing each would grow the synced state forever.
+                if (passageId.startsWith('gen-')) return;
                 setState((prev) => {
                   const existing = prev.readingProgress?.[passageId];
                   const bestScore = Math.max(existing?.bestScore ?? 0, score);
@@ -665,6 +687,7 @@ export function App() {
                 });
               }}
               onCompleteListening={(key, ok) => {
+                if (key.startsWith('listen:gen-')) return;
                 setState((prev) => {
                   const existing = prev.readingProgress?.[key];
                   const bestScore = Math.max(existing?.bestScore ?? 0, ok ? 1 : 0);
@@ -760,7 +783,9 @@ export function App() {
           onImportBackup={handleImportBackup}
           onResetProgress={() => {
             if (window.confirm('Gesamten Lernfortschritt wirklich zurücksetzen?')) {
-              setState(resetUserState());
+              const fresh = resetUserState();
+              setState(fresh);
+              if (user) void overwriteCloudState(user.uid, fresh, setCloudStatus);
               setSettingsOpen(false);
             }
           }}

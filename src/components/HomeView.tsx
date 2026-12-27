@@ -3,6 +3,7 @@ import { GrammarCategoryId, JlptLevel, UserState } from '../types/grammar';
 import { getDueCount, isGrammarWeak } from '../utils/sessionEngine';
 import { getTodayKey } from '../utils/storage';
 import { CheckCircle2, Flame, Play, Sparkles, Target, Zap } from 'lucide-react';
+import { RubyText } from './RubyText';
 import { WeeklySummaryStrip } from './WeeklySummaryStrip';
 
 interface HomeViewProps {
@@ -137,9 +138,9 @@ export function HomeView({
         <div className="cat-grid">
           {GRAMMAR_CATEGORIES.map((cat) => (
             <button key={cat.id} type="button" className="cat-card" onClick={() => onStartCategory(cat.id)}>
-              <span className="cat-jp">{cat.labelJp}</span>
+              <span className="cat-jp"><RubyText text={cat.labelJp} showFurigana={state.settings.furiganaEnabled} interactive={false} /></span>
               <strong>{cat.labelDe}</strong>
-              <span className="muted" style={{ fontSize: '0.78rem' }}>{cat.descriptionDe}</span>
+              <span className="muted" style={{ fontSize: '0.78rem' }}><RubyText text={cat.descriptionDe} className="jp-prose" showFurigana={state.settings.furiganaEnabled} interactive={false} /></span>
             </button>
           ))}
         </div>

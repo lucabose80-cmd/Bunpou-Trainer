@@ -4,6 +4,8 @@ import { VocabHint } from '../types/grammar';
 import { parseRuby, rubyToKana, stripRuby } from './rubyParser';
 
 const KANJI = /[\u4e00-\u9faf々]/;
+/** Grammar patterns that also stand in the word lists; as a hint they would give the answer away. */
+const GRAMMAR_WORDS = new Set(['つもり', 'ください', 'なさる', 'くださる', 'いただく', 'みたい', 'そうだ', 'ようだ', 'できる', 'ばかり']);
 /** Endings that change when a verb or an い-adjective is conjugated. */
 const INFLECTED = /[うくぐすつぬぶむるい]$/;
 
@@ -29,7 +31,7 @@ function toEntry(item: { jp: string; reading: string; de: string }): Entry {
 const ENTRIES: Entry[] = [...GENERATOR_EXTRA_VOCAB, ...VOCAB_DICTIONARY]
   .map(toEntry)
   // Short kana words match by accident inside other words.
-  .filter((e) => (KANJI.test(e.jp) ? !/^[お]?$/.test(e.stem) : e.jp.length >= 3))
+  .filter((e) => !GRAMMAR_WORDS.has(e.jp) && (KANJI.test(e.jp) ? !/^[お]?$/.test(e.stem) : e.jp.length >= 3))
   .sort((a, b) => b.stem.length - a.stem.length || a.jp.length - b.jp.length);
 
 export interface WordMeaning {

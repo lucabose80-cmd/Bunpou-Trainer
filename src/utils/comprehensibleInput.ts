@@ -38,7 +38,8 @@ export function assessJapaneseTextFit(
       totalWords: keys.length,
     };
   }
-  if (unknownCount <= 3) {
+  // Long texts may hold more new words than short ones before they get hard.
+  if (unknownCount <= Math.max(3, keys.length * 0.15)) {
     return {
       tier: 'fit',
       labelDe: 'Passt gut',
@@ -46,7 +47,7 @@ export function assessJapaneseTextFit(
       totalWords: keys.length,
     };
   }
-  if (unknownCount <= 6) {
+  if (unknownCount <= Math.max(6, keys.length * 0.35)) {
     return {
       tier: 'stretch',
       labelDe: 'Leicht fordernd',

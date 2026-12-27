@@ -150,7 +150,7 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
       questionDe: 'Was soll der Gast wenn möglich mitbringen?',
       choices,
       answer: it.de,
-      explanationDe: `「${it.ruby}だけお願いします」 = bitte nur ${it.de.toLowerCase()}.`,
+      explanationDe: `「${it.ruby}だけお願[ねが]いします」 = bitte nur ${it.de.toLowerCase()}.`,
     };
   }
 
@@ -215,21 +215,21 @@ export function generateJapaneseReading(level: JlptLevel, seed: number): Reading
           questionDe: 'Um wie viel Uhr steht die Person auf?',
           choices: wakes.map((x) => x.de),
           answer: w.de,
-          explanationDe: `Im Text steht: 「${w.jp}に起きます」 (${w.de}).`,
+          explanationDe: `Im Text steht: 「${w.jp}に起[お]きます」 (${w.de}).`,
         },
         {
           id: `grq-b-${s}`,
           questionDe: 'Was trinkt sie zum Frühstück?',
           choices: drinks.map((x) => x.de),
           answer: d.de,
-          explanationDe: `„${d.jp}を飲みます“ = trinkt ${d.de}.`,
+          explanationDe: `„${d.jp}を飲[の]みます“ = trinkt ${d.de}.`,
         },
         {
           id: `grq-c-${s}`,
           questionDe: 'Wie fährt sie zur Schule?',
           choices: vehicles.map((x) => x.de),
           answer: v.de,
-          explanationDe: `„${v.jp}で学校へ行きます“ = ${v.de}.`,
+          explanationDe: `„${v.jp}で学校[がっこう]へ行[い]きます“ = ${v.de}.`,
         },
       ],
     };
@@ -272,7 +272,7 @@ export function generateJapaneseReading(level: JlptLevel, seed: number): Reading
         questionDe: 'Wohin geht die Reise?',
         choices: cities.map((x) => x.de),
         answer: c.de,
-        explanationDe: `„${c.jp}へ旅行するつもりです“ (${c.de}).`,
+        explanationDe: `„${c.jp}へ旅行[りょこう]するつもりです“ (${c.de}).`,
       },
       {
         id: `grq4-b-${s}`,
@@ -286,7 +286,7 @@ export function generateJapaneseReading(level: JlptLevel, seed: number): Reading
         questionDe: 'Was ist dort geplant?',
         choices: plans.map((x) => x.de),
         answer: pl.de,
-        explanationDe: `„${pl.jp}予定です“ = ${pl.de}.`,
+        explanationDe: `„${pl.jp}予定[よてい]です“ = ${pl.de}.`,
       },
     ],
   };

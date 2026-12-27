@@ -683,7 +683,7 @@ export function App() {
               onVocabLookup={handleVocabLookup}
             />
           ) : tab === 'library' ? (
-            <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
+            <LibraryView state={state} showFurigana={state.settings.furiganaEnabled} onSelectGrammar={setSelectedGrammar} />
           ) : (
             <VocabView
               vocabKnowledge={state.vocabKnowledge}

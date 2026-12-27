@@ -25,7 +25,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Um wie viel Uhr treffen sie sich?',
     choices: ['15:00 Uhr', '15:30 Uhr', '16:00 Uhr'],
     answer: '15:30 Uhr',
-    explanationDe: 'Sie einigen sich auf 「三時半 (さんじはん)」 = 15:30 Uhr.',
+    explanationDe: 'Sie einigen sich auf 「三時半[さんじはん]」 = 15:30 Uhr.',
   },
   {
     id: 'l-n5-2',
@@ -37,7 +37,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Wie viel kostet alles zusammen?',
     choices: ['300 Yen', '500 Yen', '600 Yen'],
     answer: '500 Yen',
-    explanationDe: '「全部で五百円になります」 = insgesamt 500 Yen.',
+    explanationDe: '「全部[ぜんぶ]で五百円[ごひゃくえん]になります」 = insgesamt 500 Yen.',
   },
   {
     id: 'l-n5-3',
@@ -49,7 +49,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Welches Getränk bestellt der Gast?',
     choices: ['Heißen Kaffee', 'Kalten Tee', 'Wasser'],
     answer: 'Kalten Tee',
-    explanationDe: '「冷たいお茶 (つめたいおちゃ)」 = kalter Tee.',
+    explanationDe: '「冷[つめ]たいお茶[ちゃ]」 = kalter Tee.',
   },
   {
     id: 'l-n5-4',
@@ -61,7 +61,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Wo muss die Touristin abbiegen?',
     choices: ['Links', 'Rechts', 'Gar nicht (nur geradeaus)'],
     answer: 'Rechts',
-    explanationDe: '「右に曲がってください」 = bitte rechts abbiegen.',
+    explanationDe: '「右[みぎ]に曲[ま]がってください」 = bitte rechts abbiegen.',
   },
   {
     id: 'l-n5-5',
@@ -73,7 +73,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Wann gehen sie in den Park?',
     choices: ['Samstag', 'Sonntag', 'Montag'],
     answer: 'Sonntag',
-    explanationDe: 'Am Sonntag wird es sonnig (晴れます), also gehen sie am Sonntag.',
+    explanationDe: 'Am Sonntag wird es sonnig (晴[は]れます), also gehen sie am Sonntag.',
   },
   {
     id: 'l-n5-6',
@@ -85,7 +85,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Um wie viel Uhr fährt die Person zur Arbeit?',
     choices: ['Um 6 Uhr', 'Um 7 Uhr', 'Um 8 Uhr'],
     answer: 'Um 8 Uhr',
-    explanationDe: '「八時に電車で会社へ行きます」 = um 8 Uhr mit dem Zug.',
+    explanationDe: '「八時[はちじ]に電車[でんしゃ]で会社[かいしゃ]へ行[い]きます」 = um 8 Uhr mit dem Zug.',
   },
   {
     id: 'l-n5-7',
@@ -97,7 +97,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Was macht die ältere Schwester jeden Tag?',
     choices: ['Klavier spielen', 'Schwimmen', 'Bücher lesen'],
     answer: 'Klavier spielen',
-    explanationDe: '「毎日ピアノを弾きます」 = spielt jeden Tag Klavier.',
+    explanationDe: '「毎日[まいにち]ピアノを弾[ひ]きます」 = spielt jeden Tag Klavier.',
   },
   {
     id: 'l-n5-8',
@@ -109,7 +109,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Wie oft soll die Medizin genommen werden?',
     choices: ['1× am Tag', '2× am Tag (morgens & abends)', '3× am Tag'],
     answer: '2× am Tag (morgens & abends)',
-    explanationDe: '「一日に二回、朝と夜に」 = zweimal täglich, morgens und abends.',
+    explanationDe: '「一日[いちにち]に二回[にかい]、朝[あさ]と夜[よる]に」 = zweimal täglich, morgens und abends.',
   },
   // N4 (8)
   {
@@ -122,7 +122,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Warum hat der Zug nach Tokio Verspätung?',
     choices: ['Wegen starkem Wind', 'Wegen Schnee', 'Wegen Bauarbeiten'],
     answer: 'Wegen starkem Wind',
-    explanationDe: '「風が強いため」 = wegen starkem Wind.',
+    explanationDe: '「風[かぜ]が強[つよ]いため」 = wegen starkem Wind.',
   },
   {
     id: 'l-n4-2',
@@ -134,7 +134,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Wie lange dauert die Schicht am Samstag?',
     choices: ['3 Stunden', '5 Stunden (13–18 Uhr)', '8 Stunden'],
     answer: '5 Stunden (13–18 Uhr)',
-    explanationDe: '「午後一時から六時まで」 = 13:00 bis 18:00 Uhr (5 Stunden).',
+    explanationDe: '「午後一時[ごごいちじ]から六時[ろくじ]まで」 = 13:00 bis 18:00 Uhr (5 Stunden).',
   },
   {
     id: 'l-n4-3',
@@ -146,7 +146,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Was muss noch erledigt werden?',
     choices: ['Shinkansen-Ticket kaufen', 'Hotel reservieren', 'Frei nehmen'],
     answer: 'Hotel reservieren',
-    explanationDe: '「ホテルはまだ予約していません」 = Hotel ist noch nicht reserviert.',
+    explanationDe: '「ホテルはまだ予約[よやく]していません」 = Hotel ist noch nicht reserviert.',
   },
   {
     id: 'l-n4-4',
@@ -158,7 +158,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Warum soll das Meeting später starten?',
     choices: ['Die Person kommt vielleicht zu spät', 'Der Raum ist besetzt', 'Der Chef ist krank'],
     answer: 'Die Person kommt vielleicht zu spät',
-    explanationDe: '「少し遅れるかもしれないので」 = weil sie vielleicht etwas zu spät kommt.',
+    explanationDe: '「少[すこ]し遅[おく]れるかもしれないので」 = weil sie vielleicht etwas zu spät kommt.',
   },
   {
     id: 'l-n4-5',
@@ -170,7 +170,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Was entscheidet sie sich am Ende zu kaufen?',
     choices: ['Einen blauen Schirm', 'Ein weißes Handtuch', 'Eine Tasse'],
     answer: 'Ein weißes Handtuch',
-    explanationDe: '「この白いタオルにします」 = nimmt dieses weiße Handtuch.',
+    explanationDe: '「この白[しろ]いタオルにします」 = nimmt dieses weiße Handtuch.',
   },
   {
     id: 'l-n4-6',
@@ -182,7 +182,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Was ist in der vergessenen Tasche?',
     choices: ['2 Bücher und ein roter Geldbeutel', 'Ein Laptop und ein Schirm', 'Nur Kleidung'],
     answer: '2 Bücher und ein roter Geldbeutel',
-    explanationDe: '「本が二冊と、赤い財布が入っています」.',
+    explanationDe: '「本[ほん]が二冊[にさつ]と、赤[あか]い財布[さいふ]が入[はい]っています」.',
   },
   {
     id: 'l-n4-7',
@@ -194,7 +194,7 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Was soll der Gast wenn möglich mitbringen?',
     choices: ['Salat', 'Ein Getränk', 'Dessert'],
     answer: 'Ein Getränk',
-    explanationDe: '「飲み物を一つだけお願いします」 = bitte nur ein Getränk.',
+    explanationDe: '「飲[の]み物[もの]を一[ひと]つだけお願[ねが]いします」 = bitte nur ein Getränk.',
   },
   {
     id: 'l-n4-8',
@@ -206,6 +206,6 @@ export const LISTENING_BANK: ListeningExercise[] = [
     questionDe: 'Wann soll der Patient wiederkommen?',
     choices: ['Morgen', 'In 3 Tagen', 'Nächste Woche'],
     answer: 'In 3 Tagen',
-    explanationDe: '「三日後にもう一度」 = in drei Tagen noch einmal.',
+    explanationDe: '「三日後[みっかご]にもう一度[いちど]」 = in drei Tagen noch einmal.',
   },
 ];

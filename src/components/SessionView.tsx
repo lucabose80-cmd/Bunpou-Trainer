@@ -267,7 +267,7 @@ export function SessionView({
       <div className="hint-chips">
         {visible.map((vh) => (
           <span key={vh.jp} className="vocab-chip">
-            <strong>{vh.jp}</strong> {vh.de}
+            <strong><RubyText text={vh.jp} showFurigana={showFurigana} /></strong> {vh.de}
           </span>
         ))}
         {hiddenKnown.length > 0 && !showHiddenVocab && (
@@ -291,7 +291,7 @@ export function SessionView({
         {showHiddenVocab &&
           hiddenKnown.map((vh) => (
             <span key={vh.jp} className="vocab-chip">
-              <strong>{vh.jp}</strong> {vh.de}
+              <strong><RubyText text={vh.jp} showFurigana={showFurigana} /></strong> {vh.de}
             </span>
           ))}
       </div>
@@ -417,10 +417,10 @@ export function SessionView({
             <span className="badge badge-type">Neu lernen · Erklärung</span>
           </div>
           <div>
-            <h1 style={{ marginBottom: 4 }}>{grammar.pattern}</h1>
+            <h1 style={{ marginBottom: 4 }}><RubyText text={grammar.pattern} className="jp-pattern" showFurigana={showFurigana} /></h1>
             <p className="muted" style={{ fontSize: '0.95rem', fontWeight: 600 }}>{grammar.titleDe}</p>
           </div>
-          <p style={{ lineHeight: 1.55 }}>{grammar.summaryDe}</p>
+          <p style={{ lineHeight: 1.55 }}><RubyText text={grammar.summaryDe} className="jp-prose" showFurigana={showFurigana} /></p>
           <div style={{ background: 'var(--surface-2)', padding: '10px 12px', borderRadius: 10 }}>
             <div className="eyebrow" style={{ marginBottom: 4 }}>Bildung / Struktur</div>
             <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
@@ -429,7 +429,7 @@ export function SessionView({
           </div>
           {grammar.tipDe && (
             <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
-              <strong>Merkhilfe:</strong> <RubyText text={grammar.tipDe} showFurigana={showFurigana} />
+              <strong>Merkhilfe:</strong> <RubyText text={grammar.tipDe} className="jp-prose" showFurigana={showFurigana} />
             </div>
           )}
           <div className="stack" style={{ gap: 8 }}>
@@ -522,7 +522,7 @@ export function SessionView({
         {/* Exercise Body */}
         {current.type === 'cloze' && (
           <>
-            <h2><RubyText text={current.promptDe} showFurigana={showFurigana} /></h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
             <div className="sentence-box">
               <div className="jp-large">
                 <RubyText text={current.sentenceBefore} showFurigana={showFurigana} />
@@ -545,7 +545,7 @@ export function SessionView({
 
         {current.type === 'translate' && (
           <>
-            <h2><RubyText text={current.promptDe} showFurigana={showFurigana} /></h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
             {renderVocabHints(current.vocabHints)}
             <JapaneseInput
               id={`input-${current.id}`}
@@ -589,7 +589,7 @@ export function SessionView({
 
         {current.type === 'puzzle' && (
           <>
-            <h2>{current.promptDe}</h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
             <div className="puzzle-zone" aria-label="Zusammengesetzter Satz">
               {selectedTokens.length === 0 ? (
                 <span className="muted" style={{ fontSize: '0.86rem' }}>Tippe die Bausteine in der richtigen Reihenfolge an …</span>
@@ -641,7 +641,7 @@ export function SessionView({
 
         {current.type === 'fix' && (
           <>
-            <h2>{current.promptDe}</h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
             <p className="muted">1. Tippe den falschen Teil an · 2. Schreibe die Korrektur</p>
             <div className="fix-segments">
               {current.segments.map((seg, i) => (
@@ -682,7 +682,7 @@ export function SessionView({
 
         {showHint && !feedback && (
           <div className="formation-box" style={{ fontFamily: 'var(--font-sans)' }}>
-            <strong>Tipp:</strong> {current.hint}
+            <strong>Tipp:</strong> <RubyText text={current.hint} className="jp-prose" showFurigana={showFurigana} />
           </div>
         )}
 
@@ -699,7 +699,7 @@ export function SessionView({
             <div className="feedback-answer">
               <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
             </div>
-            <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}>{feedback.explanationDe}</p>
+            <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}><RubyText text={feedback.explanationDe} className="jp-prose" showFurigana={showFurigana} /></p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
               <SpeakButton text={feedbackSpeakText} speed="normal" label="Anhören" />
               <SpeakButton text={feedbackSpeakText} speed="slow" label="Langsam" />

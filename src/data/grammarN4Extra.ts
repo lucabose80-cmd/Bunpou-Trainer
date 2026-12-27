@@ -5,7 +5,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n4-to-iu',
     level: 'N4',
     category: 'nuance',
-    pattern: '〜と言いました / 〜と言う',
+    pattern: '〜と言[い]いました / 〜と言[い]う',
     reading: 'といいました / という',
     titleDe: 'Indirekte Rede (zitieren)',
     summaryDe: 'Gibt wieder, was jemand gesagt hat — davor steht immer die einfache Grundform.',
@@ -70,7 +70,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Zu sehr / übermäßig',
     summaryDe: 'Drückt aus, dass etwas das normale Maß überschreitet („zu viel essen“, „zu teuer“).',
     formation: 'Verb-Stamm / い-Adj (ohne い) / な-Adj + すぎる',
-    tipDe: 'すぎる ist ein Ichidan-Verb: 食べすぎました, 高すぎます.',
+    tipDe: 'すぎる ist ein Ichidan-Verb: 食[た]べすぎました, 高[たか]すぎます.',
     examples: [
       { jp: '昨日[きのう]は食[た]べすぎました。', de: 'Gestern habe ich zu viel gegessen.' },
       { jp: 'この部屋[へや]は寒[さむ]すぎます。', de: 'Dieses Zimmer ist zu kalt.' },
@@ -220,7 +220,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Je mehr …, desto …',
     summaryDe: 'Drückt eine proportionale Steigerung zwischen zwei Aussagen aus.',
     formation: 'Verb/Adj (ば-Form) + Verb/Adj (Grundform) + ほど',
-    tipDe: 'Verwende zweimal dasselbe Verb oder Adjektiv: 練習すれば練習するほど.',
+    tipDe: 'Verwende zweimal dasselbe Verb oder Adjektiv: 練習[れんしゅう]すれば練習[れんしゅう]するほど.',
     examples: [
       { jp: '日本語[にほんご]は勉強[べんきょう]すればするほど面白[おもしろ]いです。', de: 'Je mehr man Japanisch lernt, desto interessanter wird es.' },
       { jp: '安[やす]ければ安[やす]いほどいいです。', de: 'Je günstiger, desto besser.' },
@@ -235,7 +235,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Absichtlicher Zustand (resultierend)',
     summaryDe: 'Zeigt an, dass jemand etwas absichtlich getan hat und das Ergebnis jetzt noch vorliegt.',
     formation: 'Transitives Verb (て-Form) + あります (Objekt oft mit が)',
-    tipDe: '窓が開いています (offen, neutral) vs. 窓が開けてあります (absichtlich geöffnet worden).',
+    tipDe: '窓[まど]が開[あ]いています (offen, neutral) vs. 窓[まど]が開[あ]けてあります (absichtlich geöffnet worden).',
     examples: [
       { jp: '窓[まど]が開[あ]けてあります。', de: 'Das Fenster wurde (absichtlich) offengelassen.' },
       { jp: '机[つくえ]の上[うえ]にメモが置[お]いてあります。', de: 'Auf dem Tisch liegt eine bereitgelegte Notiz.' },
@@ -280,7 +280,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Ob oder nicht (eingebettete Ja/Nein-Frage)',
     summaryDe: 'Bettet eine Entscheidungsfrage in einen größeren Satz ein („Ich weiß nicht, ob …“).',
     formation: 'Satz (Grundform, ohne だ) + かどうか',
-    tipDe: 'Steht oft vor 知っている, 分かる oder 確認する.',
+    tipDe: 'Steht oft vor 知[し]っている, 分[わ]かる oder 確認[かくにん]する.',
     examples: [
       { jp: '明日[あした]晴[は]れるかどうか分[わ]かりません。', de: 'Ich weiß nicht, ob es morgen sonnig wird.' },
       { jp: 'おいしいかどうか食[た]べてみます。', de: 'Ich probiere es, ob es lecker ist.' },
@@ -295,7 +295,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Eingebettete W-Frage',
     summaryDe: 'Bettet W-Fragen (wer, was, wo, wann) in Aussagen ein.',
     formation: 'Fragewort + … + Grundform (ohne だ) + か',
-    tipDe: '„Ich weiß nicht, wer kommt“ = 誰が来るか分かりません.',
+    tipDe: '„Ich weiß nicht, wer kommt“ = 誰[だれ]が来[く]るか分[わ]かりません.',
     examples: [
       { jp: '何時[なんじ]に始[はじ]まるか教[おし]えてください。', de: 'Bitte sag mir, um wie viel Uhr es beginnt.' },
       { jp: 'どこへ置[お]いたか忘[わす]れました。', de: 'Ich habe vergessen, wo ich es hingelegt habe.' },
@@ -310,7 +310,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Kausativ-Passiv (gezwungen werden)',
     summaryDe: 'Drückt aus, dass man von jemandem zu einer Handlung gezwungen oder veranlasst wurde.',
     formation: 'Person + に + Verb (させられる / 〜される)',
-    tipDe: 'Godan-Verben (außer auf す) nutzen die kurze Form: 飲まされる, 待たされる.',
+    tipDe: 'Godan-Verben (außer auf す) nutzen die kurze Form: 飲[の]まされる, 待[ま]たされる.',
     examples: [
       { jp: '母[はは]に野菜[やさい]を食[た]べさせられました。', de: 'Meine Mutter hat mich gezwungen, Gemüse zu essen.' },
       { jp: '駅[えき]で一時間[いちじかん]待[ま]たされました。', de: 'Ich musste am Bahnhof eine Stunde lang warten.' },
@@ -354,7 +354,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     reading: 'お〜になる / いらっしゃる',
     titleDe: 'Sonkeigo (Respektsprache für andere)',
     summaryDe: 'Hebt die Handlungen des Gesprächspartners oder Vorgesetzten respektvoll hervor.',
-    formation: 'お + Verb-Stamm + になります · Sonderformen: いらっしゃる, 召し上がる',
+    formation: 'お + Verb-Stamm + になります · Sonderformen: いらっしゃる, 召[め]し上[あ]がる',
     tipDe: 'Sonkeigo benutzt man NIEMALS für sich selbst!',
     examples: [
       { jp: '社長[しゃちょう]はもうお帰[かえ]りになりました。', de: 'Der Firmenchef ist bereits nach Hause gegangen.' },
@@ -369,7 +369,7 @@ export const N4_GRAMMAR_EXTRA: GrammarPoint[] = [
     reading: 'お〜する / いたす・まいる',
     titleDe: 'Kenjougo (Bescheidenheitssprache für sich)',
     summaryDe: 'Senkt die eigene Handlung höflich ab, um dem Gegenüber Respekt zu erweisen.',
-    formation: 'お + Verb-Stamm + します · Sonderformen: いたす, まいる, 申す',
+    formation: 'お + Verb-Stamm + します · Sonderformen: いたす, まいる, 申[もう]す',
     tipDe: 'Kenjougo nutzt man für sich selbst und die eigene Gruppe (Familie/Firma).',
     examples: [
       { jp: 'お荷物[にもつ]をお持[も]ちします。', de: 'Ich trage Ihr Gepäck.' },
@@ -384,18 +384,18 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-toiu-1', grammarId: 'n4-to-iu', type: 'cloze',
     promptDe: '„Er sagte, er kommt morgen.“', sentenceBefore: '明日[あした]来[く]る', sentenceAfter: '言[い]いました。',
     cue: 'Zitatpartikel', acceptedAnswers: ['と'], acceptedKana: ['と'],
-    displayAnswer: 'と', hint: 'Grundform + と + 言いました.', explanationDe: 'と markiert die indirekte Rede.',
+    displayAnswer: 'と', hint: 'Grundform + と + 言[い]いました.', explanationDe: 'と markiert die indirekte Rede.',
   },
   {
     id: 'ex-n4-toiu-2', grammarId: 'n4-to-iu', type: 'translate',
     promptDe: 'Schreibe: „Der Lehrer sagte, es ist schwierig.“', vocabHints: [{ jp: '先生 (せんせい)', de: 'Lehrer' }, { jp: '難しい (むずかしい)', de: 'schwierig' }],
     acceptedAnswers: ['先生は難しいと言いました'], acceptedKana: ['せんせいはむずかしいといいました'],
-    displayAnswer: '先生[せんせい]は難[むずか]しいと言[い]いました。', hint: 'い-Adj bleibt unverändert vor と.', explanationDe: 'Indirekte Rede mit 言いました.',
+    displayAnswer: '先生[せんせい]は難[むずか]しいと言[い]いました。', hint: 'い-Adj bleibt unverändert vor と.', explanationDe: 'Indirekte Rede mit 言[い]いました.',
   },
   {
     id: 'ex-n4-toiu-3', grammarId: 'n4-to-iu', type: 'puzzle',
     promptDe: 'Baue: „Sie sagte, es ist einfach.“', tokens: ['彼女[かのじょ]は', '簡単[かんたん]だ', 'と言[い]いました。'], distractor: 'です',
-    hint: 'な-Adj + だ + と.', explanationDe: '簡単だと言いました.',
+    hint: 'な-Adj + だ + と.', explanationDe: '簡単[かんたん]だと言[い]いました.',
   },
   {
     id: 'ex-n4-toiu-4', grammarId: 'n4-to-iu', type: 'fix',
@@ -421,14 +421,14 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-tocond-3', grammarId: 'n4-to-conditional', type: 'translate',
     promptDe: 'Schreibe: „Wenn man links abbiegt, ist dort der Bahnhof.“', vocabHints: [{ jp: '左 (ひだり)', de: 'links' }, { jp: '曲がる (まがる)', de: 'abbiegen' }],
     acceptedAnswers: ['左に曲がると駅があります', '左へ曲がると駅があります'], acceptedKana: ['ひだりにまがるとえきがあります', 'ひだりへまがるとえきがあります'],
-    displayAnswer: '左[ひだり]に曲[ま]がると、駅[えき]があります。', hint: '曲がる + と.', explanationDe: 'Typische Wegbeschreibung mit と.',
+    displayAnswer: '左[ひだり]に曲[ま]がると、駅[えき]があります。', hint: '曲[ま]がる + と.', explanationDe: 'Typische Wegbeschreibung mit と.',
   },
   {
     id: 'ex-n4-tocond-4', grammarId: 'n4-to-conditional', type: 'fix',
     promptDe: 'Korrigiere die Verbform vor と.', segments: ['ここを', '押[お]して', 'と、音[おと]が出[で]ます。'], errorIndex: 1,
     acceptedFixes: ['押す'], acceptedFixesKana: ['おす'],
     displayFix: '押す', correctedFullSentence: 'ここを押[お]すと、音[おと]が出[で]ます。',
-    hint: 'Immer Grundform vor と.', explanationDe: '押すと = wenn man drückt.',
+    hint: 'Immer Grundform vor と.', explanationDe: '押[お]すと = wenn man drückt.',
   },
 
   // n4-nagara
@@ -436,25 +436,25 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-nagara-1', grammarId: 'n4-nagara', type: 'cloze',
     promptDe: '„Ich lerne, während ich Musik höre.“', sentenceBefore: '音楽[おんがく]を聞[き]き', sentenceAfter: '勉強[べんきょう]します。',
     cue: 'während / gleichzeitig', acceptedAnswers: ['ながら'], acceptedKana: ['ながら'],
-    displayAnswer: 'ながら', hint: 'ます-Stamm + ながら.', explanationDe: '聞きながら = während man hört.',
+    displayAnswer: 'ながら', hint: 'ます-Stamm + ながら.', explanationDe: '聞[き]きながら = während man hört.',
   },
   {
     id: 'ex-n4-nagara-2', grammarId: 'n4-nagara', type: 'translate',
     promptDe: 'Schreibe: „Ich lese Zeitung, während ich Kaffee trinke.“', vocabHints: [{ jp: 'コーヒー', de: 'Kaffee' }, { jp: '新聞 (しんぶん)', de: 'Zeitung' }],
     acceptedAnswers: ['コーヒーを飲みながら新聞を読みます'], acceptedKana: ['こーひーをのみながらしんぶんをよみます'],
-    displayAnswer: 'コーヒーを飲[の]みながら新聞[しんぶん]を読[よ]みます。', hint: '飲みながら.', explanationDe: 'Haupthandlung steht hinten.',
+    displayAnswer: 'コーヒーを飲[の]みながら新聞[しんぶん]を読[よ]みます。', hint: '飲[の]みながら.', explanationDe: 'Haupthandlung steht hinten.',
   },
   {
     id: 'ex-n4-nagara-3', grammarId: 'n4-nagara', type: 'puzzle',
     promptDe: 'Baue: „Ich spreche beim Gehen.“', tokens: ['歩[ある]き', 'ながら', '話[はな]します。'], distractor: 'って',
-    hint: 'Stamm von 歩く + ながら.', explanationDe: '歩きながら話します.',
+    hint: 'Stamm von 歩[ある]く + ながら.', explanationDe: '歩[ある]きながら話[はな]します.',
   },
   {
     id: 'ex-n4-nagara-4', grammarId: 'n4-nagara', type: 'fix',
     promptDe: 'Korrigiere die Verbform.', segments: ['テレビを', '見[み]る', 'ながら食[た]べます。'], errorIndex: 1,
     acceptedFixes: ['見'], acceptedFixesKana: ['み'],
     displayFix: '見', correctedFullSentence: 'テレビを見[み]ながら食[た]べます。',
-    hint: 'ます-Stamm von 見る.', explanationDe: '見ながら = während man schaut.',
+    hint: 'ます-Stamm von 見[み]る.', explanationDe: '見[み]ながら = während man schaut.',
   },
 
   // n4-yasui-nikui
@@ -462,24 +462,24 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-yn-1', grammarId: 'n4-yasui-nikui', type: 'cloze',
     promptDe: '„Dieses Kanji ist leicht zu schreiben.“', sentenceBefore: 'この漢字[かんじ]は書[か]き', sentenceAfter: 'です。',
     cue: 'leicht zu …', acceptedAnswers: ['やすい'], acceptedKana: ['やすい'],
-    displayAnswer: 'やすい', hint: 'Stamm + やすい.', explanationDe: '書きやすい = leicht zu schreiben.',
+    displayAnswer: 'やすい', hint: 'Stamm + やすい.', explanationDe: '書[か]きやすい = leicht zu schreiben.',
   },
   {
     id: 'ex-n4-yn-2', grammarId: 'n4-yasui-nikui', type: 'cloze',
     promptDe: '„Mit diesen Schuhen läuft es sich schwer.“', sentenceBefore: 'この靴[くつ]は歩[ある]き', sentenceAfter: 'です。',
     cue: 'schwer zu …', acceptedAnswers: ['にくい'], acceptedKana: ['にくい'],
-    displayAnswer: 'にくい', hint: 'Stamm + にくい.', explanationDe: '歩きにくい = schwer zu gehen.',
+    displayAnswer: 'にくい', hint: 'Stamm + にくい.', explanationDe: '歩[ある]きにくい = schwer zu gehen.',
   },
   {
     id: 'ex-n4-yn-3', grammarId: 'n4-yasui-nikui', type: 'puzzle',
     promptDe: 'Baue: „Dieser Stift ist gut/leicht zu benutzen.“', tokens: ['このペンは', '使[つか]い', 'やすいです。'], distractor: 'た',
-    hint: '使う → 使いやすい.', explanationDe: '使いやすい = benutzerfreundlich.',
+    hint: '使[つか]う → 使[つか]いやすい.', explanationDe: '使[つか]いやすい = benutzerfreundlich.',
   },
   {
     id: 'ex-n4-yn-4', grammarId: 'n4-yasui-nikui', type: 'translate',
     promptDe: 'Schreibe: „Japanisch ist leicht zu lesen.“', vocabHints: [{ jp: '日本語 (にほんご)', de: 'Japanisch' }, { jp: '読む (よむ)', de: 'lesen' }],
     acceptedAnswers: ['日本語は読みやすいです'], acceptedKana: ['にほんごはよみやすいです'],
-    displayAnswer: '日本語[にほんご]は読[よ]みやすいです。', hint: '読み + やすい.', explanationDe: 'Stamm von 読む + やすいです.',
+    displayAnswer: '日本語[にほんご]は読[よ]みやすいです。', hint: '読[よ]み + やすい.', explanationDe: 'Stamm von 読[よ]む + やすいです.',
   },
 
   // n4-sugiru
@@ -487,25 +487,25 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-sugiru-1', grammarId: 'n4-sugiru', type: 'cloze',
     promptDe: '„Gestern habe ich zu viel gegessen.“', sentenceBefore: '昨日[きのう]は食[た]べ', sentenceAfter: 'ました。',
     cue: 'zu viel (Vergangenheit)', acceptedAnswers: ['すぎ'], acceptedKana: ['すぎ'],
-    displayAnswer: 'すぎ', hint: 'Stamm + すぎました.', explanationDe: '食べすぎました = habe zu viel gegessen.',
+    displayAnswer: 'すぎ', hint: 'Stamm + すぎました.', explanationDe: '食[た]べすぎました = habe zu viel gegessen.',
   },
   {
     id: 'ex-n4-sugiru-2', grammarId: 'n4-sugiru', type: 'translate',
     promptDe: 'Schreibe: „Es ist zu teuer.“', vocabHints: [{ jp: '高い (たかい)', de: 'teuer' }],
     acceptedAnswers: ['高すぎます', '高すぎる'], acceptedKana: ['たかすぎます', 'たかすぎる'],
-    displayAnswer: '高[たか]すぎます。', hint: 'い streichen + すぎます.', explanationDe: '高い → 高すぎます.',
+    displayAnswer: '高[たか]すぎます。', hint: 'い streichen + すぎます.', explanationDe: '高[たか]い → 高[たか]すぎます.',
   },
   {
     id: 'ex-n4-sugiru-3', grammarId: 'n4-sugiru', type: 'puzzle',
     promptDe: 'Baue: „Es ist zu kalt.“', tokens: ['寒[さむ]', 'すぎ', 'ます。'], distractor: 'い',
-    hint: '寒 + すぎます.', explanationDe: 'Das い fällt vor すぎる weg.',
+    hint: '寒[さむ] + すぎます.', explanationDe: 'Das い fällt vor すぎる weg.',
   },
   {
     id: 'ex-n4-sugiru-4', grammarId: 'n4-sugiru', type: 'fix',
     promptDe: 'Korrigiere das Adjektiv vor すぎます.', segments: ['この問題[もんだい]は', '難[むずか]しい', 'すぎます。'], errorIndex: 1,
     acceptedFixes: ['難し'], acceptedFixesKana: ['むずかし'],
     displayFix: '難し', correctedFullSentence: 'この問題[もんだい]は難[むずか]しすぎます。',
-    hint: 'Bei い-Adjektiven das い entfernen.', explanationDe: '難しい → 難しすぎます.',
+    hint: 'Bei い-Adjektiven das い entfernen.', explanationDe: '難[むずか]しい → 難[むずか]しすぎます.',
   },
 
   // n4-koto-ni-suru
@@ -519,7 +519,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-knis-2', grammarId: 'n4-koto-ni-suru', type: 'translate',
     promptDe: 'Schreibe: „Ich habe beschlossen, Kaffee zu trinken.“', vocabHints: [{ jp: 'コーヒー', de: 'Kaffee' }, { jp: '飲む (のむ)', de: 'trinken' }],
     acceptedAnswers: ['コーヒーを飲むことにしました'], acceptedKana: ['こーひーをのむことにしました'],
-    displayAnswer: 'コーヒーを飲[の]むことにしました。', hint: '飲む + ことにしました.', explanationDe: 'Bewusste eigene Wahl.',
+    displayAnswer: 'コーヒーを飲[の]むことにしました。', hint: '飲[の]む + ことにしました.', explanationDe: 'Bewusste eigene Wahl.',
   },
   {
     id: 'ex-n4-knis-3', grammarId: 'n4-koto-ni-suru', type: 'puzzle',
@@ -531,7 +531,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere die Form vor ことに.', segments: ['明日[あした]から', '走[はし]った', 'ことにしました。'], errorIndex: 1,
     acceptedFixes: ['走る'], acceptedFixesKana: ['はしる'],
     displayFix: '走る', correctedFullSentence: '明日[あした]から走[はし]ることにしました。',
-    hint: 'Grundform vor ことにする.', explanationDe: '走ることにしました.',
+    hint: 'Grundform vor ことにする.', explanationDe: '走[はし]ることにしました.',
   },
 
   // n4-koto-ni-naru
@@ -544,20 +544,20 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-knin-2', grammarId: 'n4-koto-ni-naru', type: 'puzzle',
     promptDe: 'Baue: „Es wurde entschieden, dass ich arbeite.“', tokens: ['東京[とうきょう]で', '働[はたら]く', 'ことになりました。'], distractor: 'しました',
-    hint: 'ことになりました für äußere Entscheidungen.', explanationDe: '働くことになりました.',
+    hint: 'ことになりました für äußere Entscheidungen.', explanationDe: '働[はたら]くことになりました.',
   },
   {
     id: 'ex-n4-knin-3', grammarId: 'n4-koto-ni-naru', type: 'translate',
     promptDe: 'Schreibe: „Es hat sich ergeben, dass ich morgen frei habe.“', vocabHints: [{ jp: '明日 (あした)', de: 'morgen' }, { jp: '休む (やすむ)', de: 'frei haben/ruhen' }],
     acceptedAnswers: ['明日休むことになりました', '明日は休むことになりました'], acceptedKana: ['あしたやすむことになりました', 'あしたはやすむことになりました'],
-    displayAnswer: '明日[あした]休[やす]むことになりました。', hint: '休む + ことになりました.', explanationDe: 'Festlegung durch Firma/Umstände.',
+    displayAnswer: '明日[あした]休[やす]むことになりました。', hint: '休[やす]む + ことになりました.', explanationDe: 'Festlegung durch Firma/Umstände.',
   },
   {
     id: 'ex-n4-knin-4', grammarId: 'n4-koto-ni-naru', type: 'dialogue',
     contextDe: 'Dein Chef hat dich nach Osaka versetzt.', speakerA: { name: 'Freund', jp: '来月[らいげつ]から大阪[おおさか]ですね。', de: 'Ab nächsten Monat Osaka, oder?' },
     replyGoalDe: 'Antworte: „Ja, es wurde entschieden, dass ich gehe.“', vocabHints: [{ jp: '行く (いく)', de: 'gehen' }],
     acceptedAnswers: ['はい行くことになりました', '行くことになりました'], acceptedKana: ['はいいくことになりました', 'いくことになりました'],
-    displayAnswer: 'はい、行[い]くことになりました。', hint: '行くことになりました.', explanationDe: 'Drückt eine Firmenentscheidung natürlich aus.',
+    displayAnswer: 'はい、行[い]くことになりました。', hint: '行[い]くことになりました.', explanationDe: 'Drückt eine Firmenentscheidung natürlich aus.',
   },
 
   // n4-hazu
@@ -576,7 +576,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-hazu-3', grammarId: 'n4-hazu', type: 'puzzle',
     promptDe: 'Baue: „Heute müsste die Bank geschlossen sein.“', tokens: ['今日[きょう]は', '銀行[ぎんこう]は', '休[やす]みのはずです。'], distractor: 'だ',
-    hint: 'Nomen + のはず.', explanationDe: '休みのはずです.',
+    hint: 'Nomen + のはず.', explanationDe: '休[やす]みのはずです.',
   },
   {
     id: 'ex-n4-hazu-4', grammarId: 'n4-hazu', type: 'fix',
@@ -591,7 +591,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-kamo-1', grammarId: 'n4-kamoshirenai', type: 'cloze',
     promptDe: '„Morgen regnet es vielleicht.“', sentenceBefore: '明日[あした]は雨[あめ]', sentenceAfter: '。',
     cue: 'vielleicht (höflich)', acceptedAnswers: ['かもしれません', 'かもしれない'], acceptedKana: ['かもしれません', 'かもしれない'],
-    displayAnswer: 'かもしれません', hint: 'Ohne だ nach Nomen.', explanationDe: '雨かもしれません = vielleicht Regen.',
+    displayAnswer: 'かもしれません', hint: 'Ohne だ nach Nomen.', explanationDe: '雨[あめ]かもしれません = vielleicht Regen.',
   },
   {
     id: 'ex-n4-kamo-2', grammarId: 'n4-kamoshirenai', type: 'translate',
@@ -609,7 +609,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Entferne das falsche だ.', segments: ['彼[かれ]は', '病気[びょうき]だ', 'かもしれません。'], errorIndex: 1,
     acceptedFixes: ['病気'], acceptedFixesKana: ['びょうき'],
     displayFix: '病気', correctedFullSentence: '彼[かれ]は病気[びょうき]かもしれません。',
-    hint: 'Kein だ vor かもしれません.', explanationDe: '病気かもしれません.',
+    hint: 'Kein だ vor かもしれません.', explanationDe: '病気[びょうき]かもしれません.',
   },
 
   // n4-sou-hearsay
@@ -627,15 +627,15 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-souh-3', grammarId: 'n4-sou-hearsay', type: 'puzzle',
-    promptDe: 'Baue: „Man sagt, er geht nach Japan.“', tokens: ['彼[かれ]は', '日本[にほん]へ行[い]く', 'そうです。'], distractor: '行き',
-    hint: 'Grundform für Hörensagen.', explanationDe: '行くそうです = soll hingehen.',
+    promptDe: 'Baue: „Man sagt, er geht nach Japan.“', tokens: ['彼[かれ]は', '日本[にほん]へ行[い]く', 'そうです。'], distractor: '行[い]き',
+    hint: 'Grundform für Hörensagen.', explanationDe: '行[い]くそうです = soll hingehen.',
   },
   {
     id: 'ex-n4-souh-4', grammarId: 'n4-sou-hearsay', type: 'fix',
     promptDe: 'Korrigiere die Hörensagen-Form.', segments: ['明日[あした]は', '雨[あめ]', 'そうです。'], errorIndex: 1,
     acceptedFixes: ['雨だ'], acceptedFixesKana: ['あめだ'],
     displayFix: '雨だ', correctedFullSentence: '明日[あした]は雨[あめ]だそうです。',
-    hint: 'だ vor そうです einfügen.', explanationDe: '雨だそうです = man sagt, es regnet.',
+    hint: 'だ vor そうです einfügen.', explanationDe: '雨[あめ]だそうです = man sagt, es regnet.',
   },
 
   // n4-mitai
@@ -649,19 +649,19 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-mitai-2', grammarId: 'n4-mitai', type: 'translate',
     promptDe: 'Schreibe: „Es sieht so aus, als ob es regnet.“', vocabHints: [{ jp: '雨 (あめ)', de: 'Regen' }, { jp: '降る (ふる)', de: 'fallen/regnen' }],
     acceptedAnswers: ['雨が降っているみたいです', '雨みたいです'], acceptedKana: ['あめがふっているみたいです', 'あめみたいです'],
-    displayAnswer: '雨[あめ]が降[ふ]っているみたいです。', hint: '降っている + みたいです.', explanationDe: 'Visuelle Vermutung im Alltag.',
+    displayAnswer: '雨[あめ]が降[ふ]っているみたいです。', hint: '降[ふ]っている + みたいです.', explanationDe: 'Visuelle Vermutung im Alltag.',
   },
   {
     id: 'ex-n4-mitai-3', grammarId: 'n4-mitai', type: 'puzzle',
     promptDe: 'Baue: „Sie scheint müde zu sein.“', tokens: ['彼女[かのじょ]は', '疲[つか]れた', 'みたいです。'], distractor: 'だ',
-    hint: 'た-Form + みたいです.', explanationDe: '疲れたみたいです.',
+    hint: 'た-Form + みたいです.', explanationDe: '疲[つか]れたみたいです.',
   },
   {
     id: 'ex-n4-mitai-4', grammarId: 'n4-mitai', type: 'fix',
     promptDe: 'Entferne das unnötige の.', segments: ['彼[かれ]は', '日本[にほん]の', 'みたいです。'], errorIndex: 1,
     acceptedFixes: ['日本人'], acceptedFixesKana: ['にほんじん'],
     displayFix: '日本人', correctedFullSentence: '彼[かれ]は日本人[にほんじん]みたいです。',
-    hint: 'Direkt an das Nomen anhängen.', explanationDe: '日本人みたいです = er scheint Japaner zu sein.',
+    hint: 'Direkt an das Nomen anhängen.', explanationDe: '日本人[にほんじん]みたいです = er scheint Japaner zu sein.',
   },
 
   // n4-temo
@@ -669,25 +669,25 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-temo-1', grammarId: 'n4-temo', type: 'cloze',
     promptDe: '„Selbst wenn es regnet, gehe ich hin.“', sentenceBefore: '雨[あめ]が降[ふ]っ', sentenceAfter: '、行[い]きます。',
     cue: 'selbst wenn', acceptedAnswers: ['ても'], acceptedKana: ['ても'],
-    displayAnswer: 'ても', hint: 'て-Form + も.', explanationDe: '降っても = auch wenn es regnet.',
+    displayAnswer: 'ても', hint: 'て-Form + も.', explanationDe: '降[ふ]っても = auch wenn es regnet.',
   },
   {
     id: 'ex-n4-temo-2', grammarId: 'n4-temo', type: 'translate',
     promptDe: 'Schreibe: „Selbst wenn es teuer ist, kaufe ich es.“', vocabHints: [{ jp: '高い (たかい)', de: 'teuer' }, { jp: '買う (かう)', de: 'kaufen' }],
     acceptedAnswers: ['高くても買います'], acceptedKana: ['たかくてもかいます'],
-    displayAnswer: '高[たか]くても買[か]います。', hint: 'い-Adj → くても.', explanationDe: '高い → 高くても.',
+    displayAnswer: '高[たか]くても買[か]います。', hint: 'い-Adj → くても.', explanationDe: '高[たか]い → 高[たか]くても.',
   },
   {
     id: 'ex-n4-temo-3', grammarId: 'n4-temo', type: 'puzzle',
     promptDe: 'Baue: „Auch wenn ich müde bin, lerne ich.“', tokens: ['疲[つか]れ', 'ても、', '勉強[べんきょう]します。'], distractor: 'たら',
-    hint: 'ても für „auch wenn“.', explanationDe: '疲れても = selbst wenn müde.',
+    hint: 'ても für „auch wenn“.', explanationDe: '疲[つか]れても = selbst wenn müde.',
   },
   {
     id: 'ex-n4-temo-4', grammarId: 'n4-temo', type: 'fix',
     promptDe: 'Korrigiere die Adjektivform.', segments: ['安[やす]い', 'ても', '買[か]いません。'], errorIndex: 0,
     acceptedFixes: ['安く'], acceptedFixesKana: ['やすく'],
     displayFix: '安く', correctedFullSentence: '安[やす]くても買[か]いません。',
-    hint: 'Bei い-Adjektiven: い → くても.', explanationDe: '安くても = auch wenn es günstig ist.',
+    hint: 'Bei い-Adjektiven: い → くても.', explanationDe: '安[やす]くても = auch wenn es günstig ist.',
   },
 
   // n4-tame-ni
@@ -706,14 +706,14 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-tame-3', grammarId: 'n4-tame-ni', type: 'puzzle',
     promptDe: 'Baue: „Ich lerne, um ein Auto zu kaufen.“', tokens: ['車[くるま]を買[か]う', 'ために', '働[はたら]きます。'], distractor: 'ので',
-    hint: 'Zweck mit ために.', explanationDe: '買うために働きます.',
+    hint: 'Zweck mit ために.', explanationDe: '買[か]うために働[はたら]きます.',
   },
   {
     id: 'ex-n4-tame-4', grammarId: 'n4-tame-ni', type: 'fix',
     promptDe: 'Korrigiere die Verbindung nach dem Nomen.', segments: ['家族[かぞく]', 'に', 'ために働[はたら]きます。'], errorIndex: 1,
     acceptedFixes: ['の'], acceptedFixesKana: ['の'],
     displayFix: 'の', correctedFullSentence: '家族[かぞく]のために働[はたら]きます。',
-    hint: 'Nomen + の + ために.', explanationDe: '家族のために = für die Familie.',
+    hint: 'Nomen + の + ために.', explanationDe: '家族[かぞく]のために = für die Familie.',
   },
 
   // n4-you-ni-purpose
@@ -732,14 +732,14 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-youp-3', grammarId: 'n4-you-ni-purpose', type: 'puzzle',
     promptDe: 'Baue: „Ich beeile mich, damit ich nicht zu spät komme.“', tokens: ['遅[おく]れない', 'ように、', '急[いそ]ぎます。'], distractor: 'ために',
-    hint: '遅れない ist eine Verneinung.', explanationDe: '遅れないように = damit ich nicht zu spät bin.',
+    hint: '遅[おく]れない ist eine Verneinung.', explanationDe: '遅[おく]れないように = damit ich nicht zu spät bin.',
   },
   {
     id: 'ex-n4-youp-4', grammarId: 'n4-you-ni-purpose', type: 'fix',
     promptDe: 'Korrigiere ために zu ように.', segments: ['忘[わす]れない', 'ために', 'メモします。'], errorIndex: 1,
     acceptedFixes: ['ように'], acceptedFixesKana: ['ように'],
     displayFix: 'ように', correctedFullSentence: '忘[わす]れないようにメモします。',
-    hint: 'Unfreiwilliges/Verneintes braucht ように.', explanationDe: '忘れないように.',
+    hint: 'Unfreiwilliges/Verneintes braucht ように.', explanationDe: '忘[わす]れないように.',
   },
 
   // n4-ba-hodo
@@ -747,7 +747,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-bh-1', grammarId: 'n4-ba-hodo', type: 'cloze',
     promptDe: '„Je günstiger, desto besser.“', sentenceBefore: '安[やす]ければ安[やす]い', sentenceAfter: 'いいです。',
     cue: 'desto', acceptedAnswers: ['ほど'], acceptedKana: ['ほど'],
-    displayAnswer: 'ほど', hint: '〜ば〜ほど.', explanationDe: '安ければ安いほどいいです.',
+    displayAnswer: 'ほど', hint: '〜ば〜ほど.', explanationDe: '安[やす]ければ安[やす]いほどいいです.',
   },
   {
     id: 'ex-n4-bh-2', grammarId: 'n4-ba-hodo', type: 'puzzle',
@@ -758,14 +758,14 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-bh-3', grammarId: 'n4-ba-hodo', type: 'translate',
     promptDe: 'Schreibe: „Je schneller, desto besser.“', vocabHints: [{ jp: '早い (はやい)', de: 'schnell/früh' }],
     acceptedAnswers: ['早ければ早いほどいいです', '速ければ速いほどいいです'], acceptedKana: ['はやければはやいほどいいです'],
-    displayAnswer: '早[はや]ければ早[はや]いほどいいです。', hint: '早ければ早いほど.', explanationDe: 'Sehr nützliche Alltagsfloskel.',
+    displayAnswer: '早[はや]ければ早[はや]いほどいいです。', hint: '早[はや]ければ早[はや]いほど.', explanationDe: 'Sehr nützliche Alltagsfloskel.',
   },
   {
     id: 'ex-n4-bh-4', grammarId: 'n4-ba-hodo', type: 'fix',
     promptDe: 'Korrigiere die erste Form.', segments: ['読[よ]む', '読[よ]むほど', '分[わ]かります。'], errorIndex: 0,
     acceptedFixes: ['読めば'], acceptedFixesKana: ['よめば'],
     displayFix: '読めば', correctedFullSentence: '読[よ]めば読[よ]むほど分[わ]かります。',
-    hint: 'Vorne steht die ば-Form.', explanationDe: '読む → 読めば.',
+    hint: 'Vorne steht die ば-Form.', explanationDe: '読[よ]む → 読[よ]めば.',
   },
 
   // n4-te-aru
@@ -779,19 +779,19 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-tearu-2', grammarId: 'n4-te-aru', type: 'translate',
     promptDe: 'Schreibe: „Mein Name ist aufgeschrieben.“', vocabHints: [{ jp: '名前 (なまえ)', de: 'Name' }, { jp: '書く (かく)', de: 'schreiben' }],
     acceptedAnswers: ['名前が書いてあります'], acceptedKana: ['なまえがかいてあります'],
-    displayAnswer: '名前[なまえ]が書[か]いてあります。', hint: 'が + 書いてあります.', explanationDe: 'Das Ergebnis des Schreibens liegt vor.',
+    displayAnswer: '名前[なまえ]が書[か]いてあります。', hint: 'が + 書[か]いてあります.', explanationDe: 'Das Ergebnis des Schreibens liegt vor.',
   },
   {
     id: 'ex-n4-tearu-3', grammarId: 'n4-te-aru', type: 'puzzle',
     promptDe: 'Baue: „Der Tisch ist vorbereitet.“', tokens: ['机[つくえ]が', '準備[じゅんび]して', 'あります。'], distractor: 'います',
-    hint: 'Absichtlicher Zustand mit あります.', explanationDe: '準備してあります.',
+    hint: 'Absichtlicher Zustand mit あります.', explanationDe: '準備[じゅんび]してあります.',
   },
   {
     id: 'ex-n4-tearu-4', grammarId: 'n4-te-aru', type: 'fix',
     promptDe: 'Korrigiere das Hilfsverb.', segments: ['チケットが', '買[か]って', 'います。'], errorIndex: 2,
     acceptedFixes: ['あります'], acceptedFixesKana: ['あります'],
     displayFix: 'あります', correctedFullSentence: 'チケットが買[か]ってあります。',
-    hint: 'Bei transitiven Verben + Zustand: あります.', explanationDe: '買ってあります = wurde schon gekauft und liegt bereit.',
+    hint: 'Bei transitiven Verben + Zustand: あります.', explanationDe: '買[か]ってあります = wurde schon gekauft und liegt bereit.',
   },
 
   // n4-tokoro
@@ -799,7 +799,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-tokoro-1', grammarId: 'n4-tokoro', type: 'cloze',
     promptDe: '„Ich habe gerade eben gegessen.“', sentenceBefore: '今[いま]食[た]べた', sentenceAfter: 'です。',
     cue: 'gerade eben', acceptedAnswers: ['ところ'], acceptedKana: ['ところ'],
-    displayAnswer: 'ところ', hint: 'た-Form + ところです.', explanationDe: '食べたところです.',
+    displayAnswer: 'ところ', hint: 'た-Form + ところです.', explanationDe: '食[た]べたところです.',
   },
   {
     id: 'ex-n4-tokoro-2', grammarId: 'n4-tokoro', type: 'translate',
@@ -831,19 +831,19 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-bakari-2', grammarId: 'n4-bakari', type: 'translate',
     promptDe: 'Schreibe: „Ich bin gerade erst nach Japan gekommen.“', vocabHints: [{ jp: '日本 (にほん)', de: 'Japan' }, { jp: '来る (くる)', de: 'kommen' }],
     acceptedAnswers: ['日本に来たばかりです'], acceptedKana: ['にほんにきたばかりです'],
-    displayAnswer: '日本[にほん]に来[き]たばかりです。', hint: '来た + ばかりです.', explanationDe: 'Typisches N4-Beispiel.',
+    displayAnswer: '日本[にほん]に来[き]たばかりです。', hint: '来[き]た + ばかりです.', explanationDe: 'Typisches N4-Beispiel.',
   },
   {
     id: 'ex-n4-bakari-3', grammarId: 'n4-bakari', type: 'puzzle',
     promptDe: 'Baue: „Ich habe gerade erst gekauft.“', tokens: ['買[か]った', 'ばかり', 'です。'], distractor: 'ながら',
-    hint: 'た-Form + ばかり.', explanationDe: '買ったばかりです.',
+    hint: 'た-Form + ばかり.', explanationDe: '買[か]ったばかりです.',
   },
   {
     id: 'ex-n4-bakari-4', grammarId: 'n4-bakari', type: 'fix',
     promptDe: 'Korrigiere die Verbform vor ばかり.', segments: ['さっき', '帰[かえ]る', 'ばかりです。'], errorIndex: 1,
     acceptedFixes: ['帰った'], acceptedFixesKana: ['かえった'],
     displayFix: '帰った', correctedFullSentence: 'さっき帰[かえ]ったばかりです。',
-    hint: 'Immer た-Form vor ばかり.', explanationDe: '帰ったばかりです.',
+    hint: 'Immer た-Form vor ばかり.', explanationDe: '帰[かえ]ったばかりです.',
   },
 
   // n4-ka-dou-ka
@@ -862,14 +862,14 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-kdk-3', grammarId: 'n4-ka-dou-ka', type: 'translate',
     promptDe: 'Schreibe: „Ich weiß nicht, ob er kommt.“', vocabHints: [{ jp: '彼 (かれ)', de: 'er' }, { jp: '来る (くる)', de: 'kommen' }],
     acceptedAnswers: ['彼が来るかどうか分かりません', '来るかどうか分かりません'], acceptedKana: ['かれがくるかどうかわかりません', 'くるかどうかわかりません'],
-    displayAnswer: '彼[かれ]が来[く]るかどうか分[わ]かりません。', hint: '来る + かどうか.', explanationDe: 'Perfekt für indirekte Fragen.',
+    displayAnswer: '彼[かれ]が来[く]るかどうか分[わ]かりません。', hint: '来[く]る + かどうか.', explanationDe: 'Perfekt für indirekte Fragen.',
   },
   {
     id: 'ex-n4-kdk-4', grammarId: 'n4-ka-dou-ka', type: 'fix',
     promptDe: 'Entferne das falsche だ.', segments: ['彼[かれ]が', '学生[がくせい]だ', 'かどうか分[わ]かりません。'], errorIndex: 1,
     acceptedFixes: ['学生'], acceptedFixesKana: ['がくせい'],
     displayFix: '学生', correctedFullSentence: '彼[かれ]が学生[がくせい]かどうか分[わ]かりません。',
-    hint: 'Kein だ vor かどうか.', explanationDe: '学生かどうか.',
+    hint: 'Kein だ vor かどうか.', explanationDe: '学生[がくせい]かどうか.',
   },
 
   // n4-question-ka
@@ -877,25 +877,25 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-qka-1', grammarId: 'n4-question-ka', type: 'cloze',
     promptDe: '„Ich weiß nicht, wer kommt.“', sentenceBefore: '誰[だれ]が来[く]る', sentenceAfter: '分[わ]かりません。',
     cue: 'Frage-Einbettung', acceptedAnswers: ['か'], acceptedKana: ['か'],
-    displayAnswer: 'か', hint: 'Grundform + か.', explanationDe: '誰が来るか = wer kommt.',
+    displayAnswer: 'か', hint: 'Grundform + か.', explanationDe: '誰[だれ]が来[く]るか = wer kommt.',
   },
   {
     id: 'ex-n4-qka-2', grammarId: 'n4-question-ka', type: 'translate',
     promptDe: 'Schreibe: „Bitte sag mir, wo der Bahnhof ist.“', vocabHints: [{ jp: '駅 (えき)', de: 'Bahnhof' }, { jp: '教える (おしえる)', de: 'sagen/erklären' }],
     acceptedAnswers: ['駅がどこにあるか教えてください', '駅はどこか教えてください'], acceptedKana: ['えきがどこにあるかおしえてください', 'えきはどこかおしえてください'],
-    displayAnswer: '駅[えき]がどこにあるか教[おし]えてください。', hint: 'W-Frage + か + 教えてください.', explanationDe: 'Häufige Alltagsfrage.',
+    displayAnswer: '駅[えき]がどこにあるか教[おし]えてください。', hint: 'W-Frage + か + 教[おし]えてください.', explanationDe: 'Häufige Alltagsfrage.',
   },
   {
     id: 'ex-n4-qka-3', grammarId: 'n4-question-ka', type: 'puzzle',
     promptDe: 'Baue: „Ich habe vergessen, was ich gekauft habe.“', tokens: ['何[なに]を', '買[か]ったか', '忘[わす]れました。'], distractor: 'かどうか',
-    hint: 'W-Frage + か.', explanationDe: '何を買ったか忘れました.',
+    hint: 'W-Frage + か.', explanationDe: '何[なに]を買[か]ったか忘[わす]れました.',
   },
   {
     id: 'ex-n4-qka-4', grammarId: 'n4-question-ka', type: 'fix',
     promptDe: 'Korrigiere die Partikel.', segments: ['いつ', '始[はじ]まる', 'かどうか教[おし]えてください。'], errorIndex: 2,
     acceptedFixes: ['か教えてください'], acceptedFixesKana: ['かおしえてください'],
     displayFix: 'か教えてください', correctedFullSentence: 'いつ始[はじ]まるか教[おし]えてください。',
-    hint: 'Bei W-Fragen reicht か (kein かどうか).', explanationDe: 'いつ始まるか教えてください.',
+    hint: 'Bei W-Fragen reicht か (kein かどうか).', explanationDe: 'いつ始[はじ]まるか教[おし]えてください.',
   },
 
   // n4-causative-passive
@@ -903,25 +903,25 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-cp-1', grammarId: 'n4-causative-passive', type: 'cloze',
     promptDe: '„Ich musste am Bahnhof warten.“', sentenceBefore: '駅[えき]で一時間[いちじかん]', sentenceAfter: '。',
     cue: '待[ま]つ → gezwungen werden zu warten (Verg.)', acceptedAnswers: ['待たされました', 'またされました'], acceptedKana: ['またされました'],
-    displayAnswer: '待[ま]たされました', hint: 'Godan 待つ → 待たされる.', explanationDe: 'Kurze Kausativ-Passiv-Form.',
+    displayAnswer: '待[ま]たされました', hint: 'Godan 待[ま]つ → 待[ま]たされる.', explanationDe: 'Kurze Kausativ-Passiv-Form.',
   },
   {
     id: 'ex-n4-cp-2', grammarId: 'n4-causative-passive', type: 'translate',
     promptDe: 'Schreibe: „Ich wurde gezwungen, Gemüse zu essen.“', vocabHints: [{ jp: '野菜 (やさい)', de: 'Gemüse' }, { jp: '食べる (たべる)', de: 'essen' }],
     acceptedAnswers: ['野菜を食べさせられました'], acceptedKana: ['やさいをたべさせられました'],
-    displayAnswer: '野菜[やさい]を食[た]べさせられました。', hint: 'Ichidan: させられました.', explanationDe: '食べる → 食べさせられました.',
+    displayAnswer: '野菜[やさい]を食[た]べさせられました。', hint: 'Ichidan: させられました.', explanationDe: '食[た]べる → 食[た]べさせられました.',
   },
   {
     id: 'ex-n4-cp-3', grammarId: 'n4-causative-passive', type: 'puzzle',
-    promptDe: 'Baue: „Der Lehrer ließ mich Kanji schreiben.“', tokens: ['先生[せんせい]に', '漢字[かんじ]を', '書[か]かされました。'], distractor: '書きました',
-    hint: '書く → 書かされる.', explanationDe: '書かされました = musste schreiben.',
+    promptDe: 'Baue: „Der Lehrer ließ mich Kanji schreiben.“', tokens: ['先生[せんせい]に', '漢字[かんじ]を', '書[か]かされました。'], distractor: '書[か]きました',
+    hint: '書[か]く → 書[か]かされる.', explanationDe: '書[か]かされました = musste schreiben.',
   },
   {
     id: 'ex-n4-cp-4', grammarId: 'n4-causative-passive', type: 'fix',
     promptDe: 'Korrigiere das Kausativ-Passiv von 飲[の]む.', segments: ['先輩[せんぱい]に', 'お酒[さけ]を', '飲[の]みさせられました。'], errorIndex: 2,
     acceptedFixes: ['飲まされました', 'のまされました'], acceptedFixesKana: ['のまされました'],
     displayFix: '飲まされました', correctedFullSentence: '先輩[せんぱい]にお酒[さけ]を飲[の]まされました。',
-    hint: '飲む ist ein Godan-Verb (a-Reihe + される).', explanationDe: '飲む → 飲まされました.',
+    hint: '飲[の]む ist ein Godan-Verb (a-Reihe + される).', explanationDe: '飲[の]む → 飲[の]まされました.',
   },
 
   // n4-garu
@@ -935,12 +935,12 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-garu-2', grammarId: 'n4-garu', type: 'translate',
     promptDe: 'Schreibe: „Das Kind hat Angst vor dem Hund.“', vocabHints: [{ jp: '子供 (こども)', de: 'Kind' }, { jp: '怖い (こわい)', de: 'angsteinflößend' }],
     acceptedAnswers: ['子供が犬を怖がっています', '子供は犬を怖がっています'], acceptedKana: ['こどもがいぬをこわがっています', 'こどもはいぬをこわがっています'],
-    displayAnswer: '子供[こども]が犬[いぬ]を怖[こわ]がっています。', hint: '怖い → 怖がっています.', explanationDe: 'Gefühle Dritter mit がっている.',
+    displayAnswer: '子供[こども]が犬[いぬ]を怖[こわ]がっています。', hint: '怖[こわ]い → 怖[こわ]がっています.', explanationDe: 'Gefühle Dritter mit がっている.',
   },
   {
     id: 'ex-n4-garu-3', grammarId: 'n4-garu', type: 'puzzle',
     promptDe: 'Baue: „Er möchte nach Japan gehen.“', tokens: ['彼[かれ]は', '日本[にほん]へ行[い]き', 'たがっています。'], distractor: 'たいです',
-    hint: '3. Person braucht たがっています.', explanationDe: '行きたがっています.',
+    hint: '3. Person braucht たがっています.', explanationDe: '行[い]きたがっています.',
   },
   {
     id: 'ex-n4-garu-4', grammarId: 'n4-garu', type: 'fix',
@@ -961,19 +961,19 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-itadake-2', grammarId: 'n4-te-itadakemasen-ka', type: 'translate',
     promptDe: 'Schreibe: „Könnten Sie mir das bitte erklären?“', vocabHints: [{ jp: '教える (おしえる)', de: 'erklären' }],
     acceptedAnswers: ['教えていただけませんか'], acceptedKana: ['おしえていただけませんか'],
-    displayAnswer: '教[おし]えていただけませんか。', hint: '教えて + いただけませんか.', explanationDe: 'Perfekt gegenüber Lehrern.',
+    displayAnswer: '教[おし]えていただけませんか。', hint: '教[おし]えて + いただけませんか.', explanationDe: 'Perfekt gegenüber Lehrern.',
   },
   {
     id: 'ex-n4-itadake-3', grammarId: 'n4-te-itadakemasen-ka', type: 'puzzle',
     promptDe: 'Baue: „Könnten Sie bitte kurz warten?“', tokens: ['少[すこ]し', '待[ま]って', 'いただけませんか。'], distractor: 'ください',
-    hint: 'Sehr höflich mit いただけませんか.', explanationDe: '待っていただけませんか.',
+    hint: 'Sehr höflich mit いただけませんか.', explanationDe: '待[ま]っていただけませんか.',
   },
   {
     id: 'ex-n4-itadake-4', grammarId: 'n4-te-itadakemasen-ka', type: 'dialogue',
     contextDe: 'Du verstehst eine Erklärung im Rathaus nicht.', speakerA: { name: 'Beamter', jp: 'この書類[しょるい]を提出[ていしゅつ]してください。', de: 'Bitte reichen Sie dieses Dokument ein.' },
     replyGoalDe: 'Bitte sehr höflich: „Könnten Sie es langsamer sagen?“', vocabHints: [{ jp: 'ゆっくり', de: 'langsam' }, { jp: '言う (いう)', de: 'sagen' }],
     acceptedAnswers: ['ゆっくり言っていただけませんか', 'もう少しゆっくり言っていただけませんか'], acceptedKana: ['ゆっくりいっていただけませんか', 'もうすこしゆっくりいっていただけませんか'],
-    displayAnswer: 'ゆっくり言[い]っていただけませんか。', hint: '言って + いただけませんか.', explanationDe: 'Höflich und sofort verständlich.',
+    displayAnswer: 'ゆっくり言[い]っていただけませんか。', hint: '言[い]って + いただけませんか.', explanationDe: 'Höflich und sofort verständlich.',
   },
 
   // n4-sonkeigo
@@ -987,12 +987,12 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-sonkei-2', grammarId: 'n4-sonkeigo', type: 'cloze',
     promptDe: '„Ist der Firmenchef anwesend?“ (Respektsprache)', sentenceBefore: '社長[しゃちょう]は', sentenceAfter: 'か。',
     cue: 'いる im Sonkeigo', acceptedAnswers: ['いらっしゃいます'], acceptedKana: ['いらっしゃいます'],
-    displayAnswer: 'いらっしゃいます', hint: 'Sonderform für いる/行く/来る.', explanationDe: 'いらっしゃいます drückt Respekt aus.',
+    displayAnswer: 'いらっしゃいます', hint: 'Sonderform für いる/行[い]く/来[く]る.', explanationDe: 'いらっしゃいます drückt Respekt aus.',
   },
   {
     id: 'ex-n4-sonkei-3', grammarId: 'n4-sonkeigo', type: 'puzzle',
     promptDe: 'Baue: „Der Chef liest das Buch.“ (Respektsprache)', tokens: ['社長[しゃちょう]が', 'お読[よ]みに', 'なります。'], distractor: 'します',
-    hint: 'Für andere nutzt man お〜になります.', explanationDe: 'お読みになります.',
+    hint: 'Für andere nutzt man お〜になります.', explanationDe: 'お読[よ]みになります.',
   },
   {
     id: 'ex-n4-sonkei-4', grammarId: 'n4-sonkeigo', type: 'fix',
@@ -1013,18 +1013,18 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n4-kenjou-2', grammarId: 'n4-kenjougo', type: 'cloze',
     promptDe: '„Morgen komme ich zu Ihnen.“ (Bescheidenheitssprache)', sentenceBefore: '明日[あした]そちらへ', sentenceAfter: '。',
     cue: '行[い]く/来[く]る im Kenjougo', acceptedAnswers: ['まいります', '参ります'], acceptedKana: ['まいります'],
-    displayAnswer: 'まいります', hint: 'Bescheidene Form von 行きます/来ます.', explanationDe: 'まいります senkt die eigene Handlung ab.',
+    displayAnswer: 'まいります', hint: 'Bescheidene Form von 行[い]きます/来[き]ます.', explanationDe: 'まいります senkt die eigene Handlung ab.',
   },
   {
     id: 'ex-n4-kenjou-3', grammarId: 'n4-kenjougo', type: 'puzzle',
     promptDe: 'Baue: „Ich helfe Ihnen.“ (Bescheidenheitssprache)', tokens: ['私[わたし]が', 'お手伝[てつだ]い', 'します。'], distractor: 'になります',
-    hint: 'Eigene Handlung → お〜します.', explanationDe: 'お手伝いします.',
+    hint: 'Eigene Handlung → お〜します.', explanationDe: 'お手伝[てつだ]いします.',
   },
   {
     id: 'ex-n4-kenjou-4', grammarId: 'n4-kenjougo', type: 'fix',
     promptDe: 'Korrigiere den Keigo-Fehler (du sprichst über dich selbst).', segments: ['私[わたし]が', '明日[あした]', 'お送[おく]りになります。'], errorIndex: 2,
     acceptedFixes: ['お送りします'], acceptedFixesKana: ['おおくりします'],
     displayFix: 'お送りします', correctedFullSentence: '私[わたし]が明日[あした]お送[おく]りします。',
-    hint: 'Für sich selbst nutzt man お〜します (Kenjougo).', explanationDe: 'お送りします ist die bescheidene Form.',
+    hint: 'Für sich selbst nutzt man お〜します (Kenjougo).', explanationDe: 'お送[おく]りします ist die bescheidene Form.',
   },
 ];

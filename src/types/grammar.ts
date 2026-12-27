@@ -22,6 +22,7 @@ export interface GrammarExample {
   de: string;
 }
 
+// pattern, summaryDe, formation und tipDe: Kanji immer als 漢字[かんじ] annotieren.
 export interface GrammarPoint {
   id: string;
   level: JlptLevel;
@@ -40,6 +41,7 @@ export interface VocabHint {
   de: string;
 }
 
+// hint und explanationDe: Kanji immer als 漢字[かんじ] annotieren.
 interface BaseExercise {
   id: string;
   grammarId: string;

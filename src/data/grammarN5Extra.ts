@@ -55,7 +55,7 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Besitz & Nomen-Verbindung',
     summaryDe: 'Verknüpft zwei Nomen: Besitzer, Herkunft, Thema oder Zugehörigkeit.',
     formation: 'Nomen A + の + Nomen B',
-    tipDe: 'Der Hauptbegriff steht im Japanischen immer hinten: 日本の本 = Buch aus Japan.',
+    tipDe: 'Der Hauptbegriff steht im Japanischen immer hinten: 日本[にほん]の本[ほん] = Buch aus Japan.',
     examples: [
       { jp: '私[わたし]の本[ほん]です。', de: 'Das ist mein Buch.' },
       { jp: '田中[たなか]さんの車[くるま]です。', de: 'Das ist Herr Tanakas Auto.' },
@@ -100,7 +100,7 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Von … bis … (Zeit & Ort)',
     summaryDe: 'Gibt den Startpunkt (から) und Endpunkt (まで) einer Zeitspanne oder Strecke an.',
     formation: 'Start + から + Ende + まで',
-    tipDe: 'Beide Partikeln funktionieren auch einzeln: 9時から (ab 9 Uhr), 駅まで (bis zum Bahnhof).',
+    tipDe: 'Beide Partikeln funktionieren auch einzeln: 9時[じ]から (ab 9 Uhr), 駅[えき]まで (bis zum Bahnhof).',
     examples: [
       { jp: '九時[くじ]から五時[ごじ]まで働[はたら]きます。', de: 'Ich arbeite von 9 bis 17 Uhr.' },
       { jp: '家[いえ]から駅[えき]まで歩[ある]きます。', de: 'Ich gehe von zu Hause bis zum Bahnhof zu Fuß.' },
@@ -160,7 +160,7 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     titleDe: 'Vorschlag („Lass uns …“) & Hilfe anbieten',
     summaryDe: 'ましょう schlägt eine gemeinsame Handlung vor; ましょうか bietet höflich Hilfe an.',
     formation: 'Verb-Stamm + ましょう / ましょうか',
-    tipDe: '手伝いましょうか？ = „Soll ich dir helfen?“ — extrem nützlich im Alltag!',
+    tipDe: '手伝[てつだ]いましょうか？ = „Soll ich dir helfen?“ — extrem nützlich im Alltag!',
     examples: [
       { jp: '少[すこ]し休[やす]みましょう。', de: 'Lass uns kurz Pause machen.' },
       { jp: '荷物[にもつ]を持[も]ちましょうか。', de: 'Soll ich dein Gepäck tragen?' },
@@ -200,12 +200,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n5-suki-kirai',
     level: 'N5',
     category: 'nuance',
-    pattern: '〜が好きです / 〜が嫌いです',
+    pattern: '〜が好[す]きです / 〜が嫌[きら]いです',
     reading: 'がすきです / がきらいです',
     titleDe: 'Mögen & nicht mögen',
     summaryDe: 'Drückt Vorlieben und Abneigungen aus. Das Objekt steht im Japanischen mit が!',
     formation: 'Nomen + が + 好[す]きです / 嫌[きら]いです',
-    tipDe: '好き und 嫌い sind な-Adjektive — Verneinung: 好きじゃないです.',
+    tipDe: '好[す]き und 嫌[きら]い sind な-Adjektive — Verneinung: 好[す]きじゃないです.',
     examples: [
       { jp: '音楽[おんがく]が好[す]きです。', de: 'Ich mag Musik.' },
       { jp: '納豆[なっとう]が嫌[きら]いです。', de: 'Ich mag Natto nicht.' },
@@ -215,12 +215,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n5-jouzu-heta',
     level: 'N5',
     category: 'nuance',
-    pattern: '〜が上手です / 〜が下手です',
+    pattern: '〜が上手[じょうず]です / 〜が下手[へた]です',
     reading: 'がじょうずです / がへたです',
     titleDe: 'Gut / schlecht in etwas sein',
     summaryDe: 'Beschreibt Fähigkeiten mit な-Adjektiven und der Partikel が.',
     formation: 'Nomen + が + 上手[じょうず]です / 下手[へた]です',
-    tipDe: 'Über sich selbst sagt man aus Bescheidenheit selten 上手です — lieber 得意 (gut) oder 少しできます.',
+    tipDe: 'Über sich selbst sagt man aus Bescheidenheit selten 上手[じょうず]です — lieber 得意[とくい] (gut) oder 少[すこ]しできます.',
     examples: [
       { jp: '妹[いもうと]は料理[りょうり]が上手[じょうず]です。', de: 'Meine jüngere Schwester kocht gut.' },
       { jp: '私[わたし]は歌[うた]が下手[へた]です。', de: 'Ich singe schlecht.' },
@@ -260,12 +260,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n5-ichiban',
     level: 'N5',
     category: 'nuance',
-    pattern: '〜の中で〜が一番〜',
+    pattern: '〜の中[なか]で〜が一番[いちばん]〜',
     reading: 'のなかで / がいちばん',
     titleDe: 'Superlativ („am meisten / am besten“)',
-    summaryDe: 'Wählt innerhalb einer Gruppe (の中で) das Element mit der höchsten Eigenschaft (一番).',
+    summaryDe: 'Wählt innerhalb einer Gruppe (の中[なか]で) das Element mit der höchsten Eigenschaft (一番[いちばん]).',
     formation: 'Gruppe + の中[なか]で + Nomen + が + 一番[いちばん] + Adjektivです',
-    tipDe: 'In Fragen steht das Fragewort vor が: スポーツの中で何が一番好きですか？',
+    tipDe: 'In Fragen steht das Fragewort vor が: スポーツの中[なか]で何[なに]が一番[いちばん]好[す]きですか？',
     examples: [
       { jp: '季節[きせつ]の中[なか]で秋[あき]が一番[いちばん]好[す]きです。', de: 'Von den Jahreszeiten mag ich den Herbst am liebsten.' },
       { jp: '日本[にほん]で東京[とうきょう]が一番[いちばん]大[おお]きいです。', de: 'In Japan ist Tokio am größten.' },
@@ -275,12 +275,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n5-ni-iku',
     level: 'N5',
     category: 'verbs',
-    pattern: '〜に行く / 〜に来る',
+    pattern: '〜に行[い]く / 〜に来[く]る',
     reading: 'にいく / にくる',
     titleDe: 'Gehen/kommen, um etwas zu tun',
     summaryDe: 'Drückt den Zweck einer Bewegung aus („gehen zum Essen / Einkaufen“).',
     formation: 'Verb-Stamm (oder Nomen) + に + 行[い]く / 来[く]る / 帰[かえ]る',
-    tipDe: 'Bei する-Verben wie 買い物する fällt する einfach weg: 買い物に行く.',
+    tipDe: 'Bei する-Verben wie 買[か]い物[もの]する fällt する einfach weg: 買[か]い物[もの]に行[い]く.',
     examples: [
       { jp: '図書館[としょかん]へ本[ほん]を借[か]りに行[い]きます。', de: 'Ich gehe in die Bibliothek, um ein Buch auszuleihen.' },
       { jp: 'デパートへ買[か]い物[もの]に行[い]きました。', de: 'Ich bin ins Kaufhaus einkaufen gegangen.' },
@@ -320,12 +320,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n5-no-ga-verb',
     level: 'N5',
     category: 'nuance',
-    pattern: '〜のが好き / 〜のが上手',
+    pattern: '〜のが好[す]き / 〜のが上手[じょうず]',
     reading: 'のがすき / のがじょうず',
     titleDe: 'Nominalisierung mit の',
-    summaryDe: 'Verwandelt ein Verb in ein Nomen („das Lesen“, „das Kochen“), um es mit 好き/上手/速い zu verbinden.',
+    summaryDe: 'Verwandelt ein Verb in ein Nomen („das Lesen“, „das Kochen“), um es mit 好[す]き/上手[じょうず]/速[はや]い zu verbinden.',
     formation: 'Verb (Grundform) + の + が + 好[す]き/上手[じょうず]/速[はや]い',
-    tipDe: 'So kannst du sagen: „Ich mag es zu kochen“ = 料理を作るのが好きです.',
+    tipDe: 'So kannst du sagen: „Ich mag es zu kochen“ = 料理[りょうり]を作[つく]るのが好[す]きです.',
     examples: [
       { jp: '写真[しゃしん]を撮[と]るのが好[す]きです。', de: 'Ich mache gerne Fotos.' },
       { jp: '彼[かれ]は走[はし]るのが速[はや]いです。', de: 'Er läuft schnell.' },
@@ -335,12 +335,12 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     id: 'n5-plain-to-omou',
     level: 'N5',
     category: 'nuance',
-    pattern: '〜と思います',
+    pattern: '〜と思[おも]います',
     reading: 'とおもいます',
     titleDe: 'Ich denke, dass …',
     summaryDe: 'Gibt die eigene Meinung oder Vermutung wieder — davor steht immer die Grundform.',
     formation: 'Satz (Grundform) + と + 思[おも]います',
-    tipDe: 'Bei Nomen und な-Adjektiven im Präsens ein だ vor と setzen: 静かだと思います.',
+    tipDe: 'Bei Nomen und な-Adjektiven im Präsens ein だ vor と setzen: 静[しず]かだと思[おも]います.',
     examples: [
       { jp: '明日[あした]は晴[は]れると思[おも]います。', de: 'Ich denke, morgen wird es sonnig.' },
       { jp: 'この店[みせ]は便利[べんり]だと思[おも]います。', de: 'Ich finde, dieser Laden ist praktisch.' },
@@ -395,7 +395,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-desu-3', grammarId: 'n5-desu-janai', type: 'puzzle',
     promptDe: 'Baue: „Ich bin kein Lehrer.“', tokens: ['私[わたし]は', '先生[せんせい]', 'じゃないです。'], distractor: 'じゃなかった',
-    hint: 'Thema + は + Nomen + じゃないです.', explanationDe: '私は先生じゃないです bedeutet „Ich bin kein Lehrer.“',
+    hint: 'Thema + は + Nomen + じゃないです.', explanationDe: '私[わたし]は先生[せんせい]じゃないです bedeutet „Ich bin kein Lehrer.“',
   },
   {
     id: 'ex-n5-desu-4', grammarId: 'n5-desu-janai', type: 'fix',
@@ -421,7 +421,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-deshita-3', grammarId: 'n5-deshita', type: 'puzzle',
     promptDe: 'Baue: „Der Test war einfach.“', tokens: ['テストは', '簡単[かんたん]', 'でした。'], distractor: 'かったです',
-    hint: '簡単 ist ein な-Adjektiv.', explanationDe: 'Bei な-Adjektiven nutzt man でした.',
+    hint: '簡単[かんたん] ist ein な-Adjektiv.', explanationDe: 'Bei な-Adjektiven nutzt man でした.',
   },
   {
     id: 'ex-n5-deshita-4', grammarId: 'n5-deshita', type: 'fix',
@@ -447,7 +447,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-ka-3', grammarId: 'n5-ka-question', type: 'puzzle',
     promptDe: 'Baue: „Sind Sie Student?“', tokens: ['学生[がくせい]', 'です', 'か。'], distractor: 'が',
-    hint: 'Höfliche Frage mit か.', explanationDe: '学生ですか？ bedeutet „Sind Sie Student?“.',
+    hint: 'Höfliche Frage mit か.', explanationDe: '学生[がくせい]ですか？ bedeutet „Sind Sie Student?“.',
   },
   {
     id: 'ex-n5-ka-4', grammarId: 'n5-ka-question', type: 'dialogue',
@@ -462,7 +462,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-no-1', grammarId: 'n5-no-possession', type: 'cloze',
     promptDe: '„Mein Buch“', sentenceBefore: '私[わたし]', sentenceAfter: '本[ほん]です。',
     cue: 'Besitzpartikel', acceptedAnswers: ['の'], acceptedKana: ['の'],
-    displayAnswer: 'の', hint: 'Verbindet zwei Nomen.', explanationDe: '私の本 bedeutet „mein Buch“.',
+    displayAnswer: 'の', hint: 'Verbindet zwei Nomen.', explanationDe: '私[わたし]の本[ほん] bedeutet „mein Buch“.',
   },
   {
     id: 'ex-n5-no-2', grammarId: 'n5-no-possession', type: 'translate',
@@ -473,7 +473,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-no-3', grammarId: 'n5-no-possession', type: 'puzzle',
     promptDe: 'Baue: „Das ist Herr Tanakas Auto.“', tokens: ['田中[たなか]さんの', '車[くるま]', 'です。'], distractor: 'が',
-    hint: 'Besitzer zuerst mit の.', explanationDe: '田中さんの車 = Herr Tanakas Auto.',
+    hint: 'Besitzer zuerst mit の.', explanationDe: '田中[たなか]さんの車[くるま] = Herr Tanakas Auto.',
   },
   {
     id: 'ex-n5-no-4', grammarId: 'n5-no-possession', type: 'fix',
@@ -488,18 +488,18 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-mo-1', grammarId: 'n5-mo', type: 'cloze',
     promptDe: '„Ich bin auch Student.“', sentenceBefore: '私[わたし]', sentenceAfter: '学生[がくせい]です。',
     cue: 'auch / ebenfalls', acceptedAnswers: ['も'], acceptedKana: ['も'],
-    displayAnswer: 'も', hint: 'Ersetzt は.', explanationDe: '私も bedeutet „ich auch“.',
+    displayAnswer: 'も', hint: 'Ersetzt は.', explanationDe: '私[わたし]も bedeutet „ich auch“.',
   },
   {
     id: 'ex-n5-mo-2', grammarId: 'n5-mo', type: 'translate',
     promptDe: 'Schreibe: „Ich trinke auch Tee.“', vocabHints: [{ jp: 'お茶 (おちゃ)', de: 'Tee' }, { jp: '飲みます (のみます)', de: 'trinke' }],
     acceptedAnswers: ['お茶も飲みます', '私もお茶を飲みます'], acceptedKana: ['おちゃものみます', 'わたしもおちゃをのみます'],
-    displayAnswer: 'お茶[ちゃ]も飲[の]みます。', hint: 'も ersetzt を.', explanationDe: 'お茶も飲みます betont, dass auch Tee getrunken wird.',
+    displayAnswer: 'お茶[ちゃ]も飲[の]みます。', hint: 'も ersetzt を.', explanationDe: 'お茶[ちゃ]も飲[の]みます betont, dass auch Tee getrunken wird.',
   },
   {
     id: 'ex-n5-mo-3', grammarId: 'n5-mo', type: 'puzzle',
     promptDe: 'Baue: „Morgen ist es auch kalt.“', tokens: ['明日[あした]', 'も', '寒[さむ]いです。'], distractor: 'は',
-    hint: 'も ersetzt は direkt.', explanationDe: '明日も寒いです = Morgen ist es auch kalt.',
+    hint: 'も ersetzt は direkt.', explanationDe: '明日[あした]も寒[さむ]いです = Morgen ist es auch kalt.',
   },
   {
     id: 'ex-n5-mo-4', grammarId: 'n5-mo', type: 'fix',
@@ -550,7 +550,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-km-3', grammarId: 'n5-kara-made', type: 'puzzle',
     promptDe: 'Baue: „Von Montag bis Freitag“', tokens: ['月曜日[げつようび]', 'から', '金曜日[きんようび]', 'まで'], distractor: 'に',
-    hint: 'Start から, Ende まで.', explanationDe: '月曜日から金曜日まで = von Montag bis Freitag.',
+    hint: 'Start から, Ende まで.', explanationDe: '月曜日[げつようび]から金曜日[きんようび]まで = von Montag bis Freitag.',
   },
   {
     id: 'ex-n5-km-4', grammarId: 'n5-kara-made', type: 'translate',
@@ -577,7 +577,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere das Demonstrativwort.', segments: ['これ', '本[ほん]は', '高[たか]いです。'], errorIndex: 0,
     acceptedFixes: ['この'], acceptedFixesKana: ['この'],
     displayFix: 'この', correctedFullSentence: 'この本[ほん]は高[たか]いです。',
-    hint: 'Vor einem Nomen nutzt man この.', explanationDe: 'この本 ist korrekt, これ本 ist ungrammatisch.',
+    hint: 'Vor einem Nomen nutzt man この.', explanationDe: 'この本[ほん] ist korrekt, これ本[ほん] ist ungrammatisch.',
   },
   {
     id: 'ex-n5-kosoado-4', grammarId: 'n5-ko-so-a-do', type: 'puzzle',
@@ -617,24 +617,24 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-mneg-1', grammarId: 'n5-masu-neg', type: 'cloze',
     promptDe: '„Ich trinke keinen Kaffee.“', sentenceBefore: 'コーヒーを飲[の]', sentenceAfter: '。',
     cue: '飲[の]む → nicht trinken (höflich)', acceptedAnswers: ['みません'], acceptedKana: ['みません'],
-    displayAnswer: 'みません', hint: 'ます-Stamm + ません.', explanationDe: '飲む → 飲みません.',
+    displayAnswer: 'みません', hint: 'ます-Stamm + ません.', explanationDe: '飲[の]む → 飲[の]みません.',
   },
   {
     id: 'ex-n5-mneg-2', grammarId: 'n5-masu-neg', type: 'cloze',
     promptDe: '„Gestern bin ich nicht gegangen.“', sentenceBefore: '昨日[きのう]は行[い]', sentenceAfter: '。',
     cue: '行[い]く → ging nicht (höflich)', acceptedAnswers: ['きませんでした'], acceptedKana: ['きませんでした'],
-    displayAnswer: 'きませんでした', hint: 'ませんでした für Vergangenheit.', explanationDe: '行く → 行きませんでした.',
+    displayAnswer: 'きませんでした', hint: 'ませんでした für Vergangenheit.', explanationDe: '行[い]く → 行[い]きませんでした.',
   },
   {
     id: 'ex-n5-mneg-3', grammarId: 'n5-masu-neg', type: 'translate',
     promptDe: 'Schreibe: „Ich esse kein Fleisch.“', vocabHints: [{ jp: '肉 (にく)', de: 'Fleisch' }, { jp: '食べる (たべる)', de: 'essen' }],
     acceptedAnswers: ['肉を食べません'], acceptedKana: ['にくをたべません'],
-    displayAnswer: '肉[にく]を食[た]べません。', hint: '食べ + ません.', explanationDe: 'Höfliche Verneinung von 食べます.',
+    displayAnswer: '肉[にく]を食[た]べません。', hint: '食[た]べ + ません.', explanationDe: 'Höfliche Verneinung von 食[た]べます.',
   },
   {
     id: 'ex-n5-mneg-4', grammarId: 'n5-masu-neg', type: 'puzzle',
     promptDe: 'Baue: „Ich habe nicht geschlafen.“', tokens: ['私[わたし]は', '寝[ね]', 'ませんでした。'], distractor: 'ないでした',
-    hint: 'Stamm + ませんでした.', explanationDe: '寝ませんでした = habe nicht geschlafen.',
+    hint: 'Stamm + ませんでした.', explanationDe: '寝[ね]ませんでした = habe nicht geschlafen.',
   },
 
   // n5-mashou
@@ -642,7 +642,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-mashou-1', grammarId: 'n5-mashou', type: 'cloze',
     promptDe: '„Lass uns kurz Pause machen!“', sentenceBefore: '少[すこ]し休[やす]', sentenceAfter: '。',
     cue: '休[やす]む → Lass uns …', acceptedAnswers: ['みましょう'], acceptedKana: ['みましょう'],
-    displayAnswer: 'みましょう', hint: 'ます-Stamm + ましょう.', explanationDe: '休む → 休みましょう.',
+    displayAnswer: 'みましょう', hint: 'ます-Stamm + ましょう.', explanationDe: '休[やす]む → 休[やす]みましょう.',
   },
   {
     id: 'ex-n5-mashou-2', grammarId: 'n5-mashou', type: 'translate',
@@ -653,14 +653,14 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n5-mashou-3', grammarId: 'n5-mashou', type: 'puzzle',
     promptDe: 'Baue: „Lass uns nach Hause gehen.“', tokens: ['家[いえ]に', '帰[かえ]り', 'ましょう。'], distractor: 'ますか',
-    hint: 'Vorschlag mit ましょう.', explanationDe: '帰りましょう = lass uns heimgehen.',
+    hint: 'Vorschlag mit ましょう.', explanationDe: '帰[かえ]りましょう = lass uns heimgehen.',
   },
   {
     id: 'ex-n5-mashou-4', grammarId: 'n5-mashou', type: 'dialogue',
     contextDe: 'Dein Freund trägt eine sehr schwere Tasche.', speakerA: { name: 'Freund', jp: 'この荷物[にもつ]、重[おも]いなあ。', de: 'Dieses Gepäck ist schwer.' },
     replyGoalDe: 'Biete an: „Soll ich es tragen?“', vocabHints: [{ jp: '持つ (もつ)', de: 'tragen / halten' }],
     acceptedAnswers: ['持ちましょうか', '荷物を持ちましょうか'], acceptedKana: ['もちましょうか', 'にもつをもちましょうか'],
-    displayAnswer: '持[も]ちましょうか。', hint: '持つ → 持ちましょうか.', explanationDe: 'Eine sehr höfliche und natürliche Hilfsangebote-Form.',
+    displayAnswer: '持[も]ちましょうか。', hint: '持[も]つ → 持[も]ちましょうか.', explanationDe: 'Eine sehr höfliche und natürliche Hilfsangebote-Form.',
   },
 
   // n5-masen-ka
@@ -668,25 +668,25 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-masenka-1', grammarId: 'n5-masen-ka', type: 'cloze',
     promptDe: '„Möchtest du zusammen essen?“', sentenceBefore: '一緒[いっしょ]に食[た]べ', sentenceAfter: '。',
     cue: 'höfliche Einladung', acceptedAnswers: ['ませんか'], acceptedKana: ['ませんか'],
-    displayAnswer: 'ませんか', hint: 'Stamm + ませんか.', explanationDe: '食べませんか lädt höflich ein.',
+    displayAnswer: 'ませんか', hint: 'Stamm + ませんか.', explanationDe: '食[た]べませんか lädt höflich ein.',
   },
   {
     id: 'ex-n5-masenka-2', grammarId: 'n5-masen-ka', type: 'translate',
     promptDe: 'Schreibe: „Möchtest du ins Café gehen?“', vocabHints: [{ jp: 'カフェ', de: 'Café' }, { jp: '行く (いく)', de: 'gehen' }],
     acceptedAnswers: ['カフェに行きませんか', 'カフェへ行きませんか'], acceptedKana: ['かふぇにいきませんか', 'かふぇへいきませんか'],
-    displayAnswer: 'カフェに行[い]きませんか。', hint: '行き + ませんか.', explanationDe: 'Sehr höfliche Einladung.',
+    displayAnswer: 'カフェに行[い]きませんか。', hint: '行[い]き + ませんか.', explanationDe: 'Sehr höfliche Einladung.',
   },
   {
     id: 'ex-n5-masenka-3', grammarId: 'n5-masen-ka', type: 'puzzle',
-    promptDe: 'Baue: „Schauen wir zusammen einen Film?“', tokens: ['一緒[いっしょ]に', '映画[えいが]を', '見[み]ませんか。'], distractor: '見ますか',
-    hint: 'Einladung mit ませんか.', explanationDe: '見ませんか klingt deutlich einladender als 見ますか.',
+    promptDe: 'Baue: „Schauen wir zusammen einen Film?“', tokens: ['一緒[いっしょ]に', '映画[えいが]を', '見[み]ませんか。'], distractor: '見[み]ますか',
+    hint: 'Einladung mit ませんか.', explanationDe: '見[み]ませんか klingt deutlich einladender als 見[み]ますか.',
   },
   {
     id: 'ex-n5-masenka-4', grammarId: 'n5-masen-ka', type: 'dialogue',
     contextDe: 'Du möchtest am Sonntag mit einem Freund Kaffee trinken.', speakerA: { name: 'Freund', jp: '日曜日[にちようび]は暇[ひま]ですよ。', de: 'Am Sonntag habe ich frei.' },
     replyGoalDe: 'Lade ein: „Wollen wir Kaffee trinken?“', vocabHints: [{ jp: 'コーヒー', de: 'Kaffee' }, { jp: '飲む (のむ)', de: 'trinken' }],
     acceptedAnswers: ['コーヒーを飲みませんか', '一緒にコーヒーを飲みませんか'], acceptedKana: ['こーひーをのみませんか', 'いっしょにこーひーをのみませんか'],
-    displayAnswer: 'コーヒーを飲[の]みませんか。', hint: '飲みませんか.', explanationDe: 'Perfekt für spontane Einladungen.',
+    displayAnswer: 'コーヒーを飲[の]みませんか。', hint: '飲[の]みませんか.', explanationDe: 'Perfekt für spontane Einladungen.',
   },
 
   // n5-ga-but
@@ -720,25 +720,25 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-suki-1', grammarId: 'n5-suki-kirai', type: 'cloze',
     promptDe: '„Ich mag Musik.“', sentenceBefore: '音楽[おんがく]', sentenceAfter: '好[す]きです。',
     cue: 'Partikel vor 好[す]き', acceptedAnswers: ['が'], acceptedKana: ['が'],
-    displayAnswer: 'が', hint: 'Nicht を!', explanationDe: '好き und 嫌い verlangen immer が.',
+    displayAnswer: 'が', hint: 'Nicht を!', explanationDe: '好[す]き und 嫌[きら]い verlangen immer が.',
   },
   {
     id: 'ex-n5-suki-2', grammarId: 'n5-suki-kirai', type: 'translate',
     promptDe: 'Schreibe: „Ich mag Katzen.“', vocabHints: [{ jp: '猫 (ねこ)', de: 'Katze' }, { jp: '好き (すき)', de: 'mögen' }],
     acceptedAnswers: ['猫が好きです', '私は猫が好きです'], acceptedKana: ['ねこがすきです', 'わたしはねこがすきです'],
-    displayAnswer: '猫[ねこ]が好[す]きです。', hint: 'Nomen + が好きです.', explanationDe: 'Das gemochte Objekt steht mit が.',
+    displayAnswer: '猫[ねこ]が好[す]きです。', hint: 'Nomen + が好[す]きです.', explanationDe: 'Das gemochte Objekt steht mit が.',
   },
   {
     id: 'ex-n5-suki-3', grammarId: 'n5-suki-kirai', type: 'puzzle',
     promptDe: 'Baue: „Ich mag Regen nicht.“', tokens: ['雨[あめ]が', '嫌[きら]い', 'です。'], distractor: 'を',
-    hint: '嫌い nutzt ebenfalls が.', explanationDe: '雨が嫌いです = Ich mag Regen nicht.',
+    hint: '嫌[きら]い nutzt ebenfalls が.', explanationDe: '雨[あめ]が嫌[きら]いです = Ich mag Regen nicht.',
   },
   {
     id: 'ex-n5-suki-4', grammarId: 'n5-suki-kirai', type: 'fix',
     promptDe: 'Korrigiere die Partikel.', segments: ['寿司[すし]', 'を', '好[す]きです。'], errorIndex: 1,
     acceptedFixes: ['が'], acceptedFixesKana: ['が'],
     displayFix: 'が', correctedFullSentence: '寿司[すし]が好[す]きです。',
-    hint: '好き ist ein な-Adjektiv, kein transitives Verb.', explanationDe: 'Immer が vor 好き verwenden.',
+    hint: '好[す]き ist ein な-Adjektiv, kein transitives Verb.', explanationDe: 'Immer が vor 好[す]き verwenden.',
   },
 
   // n5-jouzu-heta
@@ -746,24 +746,24 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-jouzu-1', grammarId: 'n5-jouzu-heta', type: 'cloze',
     promptDe: '„Meine Schwester kocht gut.“', sentenceBefore: '妹[いもうと]は料理[りょうり]が', sentenceAfter: 'です。',
     cue: 'gut in / geschickt', acceptedAnswers: ['上手', 'じょうず'], acceptedKana: ['じょうず'],
-    displayAnswer: '上手[じょうず]', hint: 'Gegenteil von 下手.', explanationDe: '料理が上手です = kann gut kochen.',
+    displayAnswer: '上手[じょうず]', hint: 'Gegenteil von 下手[へた].', explanationDe: '料理[りょうり]が上手[じょうず]です = kann gut kochen.',
   },
   {
     id: 'ex-n5-jouzu-2', grammarId: 'n5-jouzu-heta', type: 'cloze',
     promptDe: '„Ich singe schlecht.“', sentenceBefore: '私[わたし]は歌[うた]が', sentenceAfter: 'です。',
     cue: 'schlecht in / ungeschickt', acceptedAnswers: ['下手', 'へた'], acceptedKana: ['へた'],
-    displayAnswer: '下手[へた]', hint: 'Gegenteil von 上手.', explanationDe: '歌が下手です = kann nicht gut singen.',
+    displayAnswer: '下手[へた]', hint: 'Gegenteil von 上手[じょうず].', explanationDe: '歌[うた]が下手[へた]です = kann nicht gut singen.',
   },
   {
     id: 'ex-n5-jouzu-3', grammarId: 'n5-jouzu-heta', type: 'puzzle',
     promptDe: 'Baue: „Sie spricht gut Japanisch.“', tokens: ['彼女[かのじょ]は', '日本語[にほんご]が', '上手[じょうず]です。'], distractor: 'を',
-    hint: 'Fähigkeiten immer mit が.', explanationDe: '日本語が上手です.',
+    hint: 'Fähigkeiten immer mit が.', explanationDe: '日本語[にほんご]が上手[じょうず]です.',
   },
   {
     id: 'ex-n5-jouzu-4', grammarId: 'n5-jouzu-heta', type: 'translate',
     promptDe: 'Schreibe: „Ich bin schlecht im Zeichnen.“', vocabHints: [{ jp: '絵 (え)', de: 'Bild/Zeichnen' }, { jp: '下手 (へた)', de: 'schlecht in' }],
     acceptedAnswers: ['絵が下手です', '私は絵が下手です'], acceptedKana: ['えがへたです', 'わたしはえがへたです'],
-    displayAnswer: '絵[え]が下手[へた]です。', hint: 'Nomen + が下手です.', explanationDe: '下手 wird mit が verbunden.',
+    displayAnswer: '絵[え]が下手[へた]です。', hint: 'Nomen + が下手[へた]です.', explanationDe: '下手[へた] wird mit が verbunden.',
   },
 
   // n5-hoshii
@@ -789,7 +789,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere die Partikel.', segments: ['新[あたら]しい', '靴[くつ]を', 'ほしいです。'], errorIndex: 1,
     acceptedFixes: ['靴が'], acceptedFixesKana: ['くつが'],
     displayFix: '靴が', correctedFullSentence: '新[あたら]しい靴[くつ]がほしいです。',
-    hint: 'Vor ほしい steht が.', explanationDe: '靴がほしいです ist korrekt.',
+    hint: 'Vor ほしい steht が.', explanationDe: '靴[くつ]がほしいです ist korrekt.',
   },
 
   // n5-yori-no-hou
@@ -801,8 +801,8 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n5-yori-2', grammarId: 'n5-yori-no-hou', type: 'puzzle',
-    promptDe: 'Baue: „Ich mag den Winter lieber als den Sommer.“', tokens: ['夏[なつ]より', '冬[ふゆ]のほうが', '好[す]きです。'], distractor: '一番',
-    hint: 'より zuerst, のほうが danach.', explanationDe: '夏より冬のほうが好きです.',
+    promptDe: 'Baue: „Ich mag den Winter lieber als den Sommer.“', tokens: ['夏[なつ]より', '冬[ふゆ]のほうが', '好[す]きです。'], distractor: '一番[いちばん]',
+    hint: 'より zuerst, のほうが danach.', explanationDe: '夏[なつ]より冬[ふゆ]のほうが好[す]きです.',
   },
   {
     id: 'ex-n5-yori-3', grammarId: 'n5-yori-no-hou', type: 'translate',
@@ -815,7 +815,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere den Vergleich.', segments: ['犬[いぬ]より', '猫[ねこ]', 'をほうが', '好[す]きです。'], errorIndex: 2,
     acceptedFixes: ['のほうが'], acceptedFixesKana: ['のほうが'],
     displayFix: 'のほうが', correctedFullSentence: '犬[いぬ]より猫[ねこ]のほうが好[す]きです。',
-    hint: 'Immer のほうが.', explanationDe: '猫のほうが = Katzen (auf der Seite von).',
+    hint: 'Immer のほうが.', explanationDe: '猫[ねこ]のほうが = Katzen (auf der Seite von).',
   },
 
   // n5-ichiban
@@ -823,24 +823,24 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-ichiban-1', grammarId: 'n5-ichiban', type: 'cloze',
     promptDe: '„In Japan ist Tokio am größten.“', sentenceBefore: '日本[にほん]で東京[とうきょう]が', sentenceAfter: '大[おお]きいです。',
     cue: 'am meisten / Nummer 1', acceptedAnswers: ['一番', 'いちばん'], acceptedKana: ['いちばん'],
-    displayAnswer: '一番[いちばん]', hint: 'Superlativ-Wort.', explanationDe: '一番 steht direkt vor dem Adjektiv.',
+    displayAnswer: '一番[いちばん]', hint: 'Superlativ-Wort.', explanationDe: '一番[いちばん] steht direkt vor dem Adjektiv.',
   },
   {
     id: 'ex-n5-ichiban-2', grammarId: 'n5-ichiban', type: 'puzzle',
     promptDe: 'Baue: „Von den Jahreszeiten mag ich den Herbst am liebsten.“', tokens: ['季節[きせつ]の中[なか]で', '秋[あき]が', '一番[いちばん]好[す]きです。'], distractor: 'より',
-    hint: 'Gruppe + の中で.', explanationDe: '季節の中で秋が一番好きです.',
+    hint: 'Gruppe + の中[なか]で.', explanationDe: '季節[きせつ]の中[なか]で秋[あき]が一番[いちばん]好[す]きです.',
   },
   {
     id: 'ex-n5-ichiban-3', grammarId: 'n5-ichiban', type: 'translate',
     promptDe: 'Schreibe: „Ich mag Ramen am liebsten.“', vocabHints: [{ jp: 'ラーメン', de: 'Ramen' }, { jp: '一番 (いちばん)', de: 'am meisten' }],
     acceptedAnswers: ['ラーメンが一番好きです'], acceptedKana: ['らーめんがいちばんすきです'],
-    displayAnswer: 'ラーメンが一番[いちばん]好[す]きです。', hint: 'Nomen + が一番好きです.', explanationDe: 'Kurzform ohne の中で ist sehr üblich.',
+    displayAnswer: 'ラーメンが一番[いちばん]好[す]きです。', hint: 'Nomen + が一番[いちばん]好[す]きです.', explanationDe: 'Kurzform ohne の中[なか]で ist sehr üblich.',
   },
   {
     id: 'ex-n5-ichiban-4', grammarId: 'n5-ichiban', type: 'cloze',
     promptDe: '„Was magst du von den Früchten am liebsten?“', sentenceBefore: '果物[くだもの]の', sentenceAfter: '何[なに]が一番[いちばん]好[す]きですか。',
     cue: 'unter / innerhalb von', acceptedAnswers: ['中で', 'なかで'], acceptedKana: ['なかで'],
-    displayAnswer: '中[なか]で', hint: 'の + 中で.', explanationDe: '果物の中で = unter den Früchten.',
+    displayAnswer: '中[なか]で', hint: 'の + 中[なか]で.', explanationDe: '果物[くだもの]の中[なか]で = unter den Früchten.',
   },
 
   // n5-ni-iku
@@ -848,25 +848,25 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-niiku-1', grammarId: 'n5-ni-iku', type: 'cloze',
     promptDe: '„Ich gehe ins Kaufhaus einkaufen.“', sentenceBefore: 'デパートへ買[か]い物[もの]', sentenceAfter: '行[い]きます。',
     cue: 'Zweckpartikel', acceptedAnswers: ['に'], acceptedKana: ['に'],
-    displayAnswer: 'に', hint: 'Verb-Stamm / Nomen + に + 行く.', explanationDe: 'に markiert das Ziel/den Zweck einer Bewegung.',
+    displayAnswer: 'に', hint: 'Verb-Stamm / Nomen + に + 行[い]く.', explanationDe: 'に markiert das Ziel/den Zweck einer Bewegung.',
   },
   {
     id: 'ex-n5-niiku-2', grammarId: 'n5-ni-iku', type: 'translate',
     promptDe: 'Schreibe: „Ich gehe einen Film schauen.“', vocabHints: [{ jp: '映画 (えいが)', de: 'Film' }, { jp: '見る (みる)', de: 'sehen' }],
     acceptedAnswers: ['映画を見に行きます'], acceptedKana: ['えいがをみにいきます'],
-    displayAnswer: '映画[えいが]を見[み]に行[い]きます。', hint: 'Stamm von 見る + に行きます.', explanationDe: '見に行く = hingehen, um zu sehen.',
+    displayAnswer: '映画[えいが]を見[み]に行[い]きます。', hint: 'Stamm von 見[み]る + に行[い]きます.', explanationDe: '見[み]に行[い]く = hingehen, um zu sehen.',
   },
   {
     id: 'ex-n5-niiku-3', grammarId: 'n5-ni-iku', type: 'puzzle',
     promptDe: 'Baue: „Ich bin nach Japan zum Lernen gekommen.“', tokens: ['日本[にほん]へ', '勉強[べんきょう]に', '来[き]ました。'], distractor: 'で',
-    hint: 'Zweck mit に.', explanationDe: '勉強に来ました = kam zum Lernen.',
+    hint: 'Zweck mit に.', explanationDe: '勉強[べんきょう]に来[き]ました = kam zum Lernen.',
   },
   {
     id: 'ex-n5-niiku-4', grammarId: 'n5-ni-iku', type: 'fix',
     promptDe: 'Korrigiere die Zweckform.', segments: ['本[ほん]を', '買[か]って', 'に行[い]きます。'], errorIndex: 1,
     acceptedFixes: ['買い'], acceptedFixesKana: ['かい'],
     displayFix: '買い', correctedFullSentence: '本[ほん]を買[か]いに行[い]きます。',
-    hint: 'Vor に行く steht der ます-Stamm.', explanationDe: '買う → 買いに行く.',
+    hint: 'Vor に行[い]く steht der ます-Stamm.', explanationDe: '買[か]う → 買[か]いに行[い]く.',
   },
 
   // n5-te-kara
@@ -880,19 +880,19 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-tekara-2', grammarId: 'n5-te-kara', type: 'translate',
     promptDe: 'Schreibe: „Nach dem Aufstehen trinke ich Kaffee.“', vocabHints: [{ jp: '起きる (おきる)', de: 'aufstehen' }, { jp: 'コーヒー', de: 'Kaffee' }],
     acceptedAnswers: ['起きてからコーヒーを飲みます'], acceptedKana: ['おきてからこーひーをのみます'],
-    displayAnswer: '起[お]きてからコーヒーを飲[の]みます。', hint: '起きてから + Satz.', explanationDe: 'Erst aufstehen, dann Kaffee trinken.',
+    displayAnswer: '起[お]きてからコーヒーを飲[の]みます。', hint: '起[お]きてから + Satz.', explanationDe: 'Erst aufstehen, dann Kaffee trinken.',
   },
   {
     id: 'ex-n5-tekara-3', grammarId: 'n5-te-kara', type: 'puzzle',
-    promptDe: 'Baue: „Nachdem die Arbeit vorbei ist, gehe ich heim.“', tokens: ['仕事[しごと]が', '終[お]わってから、', '帰[かえ]ります。'], distractor: '前に',
-    hint: 'A abgeschlossen → B.', explanationDe: '終わってから = nachdem es vorbei ist.',
+    promptDe: 'Baue: „Nachdem die Arbeit vorbei ist, gehe ich heim.“', tokens: ['仕事[しごと]が', '終[お]わってから、', '帰[かえ]ります。'], distractor: '前[まえ]に',
+    hint: 'A abgeschlossen → B.', explanationDe: '終[お]わってから = nachdem es vorbei ist.',
   },
   {
     id: 'ex-n5-tekara-4', grammarId: 'n5-te-kara', type: 'fix',
     promptDe: 'Korrigiere die Verbform vor から.', segments: ['本[ほん]を', '読[よ]む', 'から寝[ね]ます。'], errorIndex: 1,
     acceptedFixes: ['読んで'], acceptedFixesKana: ['よんで'],
     displayFix: '読んで', correctedFullSentence: '本[ほん]を読[よ]んでから寝[ね]ます。',
-    hint: 'Für „nachdem“ braucht man die て-Form.', explanationDe: '読む → 読んでから.',
+    hint: 'Für „nachdem“ braucht man die て-Form.', explanationDe: '読[よ]む → 読[よ]んでから.',
   },
 
   // n5-tari-tari
@@ -918,7 +918,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere die Aufzählung.', segments: ['本[ほん]を', '読[よ]みたり、', '寝[ね]たりします。'], errorIndex: 1,
     acceptedFixes: ['読んだり'], acceptedFixesKana: ['よんだり'],
     displayFix: '読んだり', correctedFullSentence: '本[ほん]を読[よ]んだり、寝[ね]たりします。',
-    hint: 'Immer aus der た-Form bilden.', explanationDe: '読む → 読んだ → 読んだり.',
+    hint: 'Immer aus der た-Form bilden.', explanationDe: '読[よ]む → 読[よ]んだ → 読[よ]んだり.',
   },
 
   // n5-no-ga-verb
@@ -926,25 +926,25 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-noga-1', grammarId: 'n5-no-ga-verb', type: 'cloze',
     promptDe: '„Ich mache gerne Fotos.“', sentenceBefore: '写真[しゃしん]を撮[と]る', sentenceAfter: 'が好[す]きです。',
     cue: 'Nominalisierer', acceptedAnswers: ['の', 'こと'], acceptedKana: ['の', 'こと'],
-    displayAnswer: 'の', hint: 'Macht aus dem Verb ein Nomen.', explanationDe: 'Verb + のが好きです.',
+    displayAnswer: 'の', hint: 'Macht aus dem Verb ein Nomen.', explanationDe: 'Verb + のが好[す]きです.',
   },
   {
     id: 'ex-n5-noga-2', grammarId: 'n5-no-ga-verb', type: 'translate',
     promptDe: 'Schreibe: „Ich lese gerne Bücher.“', vocabHints: [{ jp: '本 (ほん)', de: 'Buch' }, { jp: '読む (よむ)', de: 'lesen' }],
     acceptedAnswers: ['本を読むのが好きです', '本を読むことが好きです'], acceptedKana: ['ほんをよむのがすきです', 'ほんをよむことがすきです'],
-    displayAnswer: '本[ほん]を読[よ]むのが好[す]きです。', hint: 'Grundform + のが好きです.', explanationDe: 'の nominalisiert das Verb 読む.',
+    displayAnswer: '本[ほん]を読[よ]むのが好[す]きです。', hint: 'Grundform + のが好[す]きです.', explanationDe: 'の nominalisiert das Verb 読[よ]む.',
   },
   {
     id: 'ex-n5-noga-3', grammarId: 'n5-no-ga-verb', type: 'puzzle',
     promptDe: 'Baue: „Er läuft schnell.“', tokens: ['彼[かれ]は', '走[はし]るのが', '速[はや]いです。'], distractor: 'を',
-    hint: 'Verb + のが + Adjektiv.', explanationDe: '走るのが速いです.',
+    hint: 'Verb + のが + Adjektiv.', explanationDe: '走[はし]るのが速[はや]いです.',
   },
   {
     id: 'ex-n5-noga-4', grammarId: 'n5-no-ga-verb', type: 'fix',
     promptDe: 'Korrigiere den fehlenden Nominalisierer.', segments: ['泳[およ]ぐ', 'が', '好[す]きです。'], errorIndex: 0,
     acceptedFixes: ['泳ぐの'], acceptedFixesKana: ['およぐの'],
     displayFix: '泳ぐの', correctedFullSentence: '泳[およ]ぐのが好[す]きです。',
-    hint: 'Ein Verb kann nicht direkt vor が stehen.', explanationDe: 'Immer の einfügen: 泳ぐのが好きです.',
+    hint: 'Ein Verb kann nicht direkt vor が stehen.', explanationDe: 'Immer の einfügen: 泳[およ]ぐのが好[す]きです.',
   },
 
   // n5-plain-to-omou
@@ -952,25 +952,25 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-omou-1', grammarId: 'n5-plain-to-omou', type: 'cloze',
     promptDe: '„Ich denke, morgen wird es sonnig.“', sentenceBefore: '明日[あした]は晴[は]れる', sentenceAfter: '思[おも]います。',
     cue: 'dass (Zitatpartikel)', acceptedAnswers: ['と'], acceptedKana: ['と'],
-    displayAnswer: 'と', hint: 'Grundform + と + 思います.', explanationDe: 'と leitet den Gedanken ein.',
+    displayAnswer: 'と', hint: 'Grundform + と + 思[おも]います.', explanationDe: 'と leitet den Gedanken ein.',
   },
   {
     id: 'ex-n5-omou-2', grammarId: 'n5-plain-to-omou', type: 'translate',
     promptDe: 'Schreibe: „Ich denke, es ist lecker.“', vocabHints: [{ jp: 'おいしい', de: 'lecker' }],
     acceptedAnswers: ['おいしいと思います'], acceptedKana: ['おいしいとおもいます'],
-    displayAnswer: 'おいしいと思[おも]います。', hint: 'い-Adj + と思います.', explanationDe: 'い-Adjektive bleiben ohne だ vor と.',
+    displayAnswer: 'おいしいと思[おも]います。', hint: 'い-Adj + と思[おも]います.', explanationDe: 'い-Adjektive bleiben ohne だ vor と.',
   },
   {
     id: 'ex-n5-omou-3', grammarId: 'n5-plain-to-omou', type: 'puzzle',
     promptDe: 'Baue: „Ich finde, es ist praktisch.“', tokens: ['便利[べんり]だ', 'と', '思[おも]います。'], distractor: 'です',
-    hint: 'な-Adjektive brauchen だ vor と.', explanationDe: '便利だと思います.',
+    hint: 'な-Adjektive brauchen だ vor と.', explanationDe: '便利[べんり]だと思[おも]います.',
   },
   {
     id: 'ex-n5-omou-4', grammarId: 'n5-plain-to-omou', type: 'fix',
     promptDe: 'Korrigiere die Form vor と.', segments: ['明日[あした]は', '雨[あめ]です', 'と思[おも]います。'], errorIndex: 1,
     acceptedFixes: ['雨だ'], acceptedFixesKana: ['あめだ'],
     displayFix: '雨だ', correctedFullSentence: '明日[あした]は雨[あめ]だと思[おも]います。',
-    hint: 'Grundform (だ) statt です.', explanationDe: 'Vor と思います steht bei Nomen だ.',
+    hint: 'Grundform (だ) statt です.', explanationDe: 'Vor と思[おも]います steht bei Nomen だ.',
   },
 
   // n5-toki
@@ -978,12 +978,12 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-toki-1', grammarId: 'n5-toki', type: 'cloze',
     promptDe: '„Wenn ich frei habe, höre ich Musik.“', sentenceBefore: '暇[ひま]な', sentenceAfter: '、音楽[おんがく]を聞[き]きます。',
     cue: 'wenn / als', acceptedAnswers: ['とき', '時'], acceptedKana: ['とき'],
-    displayAnswer: 'とき', hint: 'な-Adj + な + とき.', explanationDe: '暇なとき = wenn ich frei habe.',
+    displayAnswer: 'とき', hint: 'な-Adj + な + とき.', explanationDe: '暇[ひま]なとき = wenn ich frei habe.',
   },
   {
     id: 'ex-n5-toki-2', grammarId: 'n5-toki', type: 'puzzle',
     promptDe: 'Baue: „Wenn ich müde bin, schlafe ich.“', tokens: ['疲[つか]れた', 'とき、', '寝[ね]ます。'], distractor: 'で',
-    hint: 'た-Form + とき.', explanationDe: '疲れたとき = wenn ich müde bin.',
+    hint: 'た-Form + とき.', explanationDe: '疲[つか]れたとき = wenn ich müde bin.',
   },
   {
     id: 'ex-n5-toki-3', grammarId: 'n5-toki', type: 'translate',
@@ -996,7 +996,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere die Verbindung vor とき.', segments: ['子供[こども]', 'だ', 'とき、よく泳[およ]ぎました。'], errorIndex: 1,
     acceptedFixes: ['の'], acceptedFixesKana: ['の'],
     displayFix: 'の', correctedFullSentence: '子供[こども]のとき、よく泳[およ]ぎました。',
-    hint: 'Vor とき verbindet man Nomen mit の.', explanationDe: '子供のとき = als ich ein Kind war.',
+    hint: 'Vor とき verbindet man Nomen mit の.', explanationDe: '子供[こども]のとき = als ich ein Kind war.',
   },
 
   // n5-dake-shika
@@ -1004,7 +1004,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     id: 'ex-n5-dake-1', grammarId: 'n5-dake-shika', type: 'cloze',
     promptDe: '„Bitte warte nur 5 Minuten.“', sentenceBefore: '五分[ごふん]', sentenceAfter: '待[ま]ってください。',
     cue: 'nur (neutral/positiv)', acceptedAnswers: ['だけ'], acceptedKana: ['だけ'],
-    displayAnswer: 'だけ', hint: 'Positiver Satz → だけ.', explanationDe: '五分だけ待ってください.',
+    displayAnswer: 'だけ', hint: 'Positiver Satz → だけ.', explanationDe: '五分[ごふん]だけ待[ま]ってください.',
   },
   {
     id: 'ex-n5-dake-2', grammarId: 'n5-dake-shika', type: 'cloze',
@@ -1017,7 +1017,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
     promptDe: 'Korrigiere die Partikel.', segments: ['水[みず]', 'だけ', 'ありません。'], errorIndex: 1,
     acceptedFixes: ['しか'], acceptedFixesKana: ['しか'],
     displayFix: 'しか', correctedFullSentence: '水[みず]しかありません。',
-    hint: 'Bei ありません betont しか „nur“.', explanationDe: '水しかありません = es gibt bloß Wasser.',
+    hint: 'Bei ありません betont しか „nur“.', explanationDe: '水[みず]しかありません = es gibt bloß Wasser.',
   },
   {
     id: 'ex-n5-dake-4', grammarId: 'n5-dake-shika', type: 'translate',

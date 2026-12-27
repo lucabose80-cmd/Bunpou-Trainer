@@ -10,7 +10,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Thema vs. Subjekt',
     summaryDe: 'は markiert das bekannte Gesprächsthema, が hebt das konkrete Subjekt oder neue Information hervor.',
     formation: 'Nomen + は / Nomen + が',
-    tipDe: 'Nach Fragewörtern (誰, 何, どれ) und bei Vorlieben/Fähigkeiten (好き, 上手, ある/いる) steht fast immer が.',
+    tipDe: 'Nach Fragewörtern (誰[だれ], 何[なに], どれ) und bei Vorlieben/Fähigkeiten (好[す]き, 上手[じょうず], ある/いる) steht fast immer が.',
     examples: [
       { jp: '私[わたし]は学生[がくせい]です。', de: 'Ich bin Student.' },
       { jp: '誰[だれ]が来[き]ますか。', de: 'Wer kommt?' },
@@ -40,7 +40,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Direktes Objekt & Richtung',
     summaryDe: 'を markiert das direkte Objekt einer Handlung. へ zeigt die Bewegungsrichtung an (gelesen als „e“).',
     formation: 'Objekt + を + Verb · Ort + へ + 行[い]く/来[く]る/帰[かえ]る',
-    tipDe: 'Auch beim Verlassen oder Durchqueren eines Ortes (公園を歩く, 駅を出る) steht を!',
+    tipDe: 'Auch beim Verlassen oder Durchqueren eines Ortes (公園[こうえん]を歩[ある]く, 駅[えき]を出[で]る) steht を!',
     examples: [
       { jp: '毎朝[まいあさ]コーヒーを飲[の]みます。', de: 'Jeden Morgen trinke ich Kaffee.' },
       { jp: '来週[らいしゅう]、日本[にほん]へ行[い]きます。', de: 'Nächste Woche fahre ich nach Japan.' },
@@ -55,7 +55,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Höfliche Gegenwarts- & Vergangenheitsform',
     summaryDe: 'Die Standard-Höflichkeitsform für Verben im Präsens, Futur und in der Vergangenheit.',
     formation: 'Verb-Stamm + ます / ません / ました / ませんでした',
-    tipDe: 'Im Japanischen gibt es keine eigene Futurform – 明日食べます heißt „ich werde morgen essen“.',
+    tipDe: 'Im Japanischen gibt es keine eigene Futurform – 明日[あした]食[た]べます heißt „ich werde morgen essen“.',
     examples: [
       { jp: '昨日[きのう]、映画[えいが]を見[み]ました。', de: 'Gestern habe ich einen Film gesehen.' },
       { jp: '今朝[けさ]、朝[あさ]ごはんを食[た]べませんでした。', de: 'Heute Morgen habe ich nicht gefrühstückt.' },
@@ -99,7 +99,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Verlaufsform & Zustand',
     summaryDe: 'Beschreibt laufende Handlungen („gerade dabei sein“) oder anhaltende Zustände (z. B. wohnen, verheiratet sein).',
     formation: 'Verb(て-Form) + いる / います',
-    tipDe: 'Bei Bewegungsverben wie 知る oder 住む bedeutet 〜ている einen erreichten Zustand.',
+    tipDe: 'Bei Bewegungsverben wie 知[し]る oder 住[す]む bedeutet 〜ている einen erreichten Zustand.',
     examples: [
       { jp: '今[いま]、音楽[おんがく]を聞[き]いています。', de: 'Ich höre gerade Musik.' },
       { jp: '東京[とうきょう]に住[す]んでいます。', de: 'Ich wohne in Tokio.' },
@@ -142,7 +142,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Verbot („nicht dürfen“)',
     summaryDe: 'Drückt eine klare Regel oder ein Verbot aus.',
     formation: 'Verb(て-Form) + はいけない / はいけません',
-    tipDe: 'Umgangssprachlich wird ては oft zu ちゃ verkürzt (食べちゃいけない).',
+    tipDe: 'Umgangssprachlich wird ては oft zu ちゃ verkürzt (食[た]べちゃいけない).',
     examples: [
       { jp: 'ここでタバコを吸[す]ってはいけません。', de: 'Hier darf man nicht rauchen.' },
     ],
@@ -156,7 +156,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Wunsch („möchte tun“)',
     summaryDe: 'Drückt den eigenen Wunsch aus, eine Handlung auszuführen. Wird wie ein い-Adjektiv gebeugt.',
     formation: 'Verb-Stamm + たい(です)',
-    tipDe: 'Bei 〜たい kann das Objekt statt を oft auch mit が markiert werden (水が飲みたい).',
+    tipDe: 'Bei 〜たい kann das Objekt statt を oft auch mit が markiert werden (水[みず]が飲[の]みたい).',
     examples: [
       { jp: '日本[にほん]へ行[い]きたいです。', de: 'Ich möchte nach Japan reisen.' },
     ],
@@ -193,12 +193,12 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     id: 'n5-mae-ato',
     level: 'N5',
     category: 'conditions',
-    pattern: '〜前に / 〜あとで',
+    pattern: '〜前[まえ]に / 〜あとで',
     reading: 'まえに / あとで',
     titleDe: 'Zeitliche Abfolge: bevor / nachdem',
-    summaryDe: 'Mit 前に steht das Verb immer im Präsens (Wörterbuchform), mit あとで immer in der た-Form!',
+    summaryDe: 'Mit 前[まえ]に steht das Verb immer im Präsens (Wörterbuchform), mit あとで immer in der た-Form!',
     formation: 'Verb(Wörterbuch) + 前[まえ]に · Verb(た-Form) + あとで',
-    tipDe: 'Klassische N5-Falle: auch bei Vergangenheitsbezug bleibt vor 前に die Wörterbuchform.',
+    tipDe: 'Klassische N5-Falle: auch bei Vergangenheitsbezug bleibt vor 前[まえ]に die Wörterbuchform.',
     examples: [
       { jp: '寝[ね]る前[まえ]に本[ほん]を読[よ]みます。', de: 'Bevor ich schlafe, lese ich ein Buch.' },
     ],
@@ -212,7 +212,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Fähigkeit & Möglichkeit („können“)',
     summaryDe: 'Die N5-Grundform, um Fähigkeiten oder Möglichkeiten auszudrücken.',
     formation: 'Verb(Wörterbuch) + ことができます',
-    tipDe: 'Im N4 lernst du die kürzere Potentialform (例: 話せる), die dasselbe ausdrückt.',
+    tipDe: 'Im N4 lernst du die kürzere Potentialform (例[れい]: 話[はな]せる), die dasselbe ausdrückt.',
     examples: [
       { jp: 'ピアノを弾[ひ]くことができます。', de: 'Ich kann Klavier spielen.' },
     ],
@@ -240,7 +240,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Ratschlag („es ist besser, wenn ...“)',
     summaryDe: 'Gib einen freundlichen Ratschlag. Bejaht mit た-Form, verneint mit ない-Form.',
     formation: 'Verb(た-Form) + ほうがいい · Verb(ない-Form) + ほうがいい',
-    tipDe: 'Bei Bejahung klingt die た-Form (行ったほうがいい) natürlicher als die Wörterbuchform.',
+    tipDe: 'Bei Bejahung klingt die た-Form (行[い]ったほうがいい) natürlicher als die Wörterbuchform.',
     examples: [
       { jp: '薬[くすり]を飲[の]んだほうがいいですよ。', de: 'Du solltest lieber Medizin nehmen.' },
     ],
@@ -268,7 +268,7 @@ export const N5_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Veränderung („werden“)',
     summaryDe: 'Drückt eine Veränderung oder Entwicklung aus.',
     formation: 'い-Adj: 〜くなる · な-Adj / Nomen: 〜になる',
-    tipDe: 'Beispiel: 寒い → 寒くなる, 元気 → 元気になる.',
+    tipDe: 'Beispiel: 寒[さむ]い → 寒[さむ]くなる, 元気[げんき] → 元気[げんき]になる.',
     examples: [
       { jp: '日本語[にほんご]が上手[じょうず]になりました。', de: 'Mein Japanisch ist gut geworden.' },
     ],
@@ -302,7 +302,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['が'],
     acceptedKana: ['が'],
     displayAnswer: 'が',
-    hint: 'Nach Fragewörtern wie 誰 oder 何 steht nie は.',
+    hint: 'Nach Fragewörtern wie 誰[だれ] oder 何[なに] steht nie は.',
     explanationDe: 'Fragewörter tragen immer neue Information – deshalb werden sie mit が markiert.',
   },
   {
@@ -316,8 +316,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['が'],
     displayFix: 'が',
     correctedFullSentence: '猫[ねこ]が好[す]きです。',
-    hint: 'Bei 好き (mögen) steht das Objekt der Vorliebe mit ...?',
-    explanationDe: '好き ist ein Adjektiv („angenehm/beliebt sein“); deshalb steht das Gemochte mit が.',
+    hint: 'Bei 好[す]き (mögen) steht das Objekt der Vorliebe mit ...?',
+    explanationDe: '好[す]き ist ein Adjektiv („angenehm/beliebt sein“); deshalb steht das Gemochte mit が.',
   },
   {
     id: 'n5-wa-ga-3',
@@ -327,7 +327,7 @@ export const N5_EXERCISES: Exercise[] = [
     tokens: ['私[わたし]は', '学生[がくせい]', 'です。'],
     distractor: 'が',
     hint: 'Thema zuerst, dann Nomen + です.',
-    explanationDe: '私は markiert dich selbst als Gesprächsthema, gefolgt von 学生です.',
+    explanationDe: '私[わたし]は markiert dich selbst als Gesprächsthema, gefolgt von 学生[がくせい]です.',
   },
   {
     id: 'n5-wa-ga-4',
@@ -338,8 +338,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['音楽が好きです', '私は音楽が好きです', '音楽がすきです'],
     acceptedKana: ['おんがくがすきです', 'わたしはおんがくがすきです'],
     displayAnswer: '音楽[おんがく]が好[す]きです。',
-    hint: 'Nutze が vor 好きです.',
-    explanationDe: 'Bei 好き steht die Sache, die man mag, mit が.',
+    hint: 'Nutze が vor 好[す]きです.',
+    explanationDe: 'Bei 好[す]き steht die Sache, die man mag, mit が.',
   },
 
   // n5-ni-de
@@ -354,7 +354,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['で'],
     acceptedKana: ['で'],
     displayAnswer: 'で',
-    hint: '勉強する ist eine aktive Handlung.',
+    hint: '勉強[べんきょう]する ist eine aktive Handlung.',
     explanationDe: 'Wo eine Handlung stattfindet, markiert man den Ort immer mit で.',
   },
   {
@@ -382,7 +382,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['部屋にいます', 'へやにいます', '部屋に猫がいます', '猫は部屋にいます'],
     acceptedKana: ['へやにいます', 'へやにねこがいます', 'ねこはへやにいます'],
     displayAnswer: '部屋[へや]にいます。',
-    hint: 'Nutze 部屋 + に + います.',
+    hint: 'Nutze 部屋[へや] + に + います.',
     explanationDe: 'Da いる Existenz beschreibt, wird der Ort mit に markiert.',
   },
   {
@@ -409,7 +409,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['を'],
     displayAnswer: 'を',
     hint: 'Tippe „wo“ im Romaji-Eingabefeld.',
-    explanationDe: 'を markiert das direkte Objekt von 飲みます.',
+    explanationDe: 'を markiert das direkte Objekt von 飲[の]みます.',
   },
   {
     id: 'n5-wo-e-2',
@@ -421,7 +421,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['とうきょうへいきます', 'とうきょうにいきます'],
     displayAnswer: '東京[とうきょう]へ行[い]きます。',
     hint: 'Nutze へ (oder に) als Richtungspartikel.',
-    explanationDe: 'Sowohl へ als auch に sind als Richtung bei 行きます korrekt.',
+    explanationDe: 'Sowohl へ als auch に sind als Richtung bei 行[い]きます korrekt.',
   },
   {
     id: 'n5-wo-e-3',
@@ -435,7 +435,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: 'を / で',
     correctedFullSentence: '公園[こうえん]を散歩[さんぽ]しました。',
     hint: 'Beim Spazierengehen durch einen Park steht を oder で.',
-    explanationDe: 'Bewegungsverben wie 散歩する oder 歩く nutzen を für den Raum, durch den man geht.',
+    explanationDe: 'Bewegungsverben wie 散歩[さんぽ]する oder 歩[ある]く nutzen を für den Raum, durch den man geht.',
   },
   {
     id: 'n5-wo-e-4',
@@ -486,8 +486,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['たべました'],
     displayFix: '食べました',
     correctedFullSentence: '昨日[きのう]、すしを食[た]べました。',
-    hint: '昨日 bedeutet „gestern“!',
-    explanationDe: 'Wegen 昨日 (gestern) muss das Verb in die Vergangenheit: 食べました.',
+    hint: '昨日[きのう] bedeutet „gestern“!',
+    explanationDe: 'Wegen 昨日[きのう] (gestern) muss das Verb in die Vergangenheit: 食[た]べました.',
   },
   {
     id: 'n5-masu-past-4',
@@ -530,7 +530,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: 'な',
     correctedFullSentence: '静[しず]かな部屋[へや]ですね。',
     hint: 'Vor einem Nomen braucht ein な-Adjektiv ...?',
-    explanationDe: '静か ist ein な-Adjektiv und verbindet sich mit な vor einem Nomen.',
+    explanationDe: '静[しず]か ist ein な-Adjektiv und verbindet sich mit な vor einem Nomen.',
   },
   {
     id: 'n5-adj-i-na-3',
@@ -551,8 +551,8 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue den Satz: „Das ist eine berühmte Stadt.“',
     tokens: ['これは', '有名[ゆうめい]な', '町[まち]です。'],
     distractor: '有名[ゆうめい]い',
-    hint: '有名 ist ein な-Adjektiv.',
-    explanationDe: 'Trotz des い am Ende ist 有名 (berühmt) ein な-Adjektiv!',
+    hint: '有名[ゆうめい] ist ein な-Adjektiv.',
+    explanationDe: 'Trotz des い am Ende ist 有名[ゆうめい] (berühmt) ein な-Adjektiv!',
   },
 
   // n5-te-form
@@ -567,8 +567,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['行って', 'いって'],
     acceptedKana: ['いって'],
     displayAnswer: '行[い]って',
-    hint: 'Achtung: Ausnahme bei 行く!',
-    explanationDe: '行く bildet unregelmäßig 行って (nicht 行いて).',
+    hint: 'Achtung: Ausnahme bei 行[い]く!',
+    explanationDe: '行[い]く bildet unregelmäßig 行[い]って (nicht 行[い]いて).',
   },
   {
     id: 'n5-te-form-2',
@@ -592,7 +592,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: 'コーヒーを',
     correctedFullSentence: 'コーヒーを飲[の]んで、仕事[しごと]をしました。',
     hint: 'Prüfe, ob alle Teile stimmen – dieser Satz ist sogar eine kleine Wiederholung!',
-    explanationDe: '飲む → 飲んで (む → んで).',
+    explanationDe: '飲[の]む → 飲[の]んで (む → んで).',
   },
   {
     id: 'n5-te-form-4',
@@ -603,7 +603,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['起きて水を飲みます', 'おきてみずをのみます', '起きて、水を飲みます'],
     acceptedKana: ['おきてみずをのみます'],
     displayAnswer: '起[お]きて、水[みず]を飲[の]みます。',
-    hint: '起きます ist ein Ichidan-Verb → 起きて.',
+    hint: '起[お]きます ist ein Ichidan-Verb → 起[お]きて.',
     explanationDe: 'Die erste Handlung bekommt die て-Form, die letzte die Zeitform.',
   },
 
@@ -633,7 +633,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['ベルリンに住んでいます', 'ベルリンにすんでいます'],
     acceptedKana: ['べるりんにすんでいます'],
     displayAnswer: 'ベルリンに住[す]んでいます。',
-    hint: 'Nutze 住んでいます.',
+    hint: 'Nutze 住[す]んでいます.',
     explanationDe: 'Wohnen ist ein anhaltender Zustand, daher immer 〜ています.',
   },
   {
@@ -648,7 +648,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: '知っています',
     correctedFullSentence: '私[わたし]は田中[たなか]さんを知[し]っています。',
     hint: '„Kennen“ ist im Japanischen ein Zustand (〜ている).',
-    explanationDe: '„Ich kenne“ heißt immer 知っています (nicht 知ります).',
+    explanationDe: '„Ich kenne“ heißt immer 知[し]っています (nicht 知[し]ります).',
   },
   {
     id: 'n5-te-iru-4',
@@ -657,7 +657,7 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Es regnet gerade.“',
     tokens: ['今[いま]、', '雨[あめ]が', '降[ふ]っています。'],
     distractor: '降[ふ]ります。',
-    hint: '雨 + が + 降っています.',
+    hint: '雨[あめ] + が + 降[ふ]っています.',
     explanationDe: 'Laufendes Wetter wird mit 〜ています beschrieben.',
   },
 
@@ -685,8 +685,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['ゆっくり話してください', 'ゆっくりはなしてください'],
     acceptedKana: ['ゆっくりはなしてください'],
     displayAnswer: 'ゆっくり話[はな]してください。',
-    hint: '話します → 話して + ください.',
-    explanationDe: 'す → して + ください ergibt 話してください.',
+    hint: '話[はな]します → 話[はな]して + ください.',
+    explanationDe: 'す → して + ください ergibt 話[はな]してください.',
   },
   {
     id: 'n5-te-kudasai-3',
@@ -699,8 +699,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['もう一度言ってください', 'もういちどいってください'],
     acceptedKana: ['もういちどいってください'],
     displayAnswer: 'もう一[いち]度[ど]言[い]ってください。',
-    hint: 'Nutze もう一度 + 言ってください.',
-    explanationDe: '言います (う-Verb) bildet die て-Form mit って.',
+    hint: 'Nutze もう一度[いちど] + 言[い]ってください.',
+    explanationDe: '言[い]います (う-Verb) bildet die て-Form mit って.',
   },
   {
     id: 'n5-te-kudasai-4',
@@ -709,7 +709,7 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Bitte öffne das Fenster.“',
     tokens: ['窓[まど]を', '開[あ]けて', 'ください。'],
     distractor: '開[あ]けます',
-    hint: '開ける ist ein Ichidan-Verb.',
+    hint: '開[あ]ける ist ein Ichidan-Verb.',
     explanationDe: 'Objekt + を + て-Form + ください.',
   },
 
@@ -725,7 +725,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['ってもいいです', 'ってもいい'],
     acceptedKana: ['ってもいいです', 'ってもいい'],
     displayAnswer: 'ってもいいです',
-    hint: '座る → 座って + もいいです.',
+    hint: '座[すわ]る → 座[すわ]って + もいいです.',
     explanationDe: '〜てもいいですか fragt höflich nach Erlaubnis.',
   },
   {
@@ -737,7 +737,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['写真を撮ってもいいですか', 'しゃしんをとってもいいですか'],
     acceptedKana: ['しゃしんをとってもいいですか'],
     displayAnswer: '写真[しゃしん]を撮[と]ってもいいですか。',
-    hint: '撮る → 撮ってもいいですか.',
+    hint: '撮[と]る → 撮[と]ってもいいですか.',
     explanationDe: 'る nach einem Konsonant-Stamm wird zu って.',
   },
   {
@@ -761,7 +761,7 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Du darfst nach Hause gehen.“',
     tokens: ['もう', '帰[かえ]って', 'もいいですよ。'],
     distractor: 'は',
-    hint: '帰る → 帰ってもいい.',
+    hint: '帰[かえ]る → 帰[かえ]ってもいい.',
     explanationDe: '〜てもいいです erteilt Erlaubnis.',
   },
 
@@ -802,7 +802,7 @@ export const N5_EXERCISES: Exercise[] = [
     tokens: ['写真[しゃしん]を', '撮[と]って', 'はいけません。'],
     distractor: 'もいいです。',
     hint: 'Objekt + て-Form + はいけません.',
-    explanationDe: '撮ってはいけません drückt ein klares Verbot aus.',
+    explanationDe: '撮[と]ってはいけません drückt ein klares Verbot aus.',
   },
   {
     id: 'n5-te-wa-ikenai-4',
@@ -813,7 +813,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['ここに入ってはいけません', 'ここにはいってはいけません'],
     acceptedKana: ['ここにはいってはいけません'],
     displayAnswer: 'ここに入[はい]ってはいけません。',
-    hint: '入る → 入ってはいけません.',
+    hint: '入[はい]る → 入[はい]ってはいけません.',
     explanationDe: 'Mit に markierst du den Ort des Eintretens.',
   },
 
@@ -830,7 +830,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['たべたい'],
     displayAnswer: '食[た]べたい',
     hint: 'Verb-Stamm + たい.',
-    explanationDe: '食べる → 食べ + たい.',
+    explanationDe: '食[た]べる → 食[た]べ + たい.',
   },
   {
     id: 'n5-tai-2',
@@ -856,7 +856,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: 'くない',
     correctedFullSentence: 'コーヒーは飲[の]みたくないです。',
     hint: '〜たい verhält sich wie ein い-Adjektiv!',
-    explanationDe: '〜たい wird wie ein い-Adjektiv verneint: 飲みたくないです.',
+    explanationDe: '〜たい wird wie ein い-Adjektiv verneint: 飲[の]みたくないです.',
   },
   {
     id: 'n5-tai-4',
@@ -869,7 +869,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['京都へ行きたいです', '京都に行きたいです'],
     acceptedKana: ['きょうとへいきたいです', 'きょうとにいきたいです'],
     displayAnswer: '京都[きょうと]へ行[い]きたいです。',
-    hint: '行きます → 行きたいです.',
+    hint: '行[い]きます → 行[い]きたいです.',
     explanationDe: 'Verbinde den Zielort mit へ oder に.',
   },
 
@@ -886,7 +886,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['わすれないでください'],
     displayAnswer: '忘[わす]れないでください',
     hint: 'ない-Form + でください.',
-    explanationDe: '忘れる → 忘れない + でください.',
+    explanationDe: '忘[わす]れる → 忘[わす]れない + でください.',
   },
   {
     id: 'n5-nai-de-kudasai-2',
@@ -921,8 +921,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['コーヒーを飲まないでください', 'コーヒーをのまないでください'],
     acceptedKana: ['こーひーをのまないでください'],
     displayAnswer: 'コーヒーを飲[の]まないでください。',
-    hint: '飲む → 飲まない + でください.',
-    explanationDe: 'Die ない-Form von 飲む ist 飲まない.',
+    hint: '飲[の]む → 飲[の]まない + でください.',
+    explanationDe: 'Die ない-Form von 飲[の]む ist 飲[の]まない.',
   },
 
   // n5-kara
@@ -989,8 +989,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['食べる', 'たべる'],
     acceptedKana: ['たべる'],
     displayAnswer: '食[た]べる',
-    hint: 'Vor 前に steht immer die Wörterbuchform!',
-    explanationDe: 'Auch bei Vergangenheitsbezug bleibt das Verb vor 前に in der Wörterbuchform.',
+    hint: 'Vor 前[まえ]に steht immer die Wörterbuchform!',
+    explanationDe: 'Auch bei Vergangenheitsbezug bleibt das Verb vor 前[まえ]に in der Wörterbuchform.',
   },
   {
     id: 'n5-mae-ato-2',
@@ -1004,7 +1004,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: '終わった',
     correctedFullSentence: '仕事[しごと]が終[お]わったあとで、飲[の]みましょう。',
     hint: 'Vor あとで steht immer die た-Form!',
-    explanationDe: 'Bei あとで muss die erste Handlung abgeschlossen sein → た-Form (終わった).',
+    explanationDe: 'Bei あとで muss die erste Handlung abgeschlossen sein → た-Form (終[お]わった).',
   },
   {
     id: 'n5-mae-ato-3',
@@ -1013,8 +1013,8 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Bevor ich schlafe, lese ich ein Buch.“',
     tokens: ['寝[ね]る前[まえ]に、', '本[ほん]を', '読[よ]みます。'],
     distractor: '寝[ね]た前[まえ]に、',
-    hint: 'Wörterbuchform + 前に.',
-    explanationDe: '寝る前に ist eine sehr häufige N5-Wendung.',
+    hint: 'Wörterbuchform + 前[まえ]に.',
+    explanationDe: '寝[ね]る前[まえ]に ist eine sehr häufige N5-Wendung.',
   },
   {
     id: 'n5-mae-ato-4',
@@ -1026,7 +1026,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['たべたあとでべんきょうします'],
     displayAnswer: '食[た]べたあとで、勉強[べんきょう]します。',
     hint: 'た-Form + あとで.',
-    explanationDe: '食べる → 食べたあとで.',
+    explanationDe: '食[た]べる → 食[た]べたあとで.',
   },
 
   // n5-koto-ga-dekiru
@@ -1051,8 +1051,8 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Ich kann Kanji lesen.“',
     tokens: ['漢字[かんじ]を', '読[よ]む', 'ことができます。'],
     distractor: '読[よ]んだ',
-    hint: '読んだ ist falsch, nimm die Grundform.',
-    explanationDe: '読む + ことができます.',
+    hint: '読[よ]んだ ist falsch, nimm die Grundform.',
+    explanationDe: '読[よ]む + ことができます.',
   },
   {
     id: 'n5-koto-ga-dekiru-3',
@@ -1077,8 +1077,8 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['日本語を話すことができますか', '日本語が話せますか', '日本語を話せますか'],
     acceptedKana: ['にほんごをはなすことができますか', 'にほんごがはなせますか'],
     displayAnswer: '日本語[にほんご]を話[はな]すことができますか。',
-    hint: '話す + ことができますか.',
-    explanationDe: 'Sowohl die N5-Form 話すことができますか als auch N4 話せますか sind richtig.',
+    hint: '話[はな]す + ことができますか.',
+    explanationDe: 'Sowohl die N5-Form 話[はな]すことができますか als auch N4 話[はな]せますか sind richtig.',
   },
 
   // n5-ta-koto-ga-aru
@@ -1094,7 +1094,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['いった'],
     displayAnswer: '行[い]った',
     hint: 'Vor ことがあります steht immer die た-Form.',
-    explanationDe: '行く → 行った + ことがあります.',
+    explanationDe: '行[い]く → 行[い]った + ことがあります.',
   },
   {
     id: 'n5-ta-koto-ga-aru-2',
@@ -1106,7 +1106,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['すしをたべたことがありません', 'すしをたべたことがない'],
     displayAnswer: '寿司[すし]を食[た]べたことがありません。',
     hint: 'Verneinung von ことがあります = ことがありません.',
-    explanationDe: '食べたことがありません heißt „habe noch nie gegessen“.',
+    explanationDe: '食[た]べたことがありません heißt „habe noch nie gegessen“.',
   },
   {
     id: 'n5-ta-koto-ga-aru-3',
@@ -1120,7 +1120,7 @@ export const N5_EXERCISES: Exercise[] = [
     displayFix: '登った',
     correctedFullSentence: '富士山[ふじさん]に登[のぼ]ったことがあります。',
     hint: 'Erfahrung braucht die た-Form.',
-    explanationDe: '登る → 登った + ことがあります.',
+    explanationDe: '登[のぼ]る → 登[のぼ]った + ことがあります.',
   },
   {
     id: 'n5-ta-koto-ga-aru-4',
@@ -1146,7 +1146,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['ねた'],
     displayAnswer: '寝[ね]た',
     hint: 'Bei positivem Rat nimmt man die た-Form.',
-    explanationDe: '寝たほうがいい klingt im Japanischen am natürlichsten.',
+    explanationDe: '寝[ね]たほうがいい klingt im Japanischen am natürlichsten.',
   },
   {
     id: 'n5-hou-ga-ii-2',
@@ -1167,8 +1167,8 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Es ist besser, Medizin zu nehmen.“',
     tokens: ['薬[くすり]を', '飲[の]んだ', 'ほうがいいです。'],
     distractor: '飲[の]むた',
-    hint: '飲む → 飲んだ.',
-    explanationDe: '飲んだほうがいいです ist ein klassischer Ratschlag.',
+    hint: '飲[の]む → 飲[の]んだ.',
+    explanationDe: '飲[の]んだほうがいいです ist ein klassischer Ratschlag.',
   },
   {
     id: 'n5-hou-ga-ii-4',
@@ -1198,7 +1198,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['かう'],
     displayAnswer: '買[か]う',
     hint: 'Vor つもり steht die Wörterbuch- oder ない-Form.',
-    explanationDe: '買う + つもりです drückt eine feste Absicht aus.',
+    explanationDe: '買[か]う + つもりです drückt eine feste Absicht aus.',
   },
   {
     id: 'n5-tsumori-2',
@@ -1210,7 +1210,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['きょうはでかけないつもりです', 'でかけないつもりです'],
     displayAnswer: '今日[きょう]は出[で]かけないつもりです。',
     hint: 'ない-Form + つもりです.',
-    explanationDe: '出かけないつもりです = „ich habe vor, nicht auszugehen“.',
+    explanationDe: '出[で]かけないつもりです = „ich habe vor, nicht auszugehen“.',
   },
   {
     id: 'n5-tsumori-3',
@@ -1220,7 +1220,7 @@ export const N5_EXERCISES: Exercise[] = [
     tokens: ['来年[らいねん]、', '日本[にほん]で', '働[はたら]くつもりです。'],
     distractor: '働[はたら]いたつもりです。',
     hint: 'Zukunftsplan -> Grundform + つもりです.',
-    explanationDe: '働いたつもり hätte eine ganz andere Bedeutung („so tun, als hätte man gearbeitet“).',
+    explanationDe: '働[はたら]いたつもり hätte eine ganz andere Bedeutung („so tun, als hätte man gearbeitet“).',
   },
   {
     id: 'n5-tsumori-4',
@@ -1233,7 +1233,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['寝るつもりです', 'ねるつもりです'],
     acceptedKana: ['ねるつもりです'],
     displayAnswer: '寝[ね]るつもりです。',
-    hint: '寝る + つもりです.',
+    hint: '寝[ね]る + つもりです.',
     explanationDe: 'Mit 〜つもりです klingt dein Plan entschlossen.',
   },
 
@@ -1273,8 +1273,8 @@ export const N5_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Es ist dunkel geworden.“',
     tokens: ['外[そと]が', '暗[くら]く', 'なりました。'],
     distractor: '暗[くら]いに',
-    hint: '暗い ist ein い-Adjektiv.',
-    explanationDe: '暗い → 暗くなりました.',
+    hint: '暗[くら]い ist ein い-Adjektiv.',
+    explanationDe: '暗[くら]い → 暗[くら]くなりました.',
   },
   {
     id: 'n5-naru-4',
@@ -1285,7 +1285,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['静かになりました', 'しずかになりました'],
     acceptedKana: ['しずかになりました'],
     displayAnswer: '静[しず]かになりました。',
-    hint: '静か ist ein な-Adjektiv → に.',
+    hint: '静[しず]か ist ein な-Adjektiv → に.',
     explanationDe: 'な-Adjektiv + になりました.',
   },
 
@@ -1302,7 +1302,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedKana: ['でしょう', 'だろう'],
     displayAnswer: 'でしょう',
     hint: 'Nach Nomen ohne だ.',
-    explanationDe: '晴れでしょう = „morgen wird es wohl sonnig“.',
+    explanationDe: '晴[は]れでしょう = „morgen wird es wohl sonnig“.',
   },
   {
     id: 'n5-deshou-2',
@@ -1337,7 +1337,7 @@ export const N5_EXERCISES: Exercise[] = [
     acceptedAnswers: ['明日は寒いでしょう', 'あしたはさむいでしょう'],
     acceptedKana: ['あしたはさむいでしょう'],
     displayAnswer: '明日[あした]は寒[さむ]いでしょう。',
-    hint: '寒い + でしょう.',
+    hint: '寒[さむ]い + でしょう.',
     explanationDe: 'Mit でしょう drückst du eine höfliche Vermutung aus.',
   },
 ];

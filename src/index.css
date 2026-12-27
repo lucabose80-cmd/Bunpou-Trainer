@@ -586,6 +586,18 @@ h2 {
   line-height: 2.15;
 }
 
+/* Deutscher Fließtext mit eingestreutem Japanisch: Schrift und Zeilenhöhe der Umgebung behalten */
+.jp-text.jp-prose {
+  font-family: 'Plus Jakarta Sans', var(--font-jp);
+  line-height: inherit;
+}
+
+/* Grammatikmuster in Überschriften und Listen */
+.jp-text.jp-pattern {
+  font-family: inherit;
+  line-height: inherit;
+}
+
 .jp-large {
   font-size: 1.5rem;
   font-weight: 500;

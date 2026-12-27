@@ -439,7 +439,11 @@ export function ReadingTrainerView({
                     {picked && (
                       <div className="muted" style={{ fontSize: '0.82rem' }}>
                         {isCorrect ? '✓ Richtig! ' : `✗ Richtig wäre: ${q.answer}. `}
-                        {q.explanationDe}
+                        <JapaneseText
+                          text={q.explanationDe}
+                          className="jp-prose"
+                          showFurigana={furiganaEnabled || showAllFurigana}
+                        />
                       </div>
                     )}
                   </div>

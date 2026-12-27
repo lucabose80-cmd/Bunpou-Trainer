@@ -313,7 +313,7 @@ export function ListeningTrainerView({
               <strong style={{ color: isCorrect ? 'var(--matcha, #16a34a)' : 'var(--accent)' }}>
                 {isCorrect ? '✓ Richtig! ' : `✗ Richtig wäre: ${item.answer}. `}
               </strong>
-              <span className="muted">{item.explanationDe}</span>
+              <span className="muted"><JapaneseText text={item.explanationDe} className="jp-prose" showFurigana={showFurigana} /></span>
             </div>
             <button type="button" className="btn-primary" onClick={handleNext}>
               Nächste <ChevronRight size={16} />

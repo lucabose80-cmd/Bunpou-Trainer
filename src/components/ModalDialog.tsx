@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 interface ModalDialogProps {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   children: ReactNode;
 }
 

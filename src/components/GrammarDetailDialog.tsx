@@ -32,14 +32,14 @@ export function GrammarDetailDialog({
   };
 
   return (
-    <ModalDialog open={!!grammar} onClose={handleClose} title={grammar ? grammar.pattern : ''}>
+    <ModalDialog open={!!grammar} onClose={handleClose} title={grammar ? <RubyText text={grammar.pattern} className="jp-pattern" showFurigana={showFurigana} interactive={false} /> : ''}>
       {grammar && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className={`badge ${grammar.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{grammar.level}</span>
             <strong>{grammar.titleDe}</strong>
           </div>
-          <p className="muted" style={{ color: 'var(--ink)' }}>{grammar.summaryDe}</p>
+          <p className="muted" style={{ color: 'var(--ink)' }}><RubyText text={grammar.summaryDe} className="jp-prose" showFurigana={showFurigana} /></p>
           <div>
             <div className="eyebrow" style={{ marginBottom: 6 }}>Bildung</div>
             <div className="formation-box">
@@ -65,7 +65,7 @@ export function GrammarDetailDialog({
             ))}
           </div>
           <div className="formation-box" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.86rem' }}>
-            <strong>Merke:</strong> {grammar.tipDe}
+            <strong>Merke:</strong> <RubyText text={grammar.tipDe} className="jp-prose" showFurigana={showFurigana} />
           </div>
           <button
             type="button"

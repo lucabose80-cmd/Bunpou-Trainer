@@ -52,7 +52,7 @@ export const N4_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Ausprobieren („versuchen zu ...“)',
     summaryDe: 'Drückt aus, dass man etwas testweise ausprobiert.',
     formation: 'Verb(て-Form) + みる / みます',
-    tipDe: 'Beuge みる normal wie ein Ichidan-Verb (食べてみた, 食べてみます).',
+    tipDe: 'Beuge みる normal wie ein Ichidan-Verb (食[た]べてみた, 食[た]べてみます).',
     examples: [
       { jp: 'このラーメンを食[た]べてみます。', de: 'Ich probiere diese Ramen mal.' },
     ],
@@ -80,7 +80,7 @@ export const N4_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Vorbereitung („im Voraus tun“)',
     summaryDe: 'Etwas vorbereiten oder in einem Zustand belassen, damit es später passt.',
     formation: 'Verb(て-Form) + おく / おきます',
-    tipDe: 'Gesprochen oft verkürzt zu 〜とく (買っておく → 買っとく).',
+    tipDe: 'Gesprochen oft verkürzt zu 〜とく (買[か]っておく → 買[か]っとく).',
     examples: [
       { jp: 'チケットを買[か]っておきます。', de: 'Ich kaufe die Tickets schon mal im Voraus.' },
     ],
@@ -164,7 +164,7 @@ export const N4_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Entwicklung („dazu kommen / endlich können“)',
     summaryDe: 'Beschreibt eine schrittweise Veränderung einer Fähigkeit oder Gewohnheit.',
     formation: 'Verb (Wörterbuch / ない-Form) + ようになる',
-    tipDe: 'Sehr häufig mit der Potentialform: 話せるようになる.',
+    tipDe: 'Sehr häufig mit der Potentialform: 話[はな]せるようになる.',
     examples: [
       { jp: '漢字[かんじ]が読[よ]めるようになりました。', de: 'Ich kann jetzt (endlich) Kanji lesen.' },
     ],
@@ -206,7 +206,7 @@ export const N4_GRAMMAR: GrammarPoint[] = [
     titleDe: 'Hörensagen & Vermutung',
     summaryDe: 'らしい stützt sich oft auf Berichte/Informationen, ようだ auf eigene Beobachtungen.',
     formation: 'Satz(Plain) + らしい / ようだ',
-    tipDe: 'Bei Nomen direkt らしい, bei ようだ mit の (雨のようだ).',
+    tipDe: 'Bei Nomen direkt らしい, bei ようだ mit の (雨[あめ]のようだ).',
     examples: [
       { jp: '明日[あした]は雨[あめ]らしいです。', de: 'Laut Wetterbericht soll es morgen regnen.' },
     ],
@@ -218,9 +218,9 @@ export const N4_GRAMMAR: GrammarPoint[] = [
     pattern: '〜よう / 〜おう (Volitional)',
     reading: 'よう / おう',
     titleDe: 'Absicht & Vorschlag („lass uns ...“)',
-    summaryDe: 'Die lockere Form von 〜ましょう. Mit と思う drückt sie eigene Pläne aus.',
+    summaryDe: 'Die lockere Form von 〜ましょう. Mit と思[おも]う drückt sie eigene Pläne aus.',
     formation: 'Ichidan: る → よう · Godan: u → o-Reihe + う',
-    tipDe: '〜ようと思います = „ich denke, ich werde ...“.',
+    tipDe: '〜ようと思[おも]います = „ich denke, ich werde ...“.',
     examples: [
       { jp: '早[はや]く寝[ね]ようと思[おも]います。', de: 'Ich glaube, ich gehe früh schlafen.' },
     ],
@@ -311,7 +311,7 @@ export const N4_EXERCISES: Exercise[] = [
     displayFix: '読める',
     correctedFullSentence: '漢字[かんじ]が読[よ]めるようになりました。',
     hint: 'Godan-Potential nutzt die e-Reihe (む → め), nicht die a-Reihe.',
-    explanationDe: '読まる klingt nach Passiv; die Potentialform ist 読める.',
+    explanationDe: '読[よ]まる klingt nach Passiv; die Potentialform ist 読[よ]める.',
   },
   {
     id: 'n4-potential-3',
@@ -320,8 +320,8 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Ich kann kein Sushi essen.“',
     tokens: ['すしが', '食[た]べられません。'],
     distractor: '食[た]べません。',
-    hint: '食べる ist Ichidan → 食べられる.',
-    explanationDe: 'Mit 食べられません verneinst du die Potentialform.',
+    hint: '食[た]べる ist Ichidan → 食[た]べられる.',
+    explanationDe: 'Mit 食[た]べられません verneinst du die Potentialform.',
   },
   {
     id: 'n4-potential-4',
@@ -333,7 +333,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedKana: ['およげますか'],
     displayAnswer: '泳[およ]げますか。',
     hint: 'ぐ → げます.',
-    explanationDe: '泳ぐ → 泳げる → 泳げますか.',
+    explanationDe: '泳[およ]ぐ → 泳[およ]げる → 泳[およ]げますか.',
   },
 
   // n4-nakereba-naranai
@@ -360,8 +360,8 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['帰らなければなりません', '帰らなければならない', '帰らなくてはいけません'],
     acceptedKana: ['かえらなければなりません', 'かえらなければならない'],
     displayAnswer: '帰[かえ]らなければなりません。',
-    hint: '帰る → 帰らない → 帰らなければなりません.',
-    explanationDe: '帰る ist ein Godan-Verb (らない).',
+    hint: '帰[かえ]る → 帰[かえ]らない → 帰[かえ]らなければなりません.',
+    explanationDe: '帰[かえ]る ist ein Godan-Verb (らない).',
   },
   {
     id: 'n4-nakereba-naranai-3',
@@ -370,8 +370,8 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Ich muss Medizin nehmen.“',
     tokens: ['薬[くすり]を', '飲[の]まなければ', 'なりません。'],
     distractor: '飲[の]まないで',
-    hint: '飲まない → 飲まなければ.',
-    explanationDe: '飲まなければなりません drückt Notwendigkeit aus.',
+    hint: '飲[の]まない → 飲[の]まなければ.',
+    explanationDe: '飲[の]まなければなりません drückt Notwendigkeit aus.',
   },
   {
     id: 'n4-nakereba-naranai-4',
@@ -385,7 +385,7 @@ export const N4_EXERCISES: Exercise[] = [
     displayFix: '行かな',
     correctedFullSentence: '明日[あした]行[い]かなければなりません。',
     hint: 'Das letzte い von ない fällt vor ければ weg!',
-    explanationDe: '行かない → 行かな + ければなりません.',
+    explanationDe: '行[い]かない → 行[い]かな + ければなりません.',
   },
 
   // n4-nakute-mo-ii
@@ -400,7 +400,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['払わなくてもいい', 'はらわなくてもいい'],
     acceptedKana: ['はらわなくてもいい'],
     displayAnswer: '払[はら]わなくてもいい',
-    hint: '払わない → 払わなくてもいい.',
+    hint: '払[はら]わない → 払[はら]わなくてもいい.',
     explanationDe: '〜なくてもいい hebt eine Pflicht auf.',
   },
   {
@@ -414,7 +414,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['来なくてもいいです', 'こなくてもいいです', '来なくてもいい'],
     acceptedKana: ['こなくてもいいです', 'こなくてもいい'],
     displayAnswer: '来[こ]なくてもいいです。',
-    hint: '来る → 来ない → 来なくてもいい.',
+    hint: '来[く]る → 来[こ]ない → 来[こ]なくてもいい.',
     explanationDe: 'Achtung auf die Lesung こない → こなくてもいい.',
   },
   {
@@ -438,8 +438,8 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Du musst dich nicht beeilen.“',
     tokens: ['急[いそ]がなくても', 'いいですよ。'],
     distractor: '急[いそ]いでは',
-    hint: '急ぐ → 急がなくてもいい.',
-    explanationDe: '急がなくてもいい = „es ist nicht nötig zu eilen“.',
+    hint: '急[いそ]ぐ → 急[いそ]がなくてもいい.',
+    explanationDe: '急[いそ]がなくてもいい = „es ist nicht nötig zu eilen“.',
   },
 
   // n4-te-miru
@@ -518,7 +518,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['バスに乗り遅れてしまいました', 'バスにのりおくれてしまいました'],
     acceptedKana: ['ばすにのりおくれてしまいました'],
     displayAnswer: 'バスに乗[の]り遅[おく]れてしまいました。',
-    hint: '乗り遅れて + しまいました.',
+    hint: '乗[の]り遅[おく]れて + しまいました.',
     explanationDe: 'Mit 〜てしまう zeigst du, dass es ein Missgeschick war.',
   },
   {
@@ -528,8 +528,8 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Ich habe das Buch schon fertig gelesen.“',
     tokens: ['もう', 'その本[ほん]を', '読[よ]んでしまいました。'],
     distractor: '読[よ]んでおきました。',
-    hint: '読んだ + しまう = 読んでしまう.',
-    explanationDe: '読んでしまいました drückt hier den vollständigen Abschluss aus.',
+    hint: '読[よ]んだ + しまう = 読[よ]んでしまう.',
+    explanationDe: '読[よ]んでしまいました drückt hier den vollständigen Abschluss aus.',
   },
   {
     id: 'n4-te-shimau-4',
@@ -542,7 +542,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['おとし'],
     displayFix: '落とし',
     correctedFullSentence: 'スマホを落[お]としてしまいました。',
-    hint: '落とす → 落として.',
+    hint: '落[お]とす → 落[お]として.',
     explanationDe: 'Vor しまいました steht immer die て-Form.',
   },
 
@@ -568,7 +568,7 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Bitte lass das Fenster offen.“',
     tokens: ['窓[まど]を', '開[あ]けて', 'おいてください。'],
     distractor: '閉[し]めて',
-    hint: '開けて + おいてください.',
+    hint: '開[あ]けて + おいてください.',
     explanationDe: '〜ておく kann auch „so belassen“ bedeuten.',
   },
   {
@@ -580,7 +580,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['ホテルを予約しておきます', 'ホテルをよやくしておきます'],
     acceptedKana: ['ほてるをよやくしておきます'],
     displayAnswer: 'ホテルを予約[よやく]しておきます。',
-    hint: '予約して + おきます.',
+    hint: '予約[よやく]して + おきます.',
     explanationDe: '〜ておきます betont den vorbereitenden Charakter.',
   },
   {
@@ -611,18 +611,18 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedKana: ['ついたら'],
     displayAnswer: '着[つ]いたら',
     hint: 'た-Form + ら.',
-    explanationDe: '着いた + ら = 着いたら.',
+    explanationDe: '着[つ]いた + ら = 着[つ]いたら.',
   },
   {
     id: 'n4-tara-2',
     grammarId: 'n4-tara',
     type: 'translate',
     promptDe: 'Schreibe: „Wenn es regnet, bleibe ich zu Hause.“',
-    vocabHints: [{ jp: '雨 (あめ)', de: 'Regen' }, { jp: '家にいます', de: 'zu Hause bleiben' }],
+    vocabHints: [{ jp: '雨 (あめ)', de: 'Regen' }, { jp: '家にいます (いえにいます)', de: 'zu Hause bleiben' }],
     acceptedAnswers: ['雨が降ったら家にいます', '雨だったら家にいます'],
     acceptedKana: ['あめがふったらいえにいます', 'あめだったらいえにいます'],
     displayAnswer: '雨[あめ]が降[ふ]ったら、家[いえ]にいます。',
-    hint: '降る → 降ったら.',
+    hint: '降[ふ]る → 降[ふ]ったら.',
     explanationDe: '〜たら ist die einfachste Allround-Bedingung im Japanischen.',
   },
   {
@@ -646,7 +646,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['かったら'],
     displayFix: 'かったら',
     correctedFullSentence: '安[やす]かったら買[か]います。',
-    hint: 'い-Adjektiv た-Form: 安い → 安かった.',
+    hint: 'い-Adjektiv た-Form: 安[やす]い → 安[やす]かった.',
     explanationDe: 'Bei い-Adjektiven: 〜かったら.',
   },
 
@@ -663,7 +663,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedKana: ['すれば'],
     displayAnswer: 'すれば',
     hint: 'する → すれば.',
-    explanationDe: 'Unregelmäßig: する → すれば, 来る → 来れば.',
+    explanationDe: 'Unregelmäßig: する → すれば, 来[く]る → 来[く]れば.',
   },
   {
     id: 'n4-ba-2',
@@ -687,7 +687,7 @@ export const N4_EXERCISES: Exercise[] = [
     tokens: ['早[はや]く', '起[お]きれば、', '間[ま]に合[あ]います。'],
     distractor: '起[お]きば、',
     hint: 'Ichidan-Verb: る → れば.',
-    explanationDe: '起きる → 起きれば.',
+    explanationDe: '起[お]きる → 起[お]きれば.',
   },
   {
     id: 'n4-ba-4',
@@ -698,7 +698,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['聞けばわかります', 'きけばわかります'],
     acceptedKana: ['きけばわかります'],
     displayAnswer: '聞[き]けばわかります。',
-    hint: '聞く → 聞けば.',
+    hint: '聞[き]く → 聞[き]けば.',
     explanationDe: 'Godan-Verben wechseln auf e-Reihe + ば.',
   },
 
@@ -739,7 +739,7 @@ export const N4_EXERCISES: Exercise[] = [
     tokens: ['日本[にほん]へ', '行[い]くなら、', '春[はる]がいいです。'],
     distractor: '行[い]くのに、',
     hint: 'Verb + なら.',
-    explanationDe: '行くなら greift die Reisepläne des Gegenübers auf.',
+    explanationDe: '行[い]くなら greift die Reisepläne des Gegenübers auf.',
   },
   {
     id: 'n4-nara-4',
@@ -782,7 +782,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['なのに'],
     displayFix: 'なのに',
     correctedFullSentence: '静[しず]かなのに、寝[ね]られません。',
-    hint: '静か ist ein な-Adjektiv.',
+    hint: '静[しず]か ist ein な-Adjektiv.',
     explanationDe: 'な-Adjektive nehmen なのに.',
   },
   {
@@ -832,7 +832,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['病気なので今日は行きません', '病気なので、今日は行きません'],
     acceptedKana: ['びょうきなのできょうはいきません'],
     displayAnswer: '病気[びょうき]なので、今日[きょう]は行[い]きません。',
-    hint: '病気 ist ein Nomen → なので.',
+    hint: '病気[びょうき] ist ein Nomen → なので.',
     explanationDe: 'ので klingt höflicher und sachlicher als から.',
   },
   {
@@ -846,8 +846,8 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['に'],
     displayFix: 'に',
     correctedFullSentence: '時間[じかん]がないので、タクシーに乗[の]ります。',
-    hint: 'Bei 乗る (einsteigen) steht immer ...?',
-    explanationDe: 'Man steigt mit に in ein Verkehrsmittel ein (タクシーに乗る).',
+    hint: 'Bei 乗[の]る (einsteigen) steht immer ...?',
+    explanationDe: 'Man steigt mit に in ein Verkehrsmittel ein (タクシーに乗[の]る).',
   },
   {
     id: 'n4-node-4',
@@ -856,8 +856,8 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Da es regnet, fahren wir mit dem Auto.“',
     tokens: ['雨[あめ]なので、', '車[くるま]で', '行[い]きましょう。'],
     distractor: '雨[あめ]ので、',
-    hint: '雨 braucht な vor ので.',
-    explanationDe: '雨なので ist korrekt.',
+    hint: '雨[あめ] braucht な vor ので.',
+    explanationDe: '雨[あめ]なので ist korrekt.',
   },
 
   // n4-you-ni-naru
@@ -884,7 +884,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['漢字が読めるようになりました', '漢字がよめるようになりました'],
     acceptedKana: ['かんじがよめるようになりました'],
     displayAnswer: '漢字[かんじ]が読[よ]めるようになりました。',
-    hint: '読める + ようになりました.',
+    hint: '読[よ]める + ようになりました.',
     explanationDe: 'Sehr motivierender N4-Satz für deinen eigenen Lernfortschritt!',
   },
   {
@@ -909,7 +909,7 @@ export const N4_EXERCISES: Exercise[] = [
     displayFix: '泳げる',
     correctedFullSentence: '泳[およ]げるようになりました。',
     hint: 'Für „endlich schwimmen können“ braucht man die Potentialform.',
-    explanationDe: '泳げるようになる = „schwimmen lernen / endlich können“.',
+    explanationDe: '泳[およ]げるようになる = „schwimmen lernen / endlich können“.',
   },
 
   // n4-you-ni-suru
@@ -936,7 +936,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['早く起きるようにしています', 'はやくおきるようにしています'],
     acceptedKana: ['はやくおきるようにしています'],
     displayAnswer: '早[はや]く起[お]きるようにしています。',
-    hint: '起きる + ようにしています.',
+    hint: '起[お]きる + ようにしています.',
     explanationDe: 'Mit ようにする zeigst du deinen eigenen Vorsatz.',
   },
   {
@@ -947,7 +947,7 @@ export const N4_EXERCISES: Exercise[] = [
     tokens: ['遅[おく]れない', 'ように', 'しています。'],
     distractor: '遅[おく]れる',
     hint: 'Verneinte Gewohnheit: ない + ようにしています.',
-    explanationDe: '遅れないようにしています = „ich achte darauf, pünktlich zu sein“.',
+    explanationDe: '遅[おく]れないようにしています = „ich achte darauf, pünktlich zu sein“.',
   },
   {
     id: 'n4-you-ni-suru-4',
@@ -1001,7 +1001,7 @@ export const N4_EXERCISES: Exercise[] = [
     tokens: ['雨[あめ]が', '降[ふ]り', 'そうですね。'],
     distractor: '降[ふ]る',
     hint: 'Verb-Stamm + そう.',
-    explanationDe: '降りそう beschreibt einen unmittelbaren Eindruck.',
+    explanationDe: '降[ふ]りそう beschreibt einen unmittelbaren Eindruck.',
   },
   {
     id: 'n4-sou-appearance-4',
@@ -1012,7 +1012,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['難しそうですね', '難しそうです', 'むずかしそうです'],
     acceptedKana: ['むずかしそうです', 'むずかしそうですね'],
     displayAnswer: '難[むずか]しそうですね。',
-    hint: '難しい ohne い + そう.',
+    hint: '難[むずか]しい ohne い + そう.',
     explanationDe: 'Das finale い fällt vor そう weg.',
   },
 
@@ -1081,7 +1081,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedKana: ['いこう'],
     displayAnswer: '行[い]こう',
     hint: 'く → こう.',
-    explanationDe: 'Volitional + と思います drückt eine geplante Handlung aus.',
+    explanationDe: 'Volitional + と思[おも]います drückt eine geplante Handlung aus.',
   },
   {
     id: 'n4-volitional-2',
@@ -1092,7 +1092,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['今日早く寝ようと思います', '今日は早く寝ようと思います', '早く寝ようと思います'],
     acceptedKana: ['きょうはやくねようとおもいます', 'はやくねようとおもいます'],
     displayAnswer: '今日[きょう]は早[はや]く寝[ね]ようと思[おも]います。',
-    hint: '寝る → 寝よう.',
+    hint: '寝[ね]る → 寝[ね]よう.',
     explanationDe: 'Ichidan-Verben ersetzen る durch よう.',
   },
   {
@@ -1102,7 +1102,7 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Lass uns eine Pause machen!“',
     tokens: ['ちょっと', '休[やす]もう', 'よ！'],
     distractor: '休[やす]みよう',
-    hint: '休む → 休もう.',
+    hint: '休[やす]む → 休[やす]もう.',
     explanationDe: 'Godan-Verben wechseln auf o-Reihe + う.',
   },
   {
@@ -1116,7 +1116,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['たべよう'],
     displayFix: '食べよう',
     correctedFullSentence: 'すしを食[た]べようと思[おも]っています。',
-    hint: '食べる ist ein Ichidan-Verb.',
+    hint: '食[た]べる ist ein Ichidan-Verb.',
     explanationDe: 'Ichidan-Verben bilden immer 〜よう.',
   },
 
@@ -1147,7 +1147,7 @@ export const N4_EXERCISES: Exercise[] = [
     displayFix: 'に',
     correctedFullSentence: '兄[あに]に笑[わら]われました。',
     hint: 'Wer die Handlung im Passiv ausführt, wird mit に markiert.',
-    explanationDe: '兄に笑われました = „ich wurde von meinem Bruder ausgelacht“.',
+    explanationDe: '兄[あに]に笑[わら]われました = „ich wurde von meinem Bruder ausgelacht“.',
   },
   {
     id: 'n4-passive-3',
@@ -1156,7 +1156,7 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Mein Fahrrad wurde gestohlen.“',
     tokens: ['自転車[じてんしゃ]が', '盗[ぬす]まれました。'],
     distractor: '盗[ぬす]みました。',
-    hint: '盗む → 盗まれる.',
+    hint: '盗[ぬす]む → 盗[ぬす]まれる.',
     explanationDe: 'Im Japanischen nutzt man für unangenehme Ereignisse oft das Passiv.',
   },
   {
@@ -1168,7 +1168,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['聞かれました', 'きかれました'],
     acceptedKana: ['きかれました'],
     displayAnswer: '聞[き]かれました。',
-    hint: '聞く → 聞かれる.',
+    hint: '聞[き]く → 聞[き]かれる.',
     explanationDe: 'Godan-Passiv: a-Reihe + れる.',
   },
 
@@ -1196,7 +1196,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['今日は早く帰らせてください', '早く帰らせてください'],
     acceptedKana: ['きょうははやくかえらせてください', 'はやくかえらせてください'],
     displayAnswer: '今日[きょう]は早[はや]く帰[かえ]らせてください。',
-    hint: '帰る → 帰らせる → 帰らせてください.',
+    hint: '帰[かえ]る → 帰[かえ]らせる → 帰[かえ]らせてください.',
     explanationDe: 'Mit 〜させてください fragst du sehr höflich um Erlaubnis.',
   },
   {
@@ -1206,7 +1206,7 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Baue: „Die Mutter lässt das Kind Gemüse essen.“',
     tokens: ['母[はは]は', '子供[こども]に', '野菜[やさい]を食[た]べさせます。'],
     distractor: '食[た]べられます。',
-    hint: '食べる → 食べさせる.',
+    hint: '食[た]べる → 食[た]べさせる.',
     explanationDe: 'Ichidan-Kausativ: 〜させる.',
   },
   {
@@ -1221,7 +1221,7 @@ export const N4_EXERCISES: Exercise[] = [
     displayFix: '書かせ',
     correctedFullSentence: '先生[せんせい]は学生[がくせい]に作文[さくぶん]を書[か]かせます。',
     hint: 'Vor ます fällt das る weg.',
-    explanationDe: '書かせる → 書かせます.',
+    explanationDe: '書[か]かせる → 書[か]かせます.',
   },
 
   // n4-ageru-morau-kureru
@@ -1237,7 +1237,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedKana: ['くれました', 'くれた'],
     displayAnswer: 'くれました',
     hint: 'Wenn jemand etwas FÜR DICH tut -> くれる.',
-    explanationDe: '友達が〜てくれました betont die Dankbarkeit.',
+    explanationDe: '友達[ともだち]が〜てくれました betont die Dankbarkeit.',
   },
   {
     id: 'n4-ageru-morau-kureru-2',
@@ -1250,7 +1250,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedFixesKana: ['かしてくれました'],
     displayFix: '貸してくれました',
     correctedFullSentence: '先生[せんせい]が私[わたし]に本[ほん]を貸[か]してくれました。',
-    hint: 'Du bist der Empfänger (私に)!',
+    hint: 'Du bist der Empfänger (私[わたし]に)!',
     explanationDe: 'Man nutzt nie あげる für Handlungen, die man selbst erhält – dafür immer くれる.',
   },
   {
@@ -1274,7 +1274,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['買ってくれてありがとう', '買ってくれてありがとうございます'],
     acceptedKana: ['かってくれてありがとう', 'かってくれてありがとうございます'],
     displayAnswer: '買[か]ってくれてありがとう！',
-    hint: '買ってくれて + ありがとう.',
+    hint: '買[か]ってくれて + ありがとう.',
     explanationDe: '〜てくれてありがとう ist extrem natürlich im Alltag.',
   },
 
@@ -1301,7 +1301,7 @@ export const N4_EXERCISES: Exercise[] = [
     tokens: ['優[やさ]しいし、', '頭[あたま]もいいです。'],
     distractor: '優[やさ]しし、',
     hint: 'Bei し bleibt das い erhalten.',
-    explanationDe: '優しいし、頭もいいです.',
+    explanationDe: '優[やさ]しいし、頭[あたま]もいいです.',
   },
   {
     id: 'n4-shi-3',
@@ -1326,7 +1326,7 @@ export const N4_EXERCISES: Exercise[] = [
     acceptedAnswers: ['近いし安いです', '近いし、安いです'],
     acceptedKana: ['ちかいしやすいです'],
     displayAnswer: '近[ちか]いし、安[やす]いです。',
-    hint: '近いし + 安いです.',
+    hint: '近[ちか]いし + 安[やす]いです.',
     explanationDe: '〜し macht Begründungen flüssig und natürlich.',
   },
 ];

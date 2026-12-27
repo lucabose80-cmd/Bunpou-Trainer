@@ -1,11 +1,17 @@
+import { GENERATOR_JLPT } from '../data/generatorBankJlpt';
 import { GENERATOR_N4 } from '../data/generatorBankN4';
 import { GENERATOR_N5 } from '../data/generatorBankN5';
 import { GeneratorPoint, GeneratorSentence } from '../data/generatorBankTypes';
 import { Exercise, ExerciseType } from '../types/grammar';
+import { withFreeVariants } from './answerVariants';
 import { rubyToKana, stripRuby } from './rubyParser';
 import { findVocabHints } from './vocabHints';
 
-export const GENERATOR_BANK: Record<string, GeneratorPoint> = { ...GENERATOR_N5, ...GENERATOR_N4 };
+export const GENERATOR_BANK: Record<string, GeneratorPoint> = {
+  ...GENERATOR_N5,
+  ...GENERATOR_N4,
+  ...GENERATOR_JLPT,
+};
 
 const GENERATED_TYPES = ['cloze', 'translate', 'puzzle'] as const;
 type GeneratedType = (typeof GENERATED_TYPES)[number];
@@ -41,18 +47,6 @@ function unique(items: string[]): string[] {
 
 const toPlain = (ruby: string) => stripRuby(ruby).replace(/[。、\s]+/g, '');
 const toKana = (ruby: string) => rubyToKana(ruby).replace(/[。、\s]+/g, '');
-
-/** Adds spellings that are just as correct as the model sentence (ruby notation in, ruby out). */
-function withFreeVariants(sentences: string[]): string[] {
-  const rules: ((s: string) => string)[] = [
-    (s) => s.replace(/^((?:今日|昨日|明日|今晩|来週|来年|先週|去年|日曜日|週末)\[[^\]]+\])は/, '$1'),
-    (s) => s.replace(/^((?:今日|昨日|明日|今晩|来週|来年|先週|去年)\[[^\]]+\])(?![はもがにのでかま])/, '$1は'),
-    (s) => s.replace(/へ(?=(?:行|来|帰)\[)/g, 'に'),
-    (s) => s.replace(/に(?=(?:行|来|帰)\[)/g, (m, i: number) => (/\]$/.test(s.slice(0, i)) ? 'へ' : m)),
-    (s) => s.replace(/じゃ(?=ない|あり)/g, 'では'),
-  ];
-  return rules.reduce((all, rule) => unique([...all, ...all.map(rule)]), sentences);
-}
 
 function fillExplanation(point: GeneratorPoint, sentence: GeneratorSentence, parsed: ParsedSentence) {
   return point.explanation

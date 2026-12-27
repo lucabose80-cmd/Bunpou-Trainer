@@ -121,6 +121,7 @@ function speakWithWebSpeech(
   cleaned: string,
   rate: number,
   onEnd?: () => void,
+  pitch = 1.0,
 ): boolean {
   if (!isWebSpeechSupported()) return false;
   try {
@@ -139,7 +140,7 @@ function speakWithWebSpeech(
         const voice = pickJapaneseVoice();
         if (voice) utterance.voice = voice;
         utterance.rate = rate;
-        utterance.pitch = 1.0;
+        utterance.pitch = pitch;
 
         activeUtterance = utterance;
         utterance.onend = () => {
@@ -178,6 +179,7 @@ export function speakJapanese(
   text: string,
   speed: TtsSpeed = 'normal',
   onEnd?: () => void,
+  pitch = 1.0,
 ): boolean {
   const cleaned = cleanTextForTts(text);
   if (!cleaned) {
@@ -192,7 +194,7 @@ export function speakJapanese(
       text: cleaned,
       lang: 'ja-JP',
       rate,
-      pitch: 1.0,
+      pitch,
     })
       .catch(() => undefined)
       .finally(() => {
@@ -202,11 +204,53 @@ export function speakJapanese(
   }
 
   if (isWebSpeechSupported()) {
-    return speakWithWebSpeech(cleaned, rate, onEnd);
+    return speakWithWebSpeech(cleaned, rate, onEnd, pitch);
   }
 
   onEnd?.();
   return false;
+}
+
+const VOICE_PITCH = { N: 1.0, F: 1.25, M: 0.75 };
+
+/**
+ * Reads a conversation line by line; the pitch tells the speakers apart.
+ * Returns a function that stops the playback. `onEnd` gets false if nothing could be heard.
+ */
+export function speakConversation(
+  lines: { voice: keyof typeof VOICE_PITCH; jp: string }[],
+  speed: TtsSpeed,
+  onEnd: (heard: boolean) => void,
+): () => void {
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const startedAt = Date.now();
+
+  const speakLine = (index: number) => {
+    if (stopped) return;
+    if (index >= lines.length) {
+      stopped = true;
+      // Without a Japanese voice every line "ends" at once.
+      onEnd(Date.now() - startedAt > lines.length * 400 + 300);
+      return;
+    }
+    const line = lines[index];
+    let advanced = false;
+    const next = () => {
+      if (advanced || stopped) return;
+      advanced = true;
+      timer = setTimeout(() => speakLine(index + 1), 350);
+    };
+    speakJapanese(line.jp, speed, next, VOICE_PITCH[line.voice]);
+  };
+  speakLine(0);
+
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(timer);
+    stopSpeaking();
+  };
 }
 
 export async function testJapaneseTts(

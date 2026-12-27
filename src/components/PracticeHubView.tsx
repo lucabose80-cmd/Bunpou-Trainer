@@ -7,6 +7,7 @@ import {
   VocabProgress,
 } from '../types/grammar';
 import { ConjugationDrillView } from './ConjugationDrillView';
+import { ExamView } from './ExamView';
 import { ListeningTrainerView } from './ListeningTrainerView';
 import { ReadingTrainerView } from './ReadingTrainerView';
 
@@ -41,13 +42,13 @@ export function PracticeHubView({
   onVocabUnassisted,
   onVocabLookup,
 }: PracticeHubViewProps) {
-  const [subTab, setSubTab] = useState<'listening' | 'reading' | 'conjugation'>('listening');
+  const [subTab, setSubTab] = useState<'listening' | 'reading' | 'conjugation' | 'exam'>('listening');
 
   return (
     <div className="stack">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div>
-          <span className="eyebrow">Hören, Lesen &amp; Formen</span>
+          <span className="eyebrow">Hören, Lesen, Formen &amp; Prüfung</span>
           <h1 style={{ margin: '2px 0 0', fontSize: '1.45rem' }}>Üben</h1>
         </div>
         <div className="segmented" role="tablist" aria-label="Übungsbereich wählen">
@@ -58,7 +59,7 @@ export function PracticeHubView({
             className={subTab === 'listening' ? 'active' : ''}
             onClick={() => setSubTab('listening')}
           >
-            Hören (16)
+            Hören
           </button>
           <button
             type="button"
@@ -67,7 +68,7 @@ export function PracticeHubView({
             className={subTab === 'reading' ? 'active' : ''}
             onClick={() => setSubTab('reading')}
           >
-            Lesen (12)
+            Lesen
           </button>
           <button
             type="button"
@@ -76,7 +77,16 @@ export function PracticeHubView({
             className={subTab === 'conjugation' ? 'active' : ''}
             onClick={() => setSubTab('conjugation')}
           >
-            Konjugation
+            Formen
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'exam'}
+            className={subTab === 'exam' ? 'active' : ''}
+            onClick={() => setSubTab('exam')}
+          >
+            JLPT
           </button>
         </div>
       </div>
@@ -106,6 +116,15 @@ export function PracticeHubView({
           onRecordAnswer={onRecordAnswer}
           onCompletePassage={onCompletePassage}
           onVocabUnassisted={onVocabUnassisted}
+        />
+      ) : subTab === 'exam' ? (
+        <ExamView
+          defaultLevel={defaultLevel}
+          showFurigana={furiganaEnabled}
+          readingProgress={readingProgress}
+          hapticsEnabled={hapticsEnabled}
+          onRecordAnswer={onRecordAnswer}
+          onComplete={onCompletePassage}
         />
       ) : (
         <ConjugationDrillView

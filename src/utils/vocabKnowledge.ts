@@ -33,15 +33,28 @@ export function countKnownVocab(map: Record<string, VocabProgress>): number {
   return Object.keys(map).filter((k) => isVocabKnown(map, k)).length;
 }
 
+const KANJI = /[\u4e00-\u9faf]/;
+const SHORT_HIRAGANA = /^[\u3041-\u309f]{1,2}$/;
+
+/** 電車 does not contain the word 車, and 猫はいます does not contain はい. */
+function isWholeWord(key: string, before: string, after: string): boolean {
+  if (SHORT_HIRAGANA.test(key)) return before === '' || /[\s、。！？「」『』（）・]/.test(before);
+  if (KANJI.test(key[0]) && KANJI.test(before)) return false;
+  return !(KANJI.test(key[key.length - 1]) && KANJI.test(after));
+}
+
 export function extractVocabKeysFromJapaneseText(textWithOrWithoutRuby: string): string[] {
   const plain = textWithOrWithoutRuby.replace(/\[[^\]]*\]/g, '');
   const found = new Set<string>();
   for (const item of VOCAB_DICTIONARY) {
     const key = normalizeVocabKey(item.jp);
     if (!key) continue;
-    const hasKanji = /[\u4e00-\u9faf]/.test(key);
-    if ((key.length >= 2 || hasKanji) && plain.includes(key)) {
-      found.add(key);
+    if (key.length < 2 && !KANJI.test(key)) continue;
+    for (let at = plain.indexOf(key); at >= 0; at = plain.indexOf(key, at + 1)) {
+      if (isWholeWord(key, plain[at - 1] ?? '', plain[at + key.length] ?? '')) {
+        found.add(key);
+        break;
+      }
     }
   }
   return Array.from(found);

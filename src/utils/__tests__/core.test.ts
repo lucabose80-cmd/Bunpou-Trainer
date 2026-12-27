@@ -57,12 +57,13 @@ describe('japaneseEvaluator', () => {
 });
 
 describe('curriculum integrity', () => {
-  it('has 90 grammar points (45 N5 + 45 N4) and 360 valid exercises across all 5 types', () => {
+  it('has 119 grammar points (52 N5 + 67 N4) and 476 valid exercises across all 5 types', () => {
     const n5 = GRAMMAR_POINTS.filter((g) => g.level === 'N5');
     const n4 = GRAMMAR_POINTS.filter((g) => g.level === 'N4');
-    expect(n5.length).toBe(45);
-    expect(n4.length).toBe(45);
-    expect(EXERCISES.length).toBe(360);
+    expect(n5.length).toBe(52);
+    expect(n4.length).toBe(67);
+    expect(EXERCISES.length).toBe(476);
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(476);
 
     const types = new Set(EXERCISES.map((e) => e.type));
     expect(types.has('cloze')).toBe(true);
@@ -149,9 +150,9 @@ describe('sessionEngine', () => {
       'n5-mo',
       'n5-ko-so-a-do',
     ]);
-    expect(GRAMMAR_POINTS.length).toBe(90);
-    expect(GRAMMAR_POINTS.slice(0, 45).every((g) => g.level === 'N5')).toBe(true);
-    expect(GRAMMAR_POINTS.slice(45).every((g) => g.level === 'N4')).toBe(true);
+    expect(GRAMMAR_POINTS.length).toBe(119);
+    expect(GRAMMAR_POINTS.slice(0, 52).every((g) => g.level === 'N5')).toBe(true);
+    expect(GRAMMAR_POINTS.slice(52).every((g) => g.level === 'N4')).toBe(true);
   });
 });
 

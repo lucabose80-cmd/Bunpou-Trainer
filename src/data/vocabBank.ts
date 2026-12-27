@@ -1,6 +1,7 @@
 import { JlptLevel } from '../types/grammar';
 import { CORE_VOCAB_LIST } from './coreVocab';
 import { CORE_VOCAB_EXTRA } from './coreVocabExtra';
+import { JLPT_VOCAB } from './jlptVocab';
 
 export interface VocabItem {
   id: string;
@@ -25,14 +26,14 @@ export const PLACE_ITEMS: VocabItem[] = [
   { id: 'bank', jp: '銀行', ruby: '銀行[ぎんこう]', reading: 'ぎんこう', de: 'Bank', level: 'N5' },
   { id: 'airport', jp: '空港', ruby: '空港[くうこう]', reading: 'くうこう', de: 'Flughafen', level: 'N4' },
   { id: 'bookstore', jp: '本屋', ruby: '本屋[ほんや]', reading: 'ほんや', de: 'Buchladen', level: 'N5' },
-  { id: 'cinema', jp: '映画館', ruby: '映画館[えいがかん]', reading: 'えいがかん', de: 'Kino', level: 'N4' },
+  { id: 'cinema', jp: '映画館', ruby: '映画館[えいがかん]', reading: 'えいがかん', de: 'Kino', level: 'N5' },
   { id: 'museum', jp: '美術館', ruby: '美術館[びじゅつかん]', reading: 'びじゅつかん', de: 'Kunstmuseum', level: 'N4' },
   { id: 'office', jp: '会社', ruby: '会社[かいしゃ]', reading: 'かいしゃ', de: 'Büro / Firma', level: 'N5' },
   { id: 'kitchen', jp: '台所', ruby: '台所[だいどころ]', reading: 'だいどころ', de: 'Küche', level: 'N5' },
   { id: 'university', jp: '大学', ruby: '大学[だいがく]', reading: 'だいがく', de: 'Universität', level: 'N5' },
   { id: 'beach', jp: '海', ruby: '海[うみ]', reading: 'うみ', de: 'Meer', level: 'N5' },
   { id: 'mountain', jp: '山', ruby: '山[やま]', reading: 'やま', de: 'Berg', level: 'N5' },
-  { id: 'hotel', jp: 'ホテル', ruby: 'ホテル', reading: 'ほてる', de: 'Hotel', level: 'N4' },
+  { id: 'hotel', jp: 'ホテル', ruby: 'ホテル', reading: 'ほてる', de: 'Hotel', level: 'N5' },
   { id: 'department_store', jp: 'デパート', ruby: 'デパート', reading: 'でぱーと', de: 'Kaufhaus', level: 'N5' },
   { id: 'pool', jp: 'プール', ruby: 'プール', reading: 'ぷーる', de: 'Schwimmbad', level: 'N5' },
   { id: 'convenience_store', jp: 'コンビニ', ruby: 'コンビニ', reading: 'こんびに', de: 'Convenience Store', level: 'N5' },
@@ -71,7 +72,7 @@ const OBJ: Record<string, VocabItem> = {
   book: { id: 'book', jp: '本', ruby: '本[ほん]', reading: 'ほん', de: 'Buch', level: 'N5' },
   newspaper: { id: 'newspaper', jp: '新聞', ruby: '新聞[しんぶん]', reading: 'しんぶん', de: 'Zeitung', level: 'N5' },
   magazine: { id: 'magazine', jp: '雑誌', ruby: '雑誌[ざっし]', reading: 'ざっし', de: 'Zeitschrift', level: 'N5' },
-  kanji: { id: 'kanji', jp: '漢字', ruby: '漢字[かんじ]', reading: 'かんじ', de: 'Kanji', level: 'N4' },
+  kanji: { id: 'kanji', jp: '漢字', ruby: '漢字[かんじ]', reading: 'かんじ', de: 'Kanji', level: 'N5' },
   movie: { id: 'movie', jp: '映画', ruby: '映画[えいが]', reading: 'えいが', de: 'Film', level: 'N5' },
   letter: { id: 'letter', jp: '手紙', ruby: '手紙[てがみ]', reading: 'てがみ', de: 'Brief', level: 'N5' },
   email: { id: 'email', jp: 'メール', ruby: 'メール', reading: 'めーる', de: 'E-Mail', level: 'N5' },
@@ -86,7 +87,7 @@ const OBJ: Record<string, VocabItem> = {
   kyoto: { id: 'kyoto', jp: '京都', ruby: '京都[きょうと]', reading: 'きょうと', de: 'Kyoto', level: 'N5' },
   osaka: { id: 'osaka', jp: '大阪', ruby: '大阪[おおさか]', reading: 'おおさか', de: 'Osaka', level: 'N5' },
   japan: { id: 'japan', jp: '日本', ruby: '日本[にほん]', reading: 'にほん', de: 'Japan', level: 'N5' },
-  hotel: { id: 'hotel', jp: 'ホテル', ruby: 'ホテル', reading: 'ほてる', de: 'Hotel', level: 'N4' },
+  hotel: { id: 'hotel', jp: 'ホテル', ruby: 'ホテル', reading: 'ほてる', de: 'Hotel', level: 'N5' },
   room: { id: 'room', jp: '部屋', ruby: '部屋[へや]', reading: 'へや', de: 'Zimmer', level: 'N5' },
   window: { id: 'window', jp: '窓', ruby: '窓[まど]', reading: 'まど', de: 'Fenster', level: 'N5' },
   hands: { id: 'hands', jp: '手', ruby: '手[て]', reading: 'て', de: 'Hände', level: 'N5' },
@@ -95,12 +96,12 @@ const OBJ: Record<string, VocabItem> = {
   shoes: { id: 'shoes', jp: '靴', ruby: '靴[くつ]', reading: 'くつ', de: 'Schuhe', level: 'N5' },
   car: { id: 'car', jp: '車', ruby: '車[くるま]', reading: 'くるま', de: 'Auto', level: 'N5' },
   money: { id: 'money', jp: 'お金', ruby: 'お金[かね]', reading: 'おかね', de: 'Geld', level: 'N5' },
-  wallet: { id: 'wallet', jp: '財布', ruby: '財布[さいふ]', reading: 'さいふ', de: 'Geldbeutel', level: 'N4' },
-  key: { id: 'key', jp: '鍵', ruby: '鍵[かぎ]', reading: 'かぎ', de: 'Schlüssel', level: 'N4' },
+  wallet: { id: 'wallet', jp: '財布', ruby: '財布[さいふ]', reading: 'さいふ', de: 'Geldbeutel', level: 'N5' },
+  key: { id: 'key', jp: '鍵', ruby: '鍵[かぎ]', reading: 'かぎ', de: 'Schlüssel', level: 'N5' },
   umbrella: { id: 'umbrella', jp: '傘', ruby: '傘[かさ]', reading: 'かさ', de: 'Regenschirm', level: 'N5' },
   phone: { id: 'phone', jp: '携帯', ruby: '携帯[けいたい]', reading: 'けいたい', de: 'Handy', level: 'N4' },
   homework: { id: 'homework', jp: '宿題', ruby: '宿題[しゅくだい]', reading: 'しゅくだい', de: 'Hausaufgabe', level: 'N5' },
-  medicine: { id: 'medicine', jp: '薬', ruby: '薬[くすり]', reading: 'くすり', de: 'Medizin', level: 'N4' },
+  medicine: { id: 'medicine', jp: '薬', ruby: '薬[くすり]', reading: 'くすり', de: 'Medizin', level: 'N5' },
   travel: { id: 'travel', jp: '旅行', ruby: '旅行[りょこう]', reading: 'りょこう', de: 'Reise', level: 'N5' },
   meeting: { id: 'meeting', jp: '会議', ruby: '会議[かいぎ]', reading: 'かいぎ', de: 'Besprechung', level: 'N4' },
 };
@@ -113,6 +114,7 @@ export const VOCAB_DICTIONARY: VocabItem[] = (() => {
     ...Object.values(OBJ),
     ...CORE_VOCAB_LIST,
     ...CORE_VOCAB_EXTRA,
+    ...JLPT_VOCAB,
   ]) {
     if (!byJp.has(item.jp)) byJp.set(item.jp, item);
   }

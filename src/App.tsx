@@ -400,6 +400,26 @@ export function App() {
     }));
   }, []);
 
+  const handlePracticeAnswer = useCallback((ok: boolean) => {
+    setState((prev) => {
+      const today = getTodayKey();
+      const prevToday = prev.todayStats.date === today ? prev.todayStats : { date: today, answered: 0, correct: 0 };
+      const prevHist = prev.history?.[today] ?? { answered: 0, correct: 0 };
+      return {
+        ...prev,
+        todayStats: { date: today, answered: prevToday.answered + 1, correct: prevToday.correct + (ok ? 1 : 0) },
+        history: {
+          ...(prev.history ?? {}),
+          [today]: { answered: prevHist.answered + 1, correct: prevHist.correct + (ok ? 1 : 0) },
+        },
+        lastActiveDate: today,
+        totalAnswered: prev.totalAnswered + 1,
+        totalCorrect: prev.totalCorrect + (ok ? 1 : 0),
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  }, []);
+
   const knownVocabCount = useMemo(
     () => countKnownVocab(state.vocabKnowledge),
     [state.vocabKnowledge],
@@ -560,6 +580,14 @@ export function App() {
               onOpenGrammar={setSelectedGrammar}
               onExit={() => setActiveSession(null)}
               onRestart={() => startSession(activeSession.config)}
+              levelCheckLevel={activeSession.config.checkLevel}
+              onPassLevelCheck={(lvl) =>
+                setState((prev) =>
+                  (prev.passedChecks ?? []).includes(lvl)
+                    ? prev
+                    : { ...prev, passedChecks: [...(prev.passedChecks ?? []), lvl], updatedAt: new Date().toISOString() },
+                )
+              }
             />
           ) : tab === 'home' ? (
             <HomeView
@@ -598,6 +626,7 @@ export function App() {
                   mode: 'daily',
                   levelFilter: lvl,
                   count: 15,
+                  checkLevel: lvl,
                 })
               }
               onStartCategory={(categoryId) =>
@@ -616,26 +645,10 @@ export function App() {
               furiganaEnabled={state.settings.furiganaEnabled}
               unknownKanjiMode={state.settings.unknownKanjiMode}
               readingProgress={state.readingProgress ?? {}}
+              vocabKnowledge={state.vocabKnowledge}
+              grammarProgress={state.progress}
               hapticsEnabled={state.settings.hapticsEnabled}
-              onRecordAnswer={(ok) => {
-                setState((prev) => {
-                  const today = getTodayKey();
-                  const prevToday = prev.todayStats.date === today ? prev.todayStats : { date: today, answered: 0, correct: 0 };
-                  const prevHist = prev.history?.[today] ?? { answered: 0, correct: 0 };
-                  return {
-                    ...prev,
-                    todayStats: { date: today, answered: prevToday.answered + 1, correct: prevToday.correct + (ok ? 1 : 0) },
-                    history: {
-                      ...(prev.history ?? {}),
-                      [today]: { answered: prevHist.answered + 1, correct: prevHist.correct + (ok ? 1 : 0) },
-                    },
-                    lastActiveDate: today,
-                    totalAnswered: prev.totalAnswered + 1,
-                    totalCorrect: prev.totalCorrect + (ok ? 1 : 0),
-                    updatedAt: new Date().toISOString(),
-                  };
-                });
-              }}
+              onRecordAnswer={handlePracticeAnswer}
               onCompletePassage={(passageId, score, total) => {
                 setState((prev) => {
                   const existing = prev.readingProgress?.[passageId];
@@ -666,6 +679,8 @@ export function App() {
                   };
                 });
               }}
+              onVocabUnassisted={handleVocabUnassisted}
+              onVocabLookup={handleVocabLookup}
             />
           ) : tab === 'library' ? (
             <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
@@ -676,6 +691,10 @@ export function App() {
               ttsSpeed={state.settings.ttsSpeed}
               onToggleKnown={handleToggleVocabKnown}
               synced={!!user}
+              hapticsEnabled={state.settings.hapticsEnabled}
+              onVocabUnassisted={handleVocabUnassisted}
+              onVocabLookup={handleVocabLookup}
+              onRecordAnswer={handlePracticeAnswer}
             />
           )}
         </main>

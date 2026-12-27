@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { JlptLevel, ReadingPassageProgress, UnknownKanjiMode } from '../types/grammar';
+import {
+  GrammarProgress,
+  JlptLevel,
+  ReadingPassageProgress,
+  UnknownKanjiMode,
+  VocabProgress,
+} from '../types/grammar';
 import { ConjugationDrillView } from './ConjugationDrillView';
 import { ListeningTrainerView } from './ListeningTrainerView';
 import { ReadingTrainerView } from './ReadingTrainerView';
@@ -10,10 +16,14 @@ interface PracticeHubViewProps {
   furiganaEnabled: boolean;
   unknownKanjiMode: UnknownKanjiMode;
   readingProgress: Record<string, ReadingPassageProgress>;
+  vocabKnowledge: Record<string, VocabProgress>;
+  grammarProgress: Record<string, GrammarProgress>;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
   onCompleteListening: (key: string, correct: boolean) => void;
+  onVocabUnassisted: (keys: string[]) => void;
+  onVocabLookup: (key: string) => void;
 }
 
 export function PracticeHubView({
@@ -22,10 +32,14 @@ export function PracticeHubView({
   furiganaEnabled,
   unknownKanjiMode,
   readingProgress,
+  vocabKnowledge,
+  grammarProgress,
   hapticsEnabled,
   onRecordAnswer,
   onCompletePassage,
   onCompleteListening,
+  onVocabUnassisted,
+  onVocabLookup,
 }: PracticeHubViewProps) {
   const [subTab, setSubTab] = useState<'listening' | 'reading' | 'conjugation'>('listening');
 
@@ -72,9 +86,12 @@ export function PracticeHubView({
           defaultLevel={defaultLevel}
           showFurigana={furiganaEnabled}
           readingProgress={readingProgress}
+          vocabKnowledge={vocabKnowledge}
+          grammarProgress={grammarProgress}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}
           onCompleteListening={onCompleteListening}
+          onVocabUnassisted={onVocabUnassisted}
         />
       ) : subTab === 'reading' ? (
         <ReadingTrainerView
@@ -83,15 +100,21 @@ export function PracticeHubView({
           furiganaEnabled={furiganaEnabled}
           unknownKanjiMode={unknownKanjiMode}
           readingProgress={readingProgress}
+          vocabKnowledge={vocabKnowledge}
+          grammarProgress={grammarProgress}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}
           onCompletePassage={onCompletePassage}
+          onVocabUnassisted={onVocabUnassisted}
         />
       ) : (
         <ConjugationDrillView
           defaultLevel={defaultLevel}
+          grammarProgress={grammarProgress}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}
+          onVocabUnassisted={onVocabUnassisted}
+          onVocabLookup={onVocabLookup}
         />
       )}
     </div>

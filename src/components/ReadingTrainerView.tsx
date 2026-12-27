@@ -1,10 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { BookOpenCheck, CheckCircle2, ChevronRight, Eye, EyeOff, RotateCcw, Sparkles } from 'lucide-react';
 import { READING_BANK, ReadingPassage } from '../data/readingBank';
-import { JlptLevel, ReadingPassageProgress, UnknownKanjiMode } from '../types/grammar';
+import {
+  GrammarProgress,
+  JlptLevel,
+  ReadingPassageProgress,
+  UnknownKanjiMode,
+  VocabProgress,
+} from '../types/grammar';
+import {
+  assessJapaneseTextFit,
+  getRecommendedJlptLevel,
+  TextFitTier,
+} from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
 import { generateJapaneseReading } from '../utils/practiceGenerators';
-import { JapaneseText } from './JapaneseText';
+import { extractVocabKeysFromJapaneseText, normalizeVocabKey } from '../utils/vocabKnowledge';
+import { JapaneseText, KnownKanjiContext } from './JapaneseText';
 import { SpeakButton } from './SpeakButton';
 
 interface ReadingTrainerViewProps {
@@ -13,9 +25,24 @@ interface ReadingTrainerViewProps {
   furiganaEnabled: boolean;
   unknownKanjiMode: UnknownKanjiMode;
   readingProgress: Record<string, ReadingPassageProgress>;
+  vocabKnowledge: Record<string, VocabProgress>;
+  grammarProgress: Record<string, GrammarProgress>;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
+  onVocabUnassisted: (keys: string[]) => void;
+}
+
+const FIT_ORDER: Record<TextFitTier, number> = { fit: 0, stretch: 1, hard: 2 };
+
+function fitBadgeStyle(tier: TextFitTier): React.CSSProperties {
+  if (tier === 'fit') {
+    return { background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' };
+  }
+  if (tier === 'stretch') {
+    return { background: 'rgba(217, 119, 6, 0.14)', color: '#b45309' };
+  }
+  return { background: 'rgba(220, 38, 38, 0.12)', color: '#b91c1c' };
 }
 
 type Step = 'read' | 'quiz' | 'result';
@@ -30,10 +57,14 @@ export function ReadingTrainerView({
   furiganaEnabled,
   unknownKanjiMode: _unknownKanjiMode,
   readingProgress,
+  vocabKnowledge,
+  grammarProgress,
   hapticsEnabled,
   onRecordAnswer,
   onCompletePassage,
+  onVocabUnassisted,
 }: ReadingTrainerViewProps) {
+  const parentCtx = useContext(KnownKanjiContext);
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [generatedPassage, setGeneratedPassage] = useState<ReadingPassage | null>(null);
@@ -43,16 +74,45 @@ export function ReadingTrainerView({
   const [showTextInQuiz, setShowTextInQuiz] = useState(false);
   const [showAllFurigana, setShowAllFurigana] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const lookedUpRef = useRef<Set<string>>(new Set());
+  const usedGlossaryRef = useRef<boolean>(false);
 
-  const pool = useMemo(
-    () => (level === 'all' ? READING_BANK : READING_BANK.filter((p) => p.level === level)),
-    [level],
+  const recommendedLevel = useMemo(
+    () => getRecommendedJlptLevel(grammarProgress),
+    [grammarProgress],
   );
+
+  const pool = useMemo(() => {
+    const base = level === 'all' ? READING_BANK : READING_BANK.filter((p) => p.level === level);
+    return base
+      .map((p, idx) => ({
+        p,
+        idx,
+        rank: FIT_ORDER[assessJapaneseTextFit(p.textJp, p.level, vocabKnowledge, grammarProgress).tier],
+      }))
+      .sort((a, b) => a.rank - b.rank || a.idx - b.idx)
+      .map((entry) => entry.p);
+  }, [level, vocabKnowledge, grammarProgress]);
 
   const currentIdx = Math.max(0, pool.findIndex((p) => p.id === selectedId));
   const passage = generatedPassage ?? pool[currentIdx] ?? pool[0];
+  const fit = useMemo(
+    () => assessJapaneseTextFit(passage.textJp, passage.level, vocabKnowledge, grammarProgress),
+    [passage.textJp, passage.level, vocabKnowledge, grammarProgress],
+  );
   const plainText = useMemo(() => stripFurigana(passage.textJp), [passage.textJp]);
   const saved = readingProgress[passage.id];
+
+  const trackedCtx = useMemo(
+    () => ({
+      ...parentCtx,
+      onVocabLookup: (key: string) => {
+        lookedUpRef.current.add(normalizeVocabKey(key));
+        parentCtx.onVocabLookup?.(key);
+      },
+    }),
+    [parentCtx],
+  );
 
   const resetForPassage = (id: string) => {
     setGeneratedPassage(null);
@@ -61,16 +121,20 @@ export function ReadingTrainerView({
     setAnswers({});
     setShowGlossary(false);
     setShowTextInQuiz(false);
+    lookedUpRef.current.clear();
+    usedGlossaryRef.current = false;
   };
 
   const generateFresh = () => {
-    const target: JlptLevel = level === 'all' ? (genSeed % 2 === 0 ? 'N5' : 'N4') : level;
+    const target: JlptLevel = level === 'all' ? recommendedLevel : level;
     setGeneratedPassage(generateJapaneseReading(target, Date.now() + genSeed));
     setGenSeed((s) => s + 1);
     setStep('read');
     setAnswers({});
     setShowGlossary(false);
     setShowTextInQuiz(false);
+    lookedUpRef.current.clear();
+    usedGlossaryRef.current = false;
   };
 
   const handleNext = () => {
@@ -92,6 +156,22 @@ export function ReadingTrainerView({
 
     if (Object.keys(nextAnswers).length === passage.questions.length) {
       const score = passage.questions.filter((q) => nextAnswers[q.id] === q.answer).length;
+      if (score / Math.max(1, passage.questions.length) >= 0.66) {
+        const glossaryKeys = new Set(passage.glossary.map((g) => normalizeVocabKey(g.jp)));
+        const candidates = [
+          ...extractVocabKeysFromJapaneseText(passage.textJp),
+          ...Array.from(glossaryKeys),
+        ];
+        const unassisted = Array.from(new Set(candidates)).filter((k) => {
+          if (!k) return false;
+          if (lookedUpRef.current.has(k)) return false;
+          if (usedGlossaryRef.current && glossaryKeys.has(k)) return false;
+          return true;
+        });
+        if (unassisted.length > 0) {
+          onVocabUnassisted(unassisted);
+        }
+      }
       onCompletePassage(passage.id, score, passage.questions.length);
       setStep('result');
     }
@@ -132,6 +212,8 @@ export function ReadingTrainerView({
                 setAnswers({});
                 setShowGlossary(false);
                 setShowTextInQuiz(false);
+                lookedUpRef.current.clear();
+                usedGlossaryRef.current = false;
               }}
             >
               {lvl === 'all' ? 'Alle' : lvl}
@@ -171,11 +253,13 @@ export function ReadingTrainerView({
         })}
       </div>
 
+      <KnownKanjiContext.Provider value={trackedCtx}>
       <article className="card stack" style={{ gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
           <div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
               <span className={`badge ${passage.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{passage.level}</span>
+              <span className="badge" style={fitBadgeStyle(fit.tier)}>{fit.labelDe}</span>
               <span className="muted" style={{ fontSize: '0.78rem' }}>{passage.genreDe}</span>
               {saved?.passed && (
                 <span className="badge badge-mastered">
@@ -227,7 +311,12 @@ export function ReadingTrainerView({
               <button
                 type="button"
                 className="btn-ghost"
-                onClick={() => setShowGlossary((v) => !v)}
+                onClick={() => {
+                  setShowGlossary((v) => {
+                    if (!v) usedGlossaryRef.current = true;
+                    return !v;
+                  });
+                }}
               >
                 <BookOpenCheck size={15} />
                 <span>{showGlossary ? 'Wörter ausblenden' : 'Wörter zeigen'}</span>
@@ -387,6 +476,8 @@ export function ReadingTrainerView({
                       setAnswers({});
                       setShowTextInQuiz(false);
                       setStep('read');
+                      lookedUpRef.current.clear();
+                      usedGlossaryRef.current = false;
                     }}
                   >
                     <RotateCcw size={15} /> Nochmal lesen
@@ -400,6 +491,7 @@ export function ReadingTrainerView({
           </>
         )}
       </article>
+      </KnownKanjiContext.Provider>
     </div>
   );
 }

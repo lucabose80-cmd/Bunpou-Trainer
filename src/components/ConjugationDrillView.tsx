@@ -6,15 +6,19 @@ import {
   CONJUGATION_VERBS,
   VERB_FORM_LABELS,
 } from '../data/conjugationBank';
-import { JlptLevel } from '../types/grammar';
+import { GrammarProgress, JlptLevel } from '../types/grammar';
+import { getRecommendedJlptLevel } from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
 import { conjugateAdj, conjugateVerb } from '../utils/japaneseConjugator';
 import { SpeakButton } from './SpeakButton';
 
 interface ConjugationDrillViewProps {
   defaultLevel: 'all' | JlptLevel;
+  grammarProgress: Record<string, GrammarProgress>;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
+  onVocabUnassisted: (keys: string[]) => void;
+  onVocabLookup: (key: string) => void;
 }
 
 interface DrillQuestion {
@@ -82,15 +86,25 @@ function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQuestion {
 
 export function ConjugationDrillView({
   defaultLevel,
+  grammarProgress,
   hapticsEnabled,
   onRecordAnswer,
+  onVocabUnassisted,
+  onVocabLookup,
 }: ConjugationDrillViewProps) {
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
   const [seed, setSeed] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
 
-  const q = useMemo(() => buildQuestion(level, seed), [level, seed]);
+  const recommendedLevel = useMemo(
+    () => getRecommendedJlptLevel(grammarProgress),
+    [grammarProgress],
+  );
+  const effectiveLevel: 'all' | JlptLevel =
+    level === 'all' && recommendedLevel === 'N5' ? 'N5' : level;
+
+  const q = useMemo(() => buildQuestion(effectiveLevel, seed), [effectiveLevel, seed]);
   const isCorrect = picked === q.answerDict;
 
   const handlePick = (dict: string) => {
@@ -100,6 +114,11 @@ export function ConjugationDrillView({
     setStreak((s) => (ok ? s + 1 : 0));
     triggerHaptic(ok ? 'success' : 'error', hapticsEnabled);
     onRecordAnswer(ok);
+    if (ok) {
+      onVocabUnassisted([q.baseDict]);
+    } else {
+      onVocabLookup(q.baseDict);
+    }
   };
 
   return (
@@ -130,6 +149,14 @@ export function ConjugationDrillView({
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className={`badge ${q.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{q.level}</span>
           <span className="badge badge-type">{q.kindLabel}</span>
+          {level === 'all' && recommendedLevel === 'N5' && (
+            <span
+              className="badge"
+              style={{ background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' }}
+            >
+              Passt gut · N5
+            </span>
+          )}
         </div>
 
         <div

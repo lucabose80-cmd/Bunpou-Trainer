@@ -4,6 +4,7 @@ import {
   ExerciseType,
   GrammarPoint,
   GrammarProgress,
+  JlptLevel,
   TtsSpeed,
   VocabHelpMode,
   VocabProgress,
@@ -61,6 +62,8 @@ interface SessionViewProps {
   onOpenGrammar: (gp: GrammarPoint) => void;
   onExit: () => void;
   onRestart: () => void;
+  levelCheckLevel?: JlptLevel;
+  onPassLevelCheck?: (level: JlptLevel) => void;
 }
 
 interface FeedbackState {
@@ -100,6 +103,8 @@ export function SessionView({
   onOpenGrammar,
   onExit,
   onRestart,
+  levelCheckLevel,
+  onPassLevelCheck,
 }: SessionViewProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [retriedIds, setRetriedIds] = useState<Set<string>>(() => new Set());
@@ -115,17 +120,28 @@ export function SessionView({
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionAnswered, setSessionAnswered] = useState(0);
   const lastAutoSpokenKeyRef = useRef<string | null>(null);
+  const checkSavedRef = useRef(false);
 
   const current = queue[index];
   const grammar = current ? getGrammarById(current.grammarId) : undefined;
   const isFinished = index >= queue.length;
   const gpProgress = grammar ? progressMap[grammar.id] : undefined;
   const needsLessonIntro =
+    !levelCheckLevel &&
     !!grammar &&
     !feedback &&
     !introducedGrammarIds.has(grammar.id) &&
     !seenIntroIds.includes(grammar.id) &&
     (gpProgress?.mastery ?? 0) < 2;
+
+  useEffect(() => {
+    if (!isFinished || !levelCheckLevel || checkSavedRef.current) return;
+    const acc = sessionAnswered > 0 ? Math.round((sessionCorrect / sessionAnswered) * 100) : 0;
+    if (acc >= 80) {
+      checkSavedRef.current = true;
+      onPassLevelCheck?.(levelCheckLevel);
+    }
+  }, [isFinished, levelCheckLevel, sessionAnswered, sessionCorrect, onPassLevelCheck]);
 
   useEffect(() => {
     unlockWebTts();
@@ -194,12 +210,20 @@ export function SessionView({
 
   if (isFinished) {
     const accuracy = sessionAnswered > 0 ? Math.round((sessionCorrect / sessionAnswered) * 100) : 0;
+    const passedCheck = Boolean(levelCheckLevel && accuracy >= 80);
     return (
       <div className="card summary-hero">
-        <div className="summary-stamp">完</div>
-        <h1>Session geschafft!</h1>
+        <div className="summary-stamp">{levelCheckLevel ? (passedCheck ? '合' : '再') : '完'}</div>
+        <h1>
+          {levelCheckLevel
+            ? passedCheck
+              ? `${levelCheckLevel}-Test bestanden!`
+              : `${levelCheckLevel}-Test noch nicht bestanden`
+            : 'Session geschafft!'}
+        </h1>
         <p className="muted">
           Du hast {sessionCorrect} von {sessionAnswered} Aufgaben direkt gelöst ({accuracy}%).
+          {levelCheckLevel && !passedCheck ? ' Ab 80 % gilt der Test als bestanden.' : ''}
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
           <button type="button" className="btn-secondary" onClick={handleRestart}>

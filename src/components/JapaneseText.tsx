@@ -44,7 +44,7 @@ function InteractiveKanjiToken({
   const handleTap = () => {
     const next = !peekOpen;
     setPeekOpen(next);
-    if (next && ctx.onVocabLookup && !known) {
+    if (next && ctx.onVocabLookup) {
       ctx.onVocabLookup(vocabKey);
     }
   };

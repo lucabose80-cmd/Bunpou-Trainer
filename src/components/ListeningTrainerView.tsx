@@ -1,60 +1,125 @@
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, ChevronRight, Eye, EyeOff, Sparkles, Volume2 } from 'lucide-react';
 import { LISTENING_BANK, ListeningExercise } from '../data/listeningBank';
-import { JlptLevel, ReadingPassageProgress } from '../types/grammar';
+import {
+  GrammarProgress,
+  JlptLevel,
+  ReadingPassageProgress,
+  VocabProgress,
+} from '../types/grammar';
+import {
+  assessJapaneseTextFit,
+  getRecommendedJlptLevel,
+  TextFitTier,
+} from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
 import { generateJapaneseListening } from '../utils/practiceGenerators';
 import { speakJapanese } from '../utils/tts';
-import { JapaneseText } from './JapaneseText';
+import { extractVocabKeysFromJapaneseText, normalizeVocabKey } from '../utils/vocabKnowledge';
+import { JapaneseText, KnownKanjiContext } from './JapaneseText';
 
 interface ListeningTrainerViewProps {
   defaultLevel: 'all' | JlptLevel;
   showFurigana: boolean;
   readingProgress: Record<string, ReadingPassageProgress>;
+  vocabKnowledge: Record<string, VocabProgress>;
+  grammarProgress: Record<string, GrammarProgress>;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompleteListening: (key: string, correct: boolean) => void;
+  onVocabUnassisted: (keys: string[]) => void;
+}
+
+const FIT_ORDER: Record<TextFitTier, number> = { fit: 0, stretch: 1, hard: 2 };
+
+function fitBadgeStyle(tier: TextFitTier): React.CSSProperties {
+  if (tier === 'fit') {
+    return { background: 'rgba(22, 163, 74, 0.14)', color: '#15803d' };
+  }
+  if (tier === 'stretch') {
+    return { background: 'rgba(217, 119, 6, 0.14)', color: '#b45309' };
+  }
+  return { background: 'rgba(220, 38, 38, 0.12)', color: '#b91c1c' };
 }
 
 export function ListeningTrainerView({
   defaultLevel,
   showFurigana,
   readingProgress,
+  vocabKnowledge,
+  grammarProgress,
   hapticsEnabled,
   onRecordAnswer,
   onCompleteListening,
+  onVocabUnassisted,
 }: ListeningTrainerViewProps) {
+  const parentCtx = useContext(KnownKanjiContext);
   const [level, setLevel] = useState<'all' | JlptLevel>(defaultLevel);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [generatedItem, setGeneratedItem] = useState<ListeningExercise | null>(null);
   const [genSeed, setGenSeed] = useState(1);
   const [picked, setPicked] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
+  const lookedUpRef = useRef<Set<string>>(new Set());
+  const revealedBeforeAnswerRef = useRef<boolean>(false);
 
-  const pool = useMemo(
-    () => (level === 'all' ? LISTENING_BANK : LISTENING_BANK.filter((i) => i.level === level)),
-    [level],
+  const recommendedLevel = useMemo(
+    () => getRecommendedJlptLevel(grammarProgress),
+    [grammarProgress],
   );
+
+  const pool = useMemo(() => {
+    const base = level === 'all' ? LISTENING_BANK : LISTENING_BANK.filter((i) => i.level === level);
+    return base
+      .map((i, idx) => ({
+        i,
+        idx,
+        rank: FIT_ORDER[
+          assessJapaneseTextFit(i.transcriptRuby, i.level, vocabKnowledge, grammarProgress).tier
+        ],
+      }))
+      .sort((a, b) => a.rank - b.rank || a.idx - b.idx)
+      .map((entry) => entry.i);
+  }, [level, vocabKnowledge, grammarProgress]);
 
   const currentIdx = Math.max(0, pool.findIndex((i) => i.id === selectedId));
   const item = generatedItem ?? pool[currentIdx] ?? pool[0];
+  const fit = useMemo(
+    () => assessJapaneseTextFit(item.transcriptRuby, item.level, vocabKnowledge, grammarProgress),
+    [item.transcriptRuby, item.level, vocabKnowledge, grammarProgress],
+  );
   const progressKey = `listen:${item.id}`;
   const isDone = Boolean(readingProgress[progressKey]?.passed);
   const isCorrect = picked === item.answer;
+
+  const trackedCtx = useMemo(
+    () => ({
+      ...parentCtx,
+      onVocabLookup: (key: string) => {
+        lookedUpRef.current.add(normalizeVocabKey(key));
+        parentCtx.onVocabLookup?.(key);
+      },
+    }),
+    [parentCtx],
+  );
 
   const selectItem = (id: string) => {
     setGeneratedItem(null);
     setSelectedId(id);
     setPicked(null);
     setShowTranscript(false);
+    lookedUpRef.current.clear();
+    revealedBeforeAnswerRef.current = false;
   };
 
   const generateFresh = () => {
-    const target: JlptLevel = level === 'all' ? (genSeed % 2 === 0 ? 'N5' : 'N4') : level;
+    const target: JlptLevel = level === 'all' ? recommendedLevel : level;
     setGeneratedItem(generateJapaneseListening(target, Date.now() + genSeed));
     setGenSeed((s) => s + 1);
     setPicked(null);
     setShowTranscript(false);
+    lookedUpRef.current.clear();
+    revealedBeforeAnswerRef.current = false;
   };
 
   const handleNext = () => {
@@ -74,6 +139,14 @@ export function ListeningTrainerView({
     triggerHaptic(ok ? 'success' : 'error', hapticsEnabled);
     onRecordAnswer(ok);
     onCompleteListening(progressKey, ok);
+    if (ok && !revealedBeforeAnswerRef.current) {
+      const unassisted = extractVocabKeysFromJapaneseText(item.transcriptRuby).filter(
+        (k) => !lookedUpRef.current.has(k),
+      );
+      if (unassisted.length > 0) {
+        onVocabUnassisted(unassisted);
+      }
+    }
   };
 
   return (
@@ -99,6 +172,8 @@ export function ListeningTrainerView({
                 setSelectedId(null);
                 setPicked(null);
                 setShowTranscript(false);
+                lookedUpRef.current.clear();
+                revealedBeforeAnswerRef.current = false;
               }}
             >
               {lvl === 'all' ? 'Alle' : lvl}
@@ -135,8 +210,9 @@ export function ListeningTrainerView({
       <article className="card stack" style={{ gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
           <div>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4 }}>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4, flexWrap: 'wrap' }}>
               <span className={`badge ${item.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{item.level}</span>
+              <span className="badge" style={fitBadgeStyle(fit.tier)}>{fit.labelDe}</span>
               <span className="muted" style={{ fontSize: '0.78rem' }}>{item.situationDe}</span>
               {isDone && (
                 <span className="badge badge-mastered">
@@ -176,7 +252,12 @@ export function ListeningTrainerView({
             <button
               type="button"
               className="btn-ghost"
-              onClick={() => setShowTranscript((v) => !v)}
+              onClick={() => {
+                setShowTranscript((v) => {
+                  if (!v && !picked) revealedBeforeAnswerRef.current = true;
+                  return !v;
+                });
+              }}
             >
               {showTranscript ? <EyeOff size={15} /> : <Eye size={15} />}
               <span>{showTranscript ? 'Text verbergen' : 'Text zeigen'}</span>
@@ -184,7 +265,9 @@ export function ListeningTrainerView({
           </div>
           {showTranscript && (
             <div style={{ fontSize: '1.05rem', lineHeight: 2.0, paddingTop: 6, borderTop: '1px solid var(--border, rgba(128,128,128,0.18))' }}>
-              <JapaneseText text={item.transcriptRuby} showFurigana={showFurigana} />
+              <KnownKanjiContext.Provider value={trackedCtx}>
+                <JapaneseText text={item.transcriptRuby} showFurigana={showFurigana} />
+              </KnownKanjiContext.Provider>
             </div>
           )}
         </div>

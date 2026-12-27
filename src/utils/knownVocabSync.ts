@@ -12,6 +12,12 @@ export interface KnownVocabPayload {
 }
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+/** Lists last seen on (or written to) the server; an identical push would only wake every listener again. */
+let lastSyncedLists: { uid: string; key: string } | null = null;
+
+function listsKey(known: string[], learning: string[]): string {
+  return JSON.stringify([[...known].sort(), [...learning].sort()]);
+}
 
 export function extractKnownAndLearningLists(
   vocabKnowledge: Record<string, VocabProgress>,
@@ -43,17 +49,20 @@ export function saveCachedKnownVocab(payload: KnownVocabPayload): void {
   }
 }
 
+/** Returns the same `local` reference when the remote lists add nothing new. */
 export function mergeRemoteKnownVocab(
   local: Record<string, VocabProgress>,
   remote: KnownVocabPayload,
 ): Record<string, VocabProgress> {
   const next = { ...local };
+  let changed = false;
   const now = remote.updatedAt || new Date().toISOString();
 
   for (const raw of remote.known) {
     const key = normalizeVocabKey(raw);
-    if (!key) continue;
+    if (!key || isVocabKnown(next, key)) continue;
     const prev = next[key];
+    changed = true;
     next[key] = {
       exposures: Math.max(prev?.exposures ?? 0, 3),
       lookups: 0,
@@ -64,17 +73,17 @@ export function mergeRemoteKnownVocab(
 
   for (const raw of remote.learning) {
     const key = normalizeVocabKey(raw);
-    if (!key || next[key]?.known) continue;
-    const prev = next[key];
+    if (!key || next[key]) continue;
+    changed = true;
     next[key] = {
-      exposures: Math.max(prev?.exposures ?? 0, 1),
-      lookups: prev?.lookups ?? 0,
+      exposures: 1,
+      lookups: 0,
       known: false,
-      lastSeenAt: prev?.lastSeenAt ?? now,
+      lastSeenAt: now,
     };
   }
 
-  return next;
+  return changed ? next : local;
 }
 
 export function subscribeKnownVocab(
@@ -90,6 +99,7 @@ export function subscribeKnownVocab(
       learning: Array.isArray(data.learning) ? data.learning.filter((x): x is string => typeof x === 'string') : [],
       updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : new Date().toISOString(),
     };
+    lastSyncedLists = { uid, key: listsKey(payload.known, payload.learning) };
     saveCachedKnownVocab(payload);
     onChange(payload);
   });
@@ -115,7 +125,11 @@ export function scheduleKnownVocabSync(
   saveCachedKnownVocab({ known, learning, updatedAt: new Date().toISOString() });
   if (!uid) return;
 
-  if (debounceTimer) clearTimeout(debounceTimer);
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
+  if (lastSyncedLists?.uid === uid && lastSyncedLists.key === listsKey(known, learning)) return;
   debounceTimer = setTimeout(() => {
     void pushKnownVocabNow(uid, vocabKnowledge).catch((err) =>
       console.warn('Vocab sync deferred/offline:', err),

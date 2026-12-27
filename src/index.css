@@ -178,12 +178,14 @@ select {
   border: none;
   background: transparent;
   padding: 4px 0;
+  min-width: 0;
   cursor: pointer;
 }
 
 .hanko-logo {
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   border-radius: 9px;
   background-color: var(--accent);
   color: #FFFDF9;
@@ -200,6 +202,9 @@ select {
   font-weight: 800;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-nav-desktop {
@@ -212,6 +217,47 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Fixed footprint: the label changes while saving and must never move its neighbours. */
+.sync-pill.header-sync {
+  border: none;
+  cursor: pointer;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.pill-toggle-label {
+  display: none;
+}
+
+.header-sync-label {
+  display: none;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.header-sync[data-status='local'] {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+}
+
+.header-sync[data-status='offline'] {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+@media (min-width: 480px) {
+  .sync-pill.header-sync {
+    width: 100px;
+  }
+  .pill-toggle-label,
+  .header-sync-label {
+    display: inline;
+  }
 }
 
 .icon-btn {
@@ -245,6 +291,7 @@ select {
   background: var(--surface);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -643,6 +690,21 @@ rt {
   color: var(--ink);
 }
 
+.badge-fit {
+  background: var(--matcha-soft);
+  color: var(--matcha);
+}
+
+.badge-stretch {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.badge-hard {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .badge-mastered {
   background: var(--matcha-soft);
   color: var(--matcha);
@@ -708,6 +770,8 @@ rt {
 
 .jp-input {
   flex: 1;
+  /* Inputs have a built-in minimum width that pushed the button off narrow screens. */
+  min-width: 0;
   min-height: 48px;
   padding: 10px 14px;
   border-radius: var(--radius-md);
@@ -865,6 +929,10 @@ rt {
   gap: 8px;
   font-weight: 800;
   font-size: 1rem;
+}
+
+.feedback-title svg {
+  flex-shrink: 0;
 }
 
 .feedback-answer {

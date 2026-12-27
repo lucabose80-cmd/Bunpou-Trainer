@@ -10,7 +10,9 @@ import {
   VocabProgress,
 } from '../types/grammar';
 import { evaluateJapaneseAnswer } from '../utils/japaneseEvaluator';
+import { getGrammarProgress } from '../utils/sessionEngine';
 import { stripRuby } from '../utils/rubyParser';
+import { acceptedPuzzleSentences } from '../utils/puzzleOrder';
 import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
 import { partitionVocabHints } from '../utils/vocabKnowledge';
 import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
@@ -59,6 +61,7 @@ interface SessionViewProps {
   onVocabLookup: (key: string) => void;
   onVocabUnassisted: (keys: string[]) => void;
   onResult: (grammarId: string, exerciseId: string, isCorrect: boolean) => void;
+  onOverrideCorrect: (grammarId: string, before: GrammarProgress) => void;
   onOpenGrammar: (gp: GrammarPoint) => void;
   onExit: () => void;
   onRestart: () => void;
@@ -72,6 +75,8 @@ interface FeedbackState {
   answerDisplay: string;
   explanationDe: string;
   canOverride: boolean;
+  /** Grammar progress before this answer, needed to undo a wrong verdict. */
+  progressBefore?: GrammarProgress;
 }
 
 function deterministicShuffle(items: string[], seedStr: string): string[] {
@@ -100,6 +105,7 @@ export function SessionView({
   onVocabLookup,
   onVocabUnassisted,
   onResult,
+  onOverrideCorrect,
   onOpenGrammar,
   onExit,
   onRestart,
@@ -238,11 +244,17 @@ export function SessionView({
   }
 
   const commitOutcome = (isCorrect: boolean, nextFeedback: FeedbackState) => {
-    setFeedback(nextFeedback);
-    setSessionAnswered((c) => c + 1);
-    if (isCorrect) {
-      setSessionCorrect((c) => c + 1);
-    } else if (!retriedIds.has(current.id)) {
+    setFeedback({
+      ...nextFeedback,
+      progressBefore: getGrammarProgress(progressMap, current.grammarId),
+    });
+    // Repeats of a missed exercise are practice only: score and level test use the first attempt.
+    const isFirstAttempt = !retriedIds.has(current.id);
+    if (isFirstAttempt) {
+      setSessionAnswered((c) => c + 1);
+      if (isCorrect) setSessionCorrect((c) => c + 1);
+    }
+    if (!isCorrect && isFirstAttempt) {
       setRetriedIds((prev) => new Set(prev).add(current.id));
       setQueue((prev) => [...prev, current]);
     }
@@ -339,8 +351,7 @@ export function SessionView({
   const handleCheckPuzzle = () => {
     if (feedback || current.type !== 'puzzle') return;
     const built = selectedTokens.map((i) => stripRuby(puzzleBank[i])).join('');
-    const target = current.tokens.map((t) => stripRuby(t)).join('');
-    const ok = built === target;
+    const ok = acceptedPuzzleSentences(current.tokens).includes(built);
     commitOutcome(ok, {
       verdict: ok ? 'correct' : 'wrong',
       feedbackDe: ok ? 'Perfekt zusammengesetzt!' : 'Die Reihenfolge stimmt noch nicht ganz.',
@@ -351,9 +362,14 @@ export function SessionView({
   };
 
   const handleOverrideCorrect = () => {
-    if (!feedback) return;
-    setSessionCorrect((c) => c + 1);
-    onResult(current.grammarId, current.id, true);
+    if (!feedback?.progressBefore) return;
+    const isRepeat = queue.indexOf(current) < index;
+    if (!isRepeat) {
+      setSessionCorrect((c) => c + 1);
+      // Drop the repeat that was queued when the answer first counted as wrong.
+      setQueue((prev) => prev.filter((ex, i) => i <= index || ex !== current));
+    }
+    onOverrideCorrect(current.grammarId, feedback.progressBefore);
     setFeedback({
       ...feedback,
       verdict: 'correct',
@@ -367,6 +383,7 @@ export function SessionView({
 
   const handleNext = () => {
     stopSpeaking();
+    window.scrollTo(0, 0);
     const nextIndex = index + 1;
     const upcoming = queue[nextIndex];
     setIndex(nextIndex);

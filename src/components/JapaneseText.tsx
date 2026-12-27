@@ -2,7 +2,8 @@ import { createContext, useContext, useState } from 'react';
 import { UnknownKanjiMode, VocabProgress } from '../types/grammar';
 import { resolveKanjiToken } from '../utils/knownKanjiSync';
 import { parseRuby } from '../utils/rubyParser';
-import { isVocabKnown, lookupWordMeaning } from '../utils/vocabKnowledge';
+import { WordMeaning, wordMeaningsBySegment } from '../utils/vocabHints';
+import { isVocabKnown } from '../utils/vocabKnowledge';
 
 export interface KnownKanjiContextValue {
   knownKanjiSet: Set<string>;
@@ -30,14 +31,15 @@ function InteractiveKanjiToken({
   base,
   reading,
   displayMode,
+  meaning,
 }: {
   base: string;
   reading: string;
   displayMode: 'known_kanji' | 'ruby';
+  meaning?: WordMeaning;
 }) {
   const ctx = useContext(KnownKanjiContext);
   const [peekOpen, setPeekOpen] = useState(false);
-  const meaning = lookupWordMeaning(base, reading);
   const vocabKey = meaning?.jp ?? base;
   const known = ctx.vocabKnowledge ? isVocabKnown(ctx.vocabKnowledge, vocabKey) : false;
 
@@ -73,7 +75,7 @@ function InteractiveKanjiToken({
         )}
       </button>
       {peekOpen && (
-        <span className="kanji-peek-popover" role="tooltip">
+        <span className="kanji-peek-popover" role="tooltip" ref={keepInViewport}>
           <span>{reading}</span>
           {meaning && <span className="peek-de"> · {meaning.de}</span>}
           {ctx.onToggleVocabKnown && (
@@ -95,6 +97,17 @@ function InteractiveKanjiToken({
   );
 }
 
+/** Moves the popover sideways when a word sits at the edge of the screen. */
+function keepInViewport(el: HTMLElement | null) {
+  if (!el) return;
+  const margin = 8;
+  el.style.marginLeft = '0px';
+  const { left, right } = el.getBoundingClientRect();
+  const max = document.documentElement.clientWidth - margin;
+  const shift = left < margin ? margin - left : right > max ? max - right : 0;
+  el.style.marginLeft = `${shift}px`;
+}
+
 /**
  * Renders Japanese text with inline `漢字[かんじ]` notation using both:
  * - Shared knownKanjiSet (hide Furigana on learned Kanji)
@@ -108,6 +121,7 @@ export function JapaneseText({
 }: JapaneseTextProps) {
   const ctx = useContext(KnownKanjiContext);
   const segments = parseRuby(text);
+  const meanings = interactive ? wordMeaningsBySegment(text) : undefined;
   const effectiveForceReveal = showFurigana === false ? false : ctx.forceRevealAll;
   const effectiveMode: UnknownKanjiMode =
     showFurigana === false && ctx.unknownKanjiMode === 'all_furigana'
@@ -155,6 +169,7 @@ export function JapaneseText({
             base={resolved.base}
             reading={resolved.reading}
             displayMode={resolved.display}
+            meaning={meanings?.get(idx)}
           />
         );
       })}

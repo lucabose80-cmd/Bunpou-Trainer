@@ -261,7 +261,7 @@ export function VocabView({
                           ? isRight
                             ? 'var(--matcha-soft, rgba(22,163,74,0.14))'
                             : isPicked
-                              ? 'rgba(220,38,38,0.12)'
+                              ? 'var(--accent-soft)'
                               : undefined
                           : undefined,
                       }}

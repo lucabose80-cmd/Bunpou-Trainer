@@ -253,7 +253,7 @@ export const N5_GRAMMAR_EXTRA: GrammarPoint[] = [
     tipDe: 'Die Reihenfolge ist flexibel: BのほうがAより〜 bedeutet exakt dasselbe.',
     examples: [
       { jp: '夏[なつ]より冬[ふゆ]のほうが好[す]きです。', de: 'Ich mag den Winter lieber als den Sommer.' },
-      { jp: 'バスより電車[でんしゃ]のほうが早[はや]いです。', de: 'Der Zug ist schneller als der Bus.' },
+      { jp: 'バスより電車[でんしゃ]のほうが速[はや]いです。', de: 'Der Zug ist schneller als der Bus.' },
     ],
   },
   {
@@ -795,7 +795,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   // n5-yori-no-hou
   {
     id: 'ex-n5-yori-1', grammarId: 'n5-yori-no-hou', type: 'cloze',
-    promptDe: '„Der Zug ist schneller als der Bus.“', sentenceBefore: 'バス', sentenceAfter: '電車[でんしゃ]のほうが早[はや]いです。',
+    promptDe: '„Der Zug ist schneller als der Bus.“', sentenceBefore: 'バス', sentenceAfter: '電車[でんしゃ]のほうが速[はや]いです。',
     cue: 'als (Vergleich)', acceptedAnswers: ['より'], acceptedKana: ['より'],
     displayAnswer: 'より', hint: 'Markiert den Vergleichswert.', explanationDe: 'AよりBのほうが = B ist … als A.',
   },
@@ -987,7 +987,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n5-toki-3', grammarId: 'n5-toki', type: 'translate',
-    promptDe: 'Schreibe: „Wenn ich krank bin, trinke ich Medizin.“', vocabHints: [{ jp: '病気 (びょうき)', de: 'Krankheit' }, { jp: '薬 (くすり)', de: 'Medizin' }],
+    promptDe: 'Schreibe: „Wenn ich krank bin, nehme ich Medizin.“', vocabHints: [{ jp: '病気 (びょうき)', de: 'Krankheit' }, { jp: '薬 (くすり)', de: 'Medizin' }],
     acceptedAnswers: ['病気のとき薬を飲みます', '病気の時薬を飲みます'], acceptedKana: ['びょうきのときくすりをのみます'],
     displayAnswer: '病気[びょうき]のとき、薬[くすり]を飲[の]みます。', hint: 'Nomen + の + とき.', explanationDe: 'Bei Nomen immer の vor とき.',
   },
@@ -1014,7 +1014,7 @@ export const N5_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n5-dake-3', grammarId: 'n5-dake-shika', type: 'fix',
-    promptDe: 'Korrigiere die Partikel.', segments: ['水[みず]', 'だけ', 'ありません。'], errorIndex: 1,
+    promptDe: 'Korrigiere die Partikel: „Es gibt nur Wasser.“', segments: ['水[みず]', 'だけ', 'ありません。'], errorIndex: 1,
     acceptedFixes: ['しか'], acceptedFixesKana: ['しか'],
     displayFix: 'しか', correctedFullSentence: '水[みず]しかありません。',
     hint: 'Bei ありません betont しか „nur“.', explanationDe: '水[みず]しかありません = es gibt bloß Wasser.',

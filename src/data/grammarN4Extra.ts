@@ -543,7 +543,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-knin-2', grammarId: 'n4-koto-ni-naru', type: 'puzzle',
-    promptDe: 'Baue: „Es wurde entschieden, dass ich arbeite.“', tokens: ['東京[とうきょう]で', '働[はたら]く', 'ことになりました。'], distractor: 'しました',
+    promptDe: 'Baue: „Es wurde entschieden, dass ich in Tokio arbeite.“', tokens: ['東京[とうきょう]で', '働[はたら]く', 'ことになりました。'], distractor: 'しました',
     hint: 'ことになりました für äußere Entscheidungen.', explanationDe: '働[はたら]くことになりました.',
   },
   {
@@ -658,7 +658,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-mitai-4', grammarId: 'n4-mitai', type: 'fix',
-    promptDe: 'Entferne das unnötige の.', segments: ['彼[かれ]は', '日本[にほん]の', 'みたいです。'], errorIndex: 1,
+    promptDe: 'Entferne das unnötige の.', segments: ['彼[かれ]は', '日本人[にほんじん]の', 'みたいです。'], errorIndex: 1,
     acceptedFixes: ['日本人'], acceptedFixesKana: ['にほんじん'],
     displayFix: '日本人', correctedFullSentence: '彼[かれ]は日本人[にほんじん]みたいです。',
     hint: 'Direkt an das Nomen anhängen.', explanationDe: '日本人[にほんじん]みたいです = er scheint Japaner zu sein.',
@@ -705,7 +705,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-tame-3', grammarId: 'n4-tame-ni', type: 'puzzle',
-    promptDe: 'Baue: „Ich lerne, um ein Auto zu kaufen.“', tokens: ['車[くるま]を買[か]う', 'ために', '働[はたら]きます。'], distractor: 'ので',
+    promptDe: 'Baue: „Ich arbeite, um ein Auto zu kaufen.“', tokens: ['車[くるま]を買[か]う', 'ために', '働[はたら]きます。'], distractor: 'ので',
     hint: 'Zweck mit ために.', explanationDe: '買[か]うために働[はたら]きます.',
   },
   {
@@ -756,7 +756,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-bh-3', grammarId: 'n4-ba-hodo', type: 'translate',
-    promptDe: 'Schreibe: „Je schneller, desto besser.“', vocabHints: [{ jp: '早い (はやい)', de: 'schnell/früh' }],
+    promptDe: 'Schreibe: „Je früher, desto besser.“', vocabHints: [{ jp: '早い (はやい)', de: 'früh' }],
     acceptedAnswers: ['早ければ早いほどいいです', '速ければ速いほどいいです'], acceptedKana: ['はやければはやいほどいいです'],
     displayAnswer: '早[はや]ければ早[はや]いほどいいです。', hint: '早[はや]ければ早[はや]いほど.', explanationDe: 'Sehr nützliche Alltagsfloskel.',
   },
@@ -835,7 +835,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   },
   {
     id: 'ex-n4-bakari-3', grammarId: 'n4-bakari', type: 'puzzle',
-    promptDe: 'Baue: „Ich habe gerade erst gekauft.“', tokens: ['買[か]った', 'ばかり', 'です。'], distractor: 'ながら',
+    promptDe: 'Baue: „Ich habe es gerade erst gekauft.“', tokens: ['買[か]った', 'ばかり', 'です。'], distractor: 'ながら',
     hint: 'た-Form + ばかり.', explanationDe: '買[か]ったばかりです.',
   },
   {
@@ -901,7 +901,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   // n4-causative-passive
   {
     id: 'ex-n4-cp-1', grammarId: 'n4-causative-passive', type: 'cloze',
-    promptDe: '„Ich musste am Bahnhof warten.“', sentenceBefore: '駅[えき]で一時間[いちじかん]', sentenceAfter: '。',
+    promptDe: '„Ich musste am Bahnhof eine Stunde warten.“', sentenceBefore: '駅[えき]で一時間[いちじかん]', sentenceAfter: '。',
     cue: '待[ま]つ → gezwungen werden zu warten (Verg.)', acceptedAnswers: ['待たされました', 'またされました'], acceptedKana: ['またされました'],
     displayAnswer: '待[ま]たされました', hint: 'Godan 待[ま]つ → 待[ま]たされる.', explanationDe: 'Kurze Kausativ-Passiv-Form.',
   },

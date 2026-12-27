@@ -20,7 +20,7 @@ export function JapaneseInput({
   onChange,
   onSubmit,
   romajiEnabled,
-  placeholder = 'Tippe Romaji oder Japanisch …',
+  placeholder = 'Deine Antwort …',
   disabled = false,
   submitLabel = 'Prüfen',
 }: JapaneseInputProps) {

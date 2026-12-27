@@ -9,7 +9,6 @@ import {
 import { getTodayKey, getYesterdayKey } from './storage';
 
 const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
 
 const INTERVAL_HOURS_BY_MASTERY = [4, 12, 24, 72, 168, 336];
 
@@ -69,6 +68,13 @@ function arrangeAntiRepetition(items: Exercise[]): Exercise[] {
 
 import { generateExerciseForGrammar } from './sentenceGenerator';
 
+const GENERATED_ROTATION: ExerciseType[] = ['cloze', 'puzzle', 'translate'];
+
+/** Random generated exercise type that differs from the previous exercise. */
+function nextGeneratedType(previous?: ExerciseType | null): ExerciseType {
+  return shuffle(GENERATED_ROTATION.filter((t) => t !== previous))[0];
+}
+
 export function buildSession(
   config: SessionConfig,
   progressMap: Record<string, GrammarProgress>,
@@ -98,9 +104,7 @@ export function buildSession(
     for (let i = 0; i < targetCount; i += 1) {
       const gp = pool[i % pool.length];
       const prevType = generated.length > 0 ? generated[generated.length - 1].type : undefined;
-      const candidateTypes: ExerciseType[] = ['cloze', 'translate', 'puzzle'];
-      const preferred = candidateTypes.find((t) => t !== prevType);
-      const ex = generateExerciseForGrammar(gp.id, preferred);
+      const ex = generateExerciseForGrammar(gp.id, nextGeneratedType(prevType));
       if (ex) generated.push(ex);
     }
     return arrangeAntiRepetition(generated);
@@ -134,9 +138,7 @@ export function buildSession(
       const preferredType: ExerciseType =
         mastery >= 3
           ? 'translate'
-          : avoidType === 'cloze'
-            ? 'translate'
-            : 'cloze';
+          : nextGeneratedType(avoidType);
       const gen = generateExerciseForGrammar(grammarId, preferredType);
       if (gen) return gen;
     }
@@ -169,10 +171,7 @@ export function buildSession(
     const chosenTopic: Exercise[] = uncompleted.slice(0, targetCount);
     while (chosenTopic.length < targetCount) {
       const prevType = chosenTopic.length > 0 ? chosenTopic[chosenTopic.length - 1].type : undefined;
-      const gen = generateExerciseForGrammar(
-        config.topicId,
-        prevType === 'cloze' ? 'translate' : 'cloze',
-      );
+      const gen = generateExerciseForGrammar(config.topicId, nextGeneratedType(prevType));
       if (!gen) break;
       chosenTopic.push(gen);
     }
@@ -259,51 +258,81 @@ export function buildSession(
   return combined;
 }
 
-export function recordExerciseResult(
-  state: UserState,
-  grammarId: string,
-  exerciseId: string,
-  isCorrect: boolean,
-): UserState {
-  const prev = getGrammarProgress(state.progress, grammarId);
+/** Counts one answer towards today, history, totals and the daily streak. */
+export function recordPracticeAnswer(state: UserState, isCorrect: boolean): UserState {
+  const today = getTodayKey();
+  const correct = isCorrect ? 1 : 0;
+  const prevToday =
+    state.todayStats.date === today ? state.todayStats : { date: today, answered: 0, correct: 0 };
+  const prevHist = state.history?.[today] ?? { answered: 0, correct: 0 };
+
+  let streakDays = state.streakDays;
+  if (state.lastActiveDate !== today) {
+    streakDays = state.lastActiveDate === getYesterdayKey() ? streakDays + 1 : 1;
+  }
+
+  return {
+    ...state,
+    streakDays,
+    lastActiveDate: today,
+    todayStats: {
+      date: today,
+      answered: prevToday.answered + 1,
+      correct: prevToday.correct + correct,
+    },
+    history: {
+      ...(state.history ?? {}),
+      [today]: { answered: prevHist.answered + 1, correct: prevHist.correct + correct },
+    },
+    totalAnswered: state.totalAnswered + 1,
+    totalCorrect: state.totalCorrect + correct,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function nextGrammarProgress(prev: GrammarProgress, isCorrect: boolean): GrammarProgress {
   const now = Date.now();
-  const nextMastery = isCorrect
-    ? Math.min(5, prev.mastery + 1)
-    : Math.max(0, prev.mastery - 1);
-
-  const intervalHours = isCorrect
-    ? INTERVAL_HOURS_BY_MASTERY[nextMastery] ?? 168
-    : 2;
-
-  const updatedProgress: GrammarProgress = {
-    mastery: nextMastery,
+  const mastery = isCorrect ? Math.min(5, prev.mastery + 1) : Math.max(0, prev.mastery - 1);
+  const intervalHours = isCorrect ? INTERVAL_HOURS_BY_MASTERY[mastery] ?? 168 : 2;
+  return {
+    mastery,
     correctCount: prev.correctCount + (isCorrect ? 1 : 0),
     wrongCount: prev.wrongCount + (isCorrect ? 0 : 1),
     streak: isCorrect ? prev.streak + 1 : 0,
     lastPracticedAt: new Date(now).toISOString(),
     nextDueAt: new Date(now + intervalHours * HOUR_MS).toISOString(),
   };
+}
 
-  const today = getTodayKey();
-  const yesterday = getYesterdayKey();
-  const todayStats =
-    state.todayStats.date === today
-      ? {
-          date: today,
-          answered: state.todayStats.answered + 1,
-          correct: state.todayStats.correct + (isCorrect ? 1 : 0),
-        }
-      : {
-          date: today,
-          answered: 1,
-          correct: isCorrect ? 1 : 0,
-        };
+/**
+ * Turns the wrong answer that was just counted into a correct one, without counting it twice.
+ * `before` is the grammar progress as it was before that answer.
+ */
+export function overrideResultAsCorrect(
+  state: UserState,
+  grammarId: string,
+  before: GrammarProgress,
+): UserState {
+  const day = state.todayStats.date;
+  const hist = state.history?.[day];
+  return {
+    ...state,
+    progress: { ...state.progress, [grammarId]: nextGrammarProgress(before, true) },
+    todayStats: { ...state.todayStats, correct: state.todayStats.correct + 1 },
+    history: hist
+      ? { ...state.history, [day]: { ...hist, correct: hist.correct + 1 } }
+      : state.history,
+    totalCorrect: state.totalCorrect + 1,
+    updatedAt: new Date().toISOString(),
+  };
+}
 
-  let streakDays = state.streakDays;
-  if (state.lastActiveDate !== today) {
-    streakDays = state.lastActiveDate === yesterday ? streakDays + 1 : 1;
-  }
-
+export function recordExerciseResult(
+  state: UserState,
+  grammarId: string,
+  exerciseId: string,
+  isCorrect: boolean,
+): UserState {
   const recentExerciseIds = [
     ...state.recentExerciseIds.filter((id) => id !== exerciseId),
     exerciseId,
@@ -314,30 +343,14 @@ export function recordExerciseResult(
       ? [...state.completedStaticIds, exerciseId]
       : state.completedStaticIds;
 
-  const prevHist = state.history?.[today] ?? { answered: 0, correct: 0 };
-  const nextHistory = {
-    ...(state.history ?? {}),
-    [today]: {
-      answered: prevHist.answered + 1,
-      correct: prevHist.correct + (isCorrect ? 1 : 0),
-    },
-  };
-
   return {
-    ...state,
+    ...recordPracticeAnswer(state, isCorrect),
     progress: {
       ...state.progress,
-      [grammarId]: updatedProgress,
+      [grammarId]: nextGrammarProgress(getGrammarProgress(state.progress, grammarId), isCorrect),
     },
     completedStaticIds,
     recentExerciseIds,
-    streakDays,
-    lastActiveDate: today,
-    todayStats,
-    history: nextHistory,
-    totalAnswered: state.totalAnswered + 1,
-    totalCorrect: state.totalCorrect + (isCorrect ? 1 : 0),
-    updatedAt: new Date(now).toISOString(),
   };
 }
 
@@ -350,6 +363,6 @@ export function getDueCount(
     if (levelFilter !== 'all' && gp.level !== levelFilter) return false;
     const p = progressMap[gp.id];
     if (!p) return false;
-    return isGrammarWeak(p) || (p.nextDueAt !== null && new Date(p.nextDueAt).getTime() <= now + 0 * DAY_MS);
+    return isGrammarWeak(p) || (p.nextDueAt !== null && new Date(p.nextDueAt).getTime() <= now);
   }).length;
 }

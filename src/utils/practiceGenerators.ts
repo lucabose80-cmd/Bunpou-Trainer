@@ -1,17 +1,22 @@
 import { ListeningExercise } from '../data/listeningBank';
 import { ReadingPassage } from '../data/readingBank';
 import { JlptLevel } from '../types/grammar';
-
-function pick<T>(arr: readonly T[], seed: number): T {
-  const idx = Math.abs(seed) % arr.length;
-  return arr[idx];
-}
+import {
+  EXTRA_LISTENING_N4,
+  EXTRA_LISTENING_N5,
+  EXTRA_READING_N4,
+  EXTRA_READING_N5,
+  pick,
+} from './practiceTemplates';
 
 export function generateJapaneseListening(level: JlptLevel, seed: number): ListeningExercise {
   const s = Math.abs(seed);
 
+  const extras = level === 'N5' ? EXTRA_LISTENING_N5 : EXTRA_LISTENING_N4;
+  const mode = s % (3 + extras.length);
+  if (mode >= 3) return { id: `gen-l-${level}-${s}`, level, ...extras[mode - 3](s) };
+
   if (level === 'N5') {
-    const mode = s % 3;
     if (mode === 0) {
       const days = [
         { jp: 'どようび', ruby: '土曜日[どようび]', de: 'Samstag' },
@@ -31,9 +36,9 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
         { jp: 'よじはん', ruby: '四時半[よじはん]', de: '16:30 Uhr' },
         { jp: 'ごじ', ruby: '五時[ごじ]', de: '17:00 Uhr' },
       ];
-      const d = pick(days, s);
-      const p = pick(places, s * 3 + 1);
-      const t = pick(times, s * 5 + 2);
+      const d = pick(days, s, 1);
+      const p = pick(places, s, 2);
+      const t = pick(times, s, 3);
       const otherTimes = times.filter((x) => x.de !== t.de).slice(0, 2).map((x) => x.de);
       const choices = [t.de, ...otherTimes].sort();
       return {
@@ -61,8 +66,8 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
         { jp: 'おにぎり', de: 'Onigiri', price: 120 },
         { jp: 'ケーキ', de: 'Kuchen', price: 400 },
       ];
-      const dr = pick(drinks, s);
-      const sn = pick(snacks, s * 3 + 1);
+      const dr = pick(drinks, s, 4);
+      const sn = pick(snacks, s, 5);
       const total = dr.price + sn.price;
       const choices = [`${total} Yen`, `${total + 100} Yen`, `${Math.max(100, total - 100)} Yen`].sort();
       return {
@@ -85,17 +90,17 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
       { jp: 'まっすぐいって', ruby: 'まっすぐ行[い]って', de: 'Geradeaus gehen' },
     ];
     const targets = [
-      { jp: 'えき', ruby: '駅[えき]', de: 'Bahnhof' },
-      { jp: 'びょういん', ruby: '病院[びょういん]', de: 'Klinik' },
-      { jp: 'ぎんこう', ruby: '銀行[ぎんこう]', de: 'Bank' },
+      { jp: 'えき', ruby: '駅[えき]', toDe: 'zum Bahnhof' },
+      { jp: 'びょういん', ruby: '病院[びょういん]', toDe: 'zur Klinik' },
+      { jp: 'ぎんこう', ruby: '銀行[ぎんこう]', toDe: 'zur Bank' },
     ];
-    const dir = pick(dirs, s);
-    const tgt = pick(targets, s * 7 + 1);
+    const dir = pick(dirs, s, 6);
+    const tgt = pick(targets, s, 7);
     const choices = dirs.map((x) => x.de);
     return {
       id: `gen-l-N5-${s}`,
       level: 'N5',
-      titleDe: `Weg zur/zum ${tgt.de}`,
+      titleDe: `Weg ${tgt.toDe}`,
       situationDe: 'Ein Passant erklärt den Weg.',
       spokenJp: `すみません、${tgt.jp}はどこですか。このみちを${dir.jp}ください。すぐそこにあります。`,
       transcriptRuby: `すみません、${tgt.ruby}はどこですか。この道[みち]を${dir.ruby}ください。すぐそこにあります。`,
@@ -107,7 +112,6 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
   }
 
   // N4
-  const mode = s % 3;
   if (mode === 0) {
     const reasons = [
       { jp: 'かぜがつよいため', ruby: '風[かぜ]が強[つよ]いため', de: 'Wegen starkem Wind' },
@@ -115,8 +119,8 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
       { jp: 'ゆきのせいで', ruby: '雪[ゆき]のせいで', de: 'Wegen Schnee' },
     ];
     const mins = [10, 15, 20, 30];
-    const r = pick(reasons, s);
-    const m = pick(mins, s * 3 + 2);
+    const r = pick(reasons, s, 8);
+    const m = pick(mins, s, 9);
     const choices = reasons.map((x) => x.de);
     return {
       id: `gen-l-N4-${s}`,
@@ -138,7 +142,7 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
       { jp: 'サラダ', ruby: 'サラダ', de: 'Einen Salat' },
       { jp: 'デザート', ruby: 'デザート', de: 'Einen Nachtisch' },
     ];
-    const it = pick(items, s);
+    const it = pick(items, s, 10);
     const choices = items.map((x) => x.de);
     return {
       id: `gen-l-N4-${s}`,
@@ -150,7 +154,7 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
       questionDe: 'Was soll der Gast wenn möglich mitbringen?',
       choices,
       answer: it.de,
-      explanationDe: `「${it.ruby}だけお願[ねが]いします」 = bitte nur ${it.de.toLowerCase()}.`,
+      explanationDe: `「${it.ruby}だけお願[ねが]いします」 = bitte nur ${it.de.charAt(0).toLowerCase()}${it.de.slice(1)}.`,
     };
   }
 
@@ -159,7 +163,7 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
     { jp: 'にじからろくじまで', ruby: '二時[にじ]から六時[ろくじ]まで', de: '4 Stunden (14–18 Uhr)' },
     { jp: 'くじからいちじまで', ruby: '九時[くじ]から一時[いちじ]まで', de: '4 Stunden (9–13 Uhr)' },
   ];
-  const sh = pick(shifts, s);
+  const sh = pick(shifts, s, 11);
   const choices = shifts.map((x) => x.de);
   return {
     id: `gen-l-N4-${s}`,
@@ -177,6 +181,9 @@ export function generateJapaneseListening(level: JlptLevel, seed: number): Liste
 
 export function generateJapaneseReading(level: JlptLevel, seed: number): ReadingPassage {
   const s = Math.abs(seed);
+  const extras = level === 'N5' ? EXTRA_READING_N5 : EXTRA_READING_N4;
+  const mode = s % (1 + extras.length);
+  if (mode > 0) return { id: `gen-r-${level}-${s}`, level, ...extras[mode - 1](s) };
 
   if (level === 'N5') {
     const wakes = [
@@ -194,15 +201,15 @@ export function generateJapaneseReading(level: JlptLevel, seed: number): Reading
       { jp: 'バス', de: 'Mit dem Bus' },
       { jp: '自転車[じてんしゃ]', de: 'Mit dem Fahrrad' },
     ];
-    const w = pick(wakes, s);
-    const d = pick(drinks, s * 3 + 1);
-    const v = pick(vehicles, s * 5 + 2);
+    const w = pick(wakes, s, 12);
+    const d = pick(drinks, s, 13);
+    const v = pick(vehicles, s, 14);
     return {
       id: `gen-r-N5-${s}`,
       level: 'N5',
       title: `朝[あさ]の習慣[しゅうかん] #${(s % 99) + 1}`,
       genreDe: 'Neu generiert · Alltag',
-      textJp: `わたしは毎朝[まいあさ]${w.jp}に起[お]きます。朝[あさ]ごはんにパンと${d.jp}を飲[の]みます。それから${v.jp}で学校[がっこう]へ行[い]きます。`,
+      textJp: `わたしは毎朝[まいあさ]${w.jp}に起[お]きます。朝[あさ]ごはんにパンを食[た]べて、${d.jp}を飲[の]みます。それから${v.jp}で学校[がっこう]へ行[い]きます。`,
       summaryDe: 'Ein kurzer, neu generierter Morgenablauf.',
       glossary: [
         { jp: '毎朝', reading: 'まいあさ', de: 'jeden Morgen' },
@@ -249,17 +256,17 @@ export function generateJapaneseReading(level: JlptLevel, seed: number): Reading
   const whens = [
     { jp: '来週[らいしゅう]', de: 'Nächste Woche' },
     { jp: '来月[らいげつ]', de: 'Nächsten Monat' },
-    { jp: '夏休[なつやす]み', de: 'In den Sommerferien' },
+    { jp: '夏休[なつやす]みに', de: 'In den Sommerferien' },
   ];
-  const c = pick(cities, s);
-  const pl = pick(plans, s * 3 + 1);
-  const wh = pick(whens, s * 7 + 2);
+  const c = pick(cities, s, 15);
+  const pl = pick(plans, s, 16);
+  const wh = pick(whens, s, 17);
   return {
     id: `gen-r-N4-${s}`,
     level: 'N4',
     title: `旅行[りょこう]の計画[けいかく] #${(s % 99) + 1}`,
     genreDe: 'Neu generiert · Reise',
-    textJp: `${wh.jp}に友[とも]だちと${c.jp}へ旅行[りょこう]するつもりです。もうホテルを予約[よやく]したので、安心[あんしん]しています。${c.jp}で${pl.jp}予定[よてい]です。`,
+    textJp: `${wh.jp}友[とも]だちと${c.jp}へ旅行[りょこう]するつもりです。もうホテルを予約[よやく]したので、安心[あんしん]しています。${c.jp}で${pl.jp}予定[よてい]です。`,
     summaryDe: 'Neu generierte Reiseplanung mit N4-Grammatik.',
     glossary: [
       { jp: '〜つもりです', reading: 'つもりです', de: 'ich habe vor, …' },
@@ -279,7 +286,7 @@ export function generateJapaneseReading(level: JlptLevel, seed: number): Reading
         questionDe: 'Wann soll die Reise stattfinden?',
         choices: whens.map((x) => x.de),
         answer: wh.de,
-        explanationDe: `„${wh.jp}に“ = ${wh.de}.`,
+        explanationDe: `„${wh.jp}“ = ${wh.de}.`,
       },
       {
         id: `grq4-c-${s}`,

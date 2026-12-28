@@ -37,9 +37,17 @@ export function getGrammarProgress(
   );
 }
 
+/**
+ * Fällig ist, was jetzt oder noch am laufenden Lerntag (bis zur Reset-Zeit) dran ist.
+ * Heute schon Geübtes kommt erst zur genauen Uhrzeit wieder, sonst käme nie etwas Neues.
+ */
 export function isGrammarDue(p: GrammarProgress, now = Date.now()): boolean {
   if (!p.nextDueAt) return false;
-  return new Date(p.nextDueAt).getTime() <= now;
+  const dueAt = new Date(p.nextDueAt);
+  if (dueAt.getTime() <= now) return true;
+  if (!p.lastPracticedAt) return false;
+  const today = getTodayKey(new Date(now));
+  return getTodayKey(dueAt) <= today && getTodayKey(new Date(p.lastPracticedAt)) < today;
 }
 
 export function isGrammarWeak(p: GrammarProgress): boolean {
@@ -227,17 +235,26 @@ export function buildSession(
     return out;
   };
 
-  // Strict SRS-first ordering: due/weak -> fresh -> rest
-  const dueChosen = pickFromBucket(weakOrDue, targetCount, true);
-  const freshChosen = pickFromBucket(fresh, Math.max(0, targetCount - dueChosen.length), false);
+  // Strict SRS-first ordering: due -> weak -> fresh -> rest
+  const isDue = (gp: (typeof matchingGrammar)[number]) =>
+    isGrammarDue(getGrammarProgress(progressMap, gp.id), now);
+  const dueChosen = pickFromBucket(weakOrDue.filter(isDue), targetCount, true);
+  const weakChosen = pickFromBucket(
+    weakOrDue.filter((gp) => !isDue(gp)),
+    Math.max(0, targetCount - dueChosen.length),
+    true,
+  );
+  const reviewCount = dueChosen.length + weakChosen.length;
+  const freshChosen = pickFromBucket(fresh, Math.max(0, targetCount - reviewCount), false);
   const restChosen = pickFromBucket(
     masteredOrSeen,
-    Math.max(0, targetCount - dueChosen.length - freshChosen.length),
+    Math.max(0, targetCount - reviewCount - freshChosen.length),
     true,
   );
 
   const combined = [
     ...arrangeAntiRepetition(dueChosen),
+    ...arrangeAntiRepetition(weakChosen),
     ...arrangeAntiRepetition(freshChosen),
     ...arrangeAntiRepetition(restChosen),
   ];
@@ -363,6 +380,6 @@ export function getDueCount(
     if (levelFilter !== 'all' && gp.level !== levelFilter) return false;
     const p = progressMap[gp.id];
     if (!p) return false;
-    return isGrammarWeak(p) || (p.nextDueAt !== null && new Date(p.nextDueAt).getTime() <= now);
+    return isGrammarWeak(p) || isGrammarDue(p, now);
   }).length;
 }

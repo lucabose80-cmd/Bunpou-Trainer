@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXERCISES, GRAMMAR_BY_ID, GRAMMAR_POINTS } from '../../data';
 import { evaluateJapaneseAnswer } from '../japaneseEvaluator';
 import { convertRomajiToHiragana, finalizeRomaji } from '../romajiToKana';
 import { parseRuby, rubyToKana, stripRuby } from '../rubyParser';
-import { buildSession } from '../sessionEngine';
+import { buildSession, isGrammarDue } from '../sessionEngine';
 
 describe('romajiToKana', () => {
   it('converts Hepburn & Kunrei syllables, digraphs, small tsu, and n', () => {
@@ -195,5 +195,54 @@ describe('ruby alignment & SRS ordering', () => {
     };
     const session = buildSession({ mode: 'daily', levelFilter: 'N5', count: 5 }, { 'n5-wa-ga': overdue });
     expect(session[0].grammarId).toBe('n5-wa-ga');
+  });
+});
+
+describe('Tages-Session: Fälliges zuerst', () => {
+  // Mittags, damit der Test unabhängig von Uhrzeit und Reset-Stunde ist.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 28, 12));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const entry = (practiced: Date, due: Date, extra = {}) => ({
+    mastery: 2,
+    correctCount: 2,
+    wrongCount: 0,
+    streak: 2,
+    lastPracticedAt: practiced.toISOString(),
+    nextDueAt: due.toISOString(),
+    ...extra,
+  });
+
+  it('zieht vor, was erst im Lauf des Tages fällig wird', () => {
+    const p = entry(new Date(2026, 11, 27, 20), new Date(2026, 11, 28, 20));
+    expect(isGrammarDue(p)).toBe(true);
+    // Nach Mitternacht, aber vor der Reset-Zeit (3 Uhr), zählt noch zum selben Lerntag.
+    expect(isGrammarDue({ ...p, nextDueAt: new Date(2026, 11, 29, 2).toISOString() })).toBe(true);
+    expect(isGrammarDue({ ...p, nextDueAt: new Date(2026, 11, 29, 4).toISOString() })).toBe(false);
+    const session = buildSession({ mode: 'daily', levelFilter: 'all', count: 5 }, { 'n5-tai': p });
+    expect(session[0].grammarId).toBe('n5-tai');
+  });
+
+  it('wiederholt heute schon Geübtes nicht vor der Zeit', () => {
+    expect(isGrammarDue(entry(new Date(2026, 11, 28, 10), new Date(2026, 11, 28, 22)))).toBe(false);
+  });
+
+  it('stellt Fälliges vor Schwieriges, das noch nicht fällig ist', () => {
+    const yesterday = new Date(2026, 11, 27, 12);
+    const ids = GRAMMAR_POINTS.filter((g) => g.level === 'N5').map((g) => g.id);
+    const due = ids.slice(0, 4);
+    const weak = ids.slice(4, 8);
+    const progress = Object.fromEntries([
+      ...due.map((id) => [id, entry(yesterday, yesterday)]),
+      ...weak.map((id) => [id, entry(new Date(), new Date(2026, 11, 29, 12), { mastery: 1, wrongCount: 2 })]),
+    ]);
+    for (let i = 0; i < 20; i += 1) {
+      const order = buildSession({ mode: 'daily', levelFilter: 'N5', count: 10 }, progress).map((ex) => ex.grammarId);
+      expect(order.slice(0, 4).sort()).toEqual([...due].sort());
+      expect(order.slice(4, 8).sort()).toEqual([...weak].sort());
+    }
   });
 });

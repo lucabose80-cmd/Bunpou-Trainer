@@ -39,6 +39,10 @@ export interface ExamQuestion {
   part: ExamPart;
   /** Questions that belong to the same text share a group and stay together. */
   groupId: string;
+  /** An exam never holds two questions that share a topic (same word, sentence or pattern). */
+  topics?: string[];
+  /** Generated questions are remembered by their content, not by their number. */
+  seenKey?: string;
   /** Japanese question or sentence; `{…}` marks the underlined word, `（　）` a gap. */
   prompt: string;
   passage?: string;
@@ -55,17 +59,21 @@ export interface ExamQuestion {
   explanationDe: string;
 }
 
+/** 食べる and 食べます ask for the same kanji. */
+export const kanjiTopic = (word: string) => `k:${stripRuby(word).replace(/[^\u4e00-\u9faf々]/g, '')}`;
+
 type Choices = string;
 const split = (choices: Choices) => choices.split('|');
 
 export class ExamBuilder {
   readonly questions: ExamQuestion[] = [];
 
-  constructor(private readonly level: JlptLevel) {}
+  /** A second question set needs its own `idPrefix`. */
+  constructor(private readonly level: JlptLevel, private readonly idPrefix: string = level) {}
 
   private add(part: ExamPart, question: Omit<ExamQuestion, 'id' | 'level' | 'part' | 'groupId'>, group?: string) {
     const nr = this.questions.filter((q) => q.part === part).length + 1;
-    const id = `${this.level}-${part}-${nr}`;
+    const id = `${this.idPrefix}-${part}-${nr}`;
     this.questions.push({ ...question, id, level: this.level, part, groupId: group ?? id });
   }
 
@@ -78,12 +86,14 @@ export class ExamBuilder {
         prompt: sentence.replace(target, stripRuby(target)),
         choices: [rubyToKana(target), ...split(wrongReadings)],
         plainChoices: true,
+        topics: [kanjiTopic(target)],
         explanationDe,
       });
       this.add('orthography', {
         prompt: sentence.replace(target, rubyToKana(target)),
         choices: [stripRuby(target), ...split(wrongSpellings)],
         plainChoices: true,
+        topics: [kanjiTopic(target)],
         explanationDe,
       });
     }
@@ -123,7 +133,7 @@ export class ExamBuilder {
 
   /** Connected text whose numbered gaps are the questions. */
   textGrammar(passage: string, gaps: [choices: Choices, explanationDe: string][]) {
-    const group = `${this.level}-text-${this.questions.length}`;
+    const group = `${this.idPrefix}-text-${this.questions.length}`;
     gaps.forEach(([choices, explanationDe], i) => {
       this.add('textGrammar', { prompt: `（${i + 1}）に何[なに]を入[い]れますか。`, passage, choices: split(choices), explanationDe }, group);
     });
@@ -131,7 +141,7 @@ export class ExamBuilder {
   }
 
   reading(part: 'shortText' | 'midText', passage: string, items: [prompt: string, choices: Choices, explanationDe: string][]) {
-    const group = `${this.level}-text-${this.questions.length}`;
+    const group = `${this.idPrefix}-text-${this.questions.length}`;
     for (const [prompt, choices, explanationDe] of items) {
       this.add(part, { prompt, passage, choices: split(choices), explanationDe }, group);
     }
@@ -139,7 +149,7 @@ export class ExamBuilder {
   }
 
   info(notice: ExamNotice, items: [prompt: string, choices: Choices, explanationDe: string][]) {
-    const group = `${this.level}-text-${this.questions.length}`;
+    const group = `${this.idPrefix}-text-${this.questions.length}`;
     for (const [prompt, choices, explanationDe] of items) {
       this.add('infoSearch', { prompt, notice, choices: split(choices), explanationDe }, group);
     }

@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Play } from 'lucide-react';
-import { EXAM_PARTS, EXAM_QUESTIONS, EXAM_SECTIONS, ExamPart, ExamSection } from '../data/exam';
+import { EXAM_PARTS, EXAM_SECTIONS, ExamPart, ExamSection } from '../data/exam';
 import { JlptLevel, ReadingPassageProgress } from '../types/grammar';
 import {
-  buildExam,
   buildPractice,
+  examItems,
   examPartInfo,
   ExamItem,
   loadSavedExam,
+  loadSeenQuestions,
+  markSeen,
+  pickExam,
   SavedExam,
   scoreExam,
   storeExam,
@@ -32,6 +35,13 @@ type Screen =
   | { name: 'result'; exam: SavedExam };
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+const sectionInfo = (id: ExamSection) => EXAM_SECTIONS.find((s) => s.id === id)!;
+const sectionSize = (level: JlptLevel, id: ExamSection) =>
+  EXAM_PARTS.filter((p) => p.section === id).reduce((sum, p) => sum + p.count[level], 0);
+const sectionKey = (level: JlptLevel, id: ExamSection) => `exam:${level}:section:${id}`;
+const isWholeExam = (exam: SavedExam) => exam.sections.length === EXAM_SECTIONS.length;
+const examTitle = (exam: SavedExam) =>
+  isWholeExam(exam) ? `${exam.level}-Prüfung` : `${exam.level}-Teil „${sectionInfo(exam.sections[0]).labelDe}“`;
 const levelBadge = (level: JlptLevel) => `badge ${level === 'N5' ? 'badge-n5' : 'badge-n4'}`;
 
 function formatTime(seconds: number): string {
@@ -48,6 +58,11 @@ export function ExamView({
 }: ExamViewProps) {
   const [level, setLevel] = useState<JlptLevel>(defaultLevel === 'N4' ? 'N4' : 'N5');
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+
+  // Result and menu start at the top, even if the last button was far down.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
 
   if (screen.name === 'practice') {
     return (
@@ -78,11 +93,18 @@ export function ExamView({
         onPause={() => setScreen({ name: 'menu' })}
         onFinish={(exam) => {
           storeExam(null);
-          const built = buildExam(exam.level, exam.seed);
-          for (const item of Object.values(built).flat()) {
+          const built = examItems(exam);
+          // The result shows every solution, also of questions left open.
+          const items = Object.values(built).flat();
+          markSeen(items);
+          for (const item of items) {
             if (exam.answers[item.id] !== undefined) onRecordAnswer(exam.answers[item.id] === item.correct);
           }
-          onComplete(`exam:${exam.level}`, scoreExam(exam.level, built, exam.answers).totalPoints, 180);
+          const score = scoreExam(exam.level, built, exam.answers);
+          if (isWholeExam(exam)) onComplete(`exam:${exam.level}`, score.totalPoints, 180);
+          else {
+            for (const id of exam.sections) onComplete(sectionKey(exam.level, id), score.sections[id].correct, score.sections[id].total);
+          }
           setScreen({ name: 'result', exam });
         }}
       />
@@ -95,18 +117,26 @@ export function ExamView({
 
   const saved = loadSavedExam();
   const best = readingProgress[`exam:${level}`];
-  const start = () => {
-    if (saved && !window.confirm(`Die angefangene ${saved.level}-Prüfung verwerfen und neu beginnen?`)) return;
+  const start = (sections: ExamSection[]) => {
+    if (saved && !window.confirm(`${examTitle(saved)} ist noch nicht fertig. Verwerfen und neu beginnen?`)) return;
+    const seed = newSeed();
     const exam: SavedExam = {
       level,
-      seed: newSeed(),
-      section: 'vocab',
-      remainingSeconds: EXAM_SECTIONS[0].minutes[level] * 60,
+      questionIds: pickExam(level, seed, loadSeenQuestions(), sections),
+      seed,
+      sections,
+      section: sections[0],
+      remainingSeconds: sectionInfo(sections[0]).minutes[level] * 60,
       answers: {},
       played: [],
     };
     storeExam(exam);
     setScreen({ name: 'exam', exam });
+  };
+
+  const sectionBest = (id: ExamSection) => {
+    const progress = readingProgress[sectionKey(level, id)];
+    return progress ? `Bestes: ${progress.bestScore}/${progress.total}` : '';
   };
 
   return (
@@ -130,24 +160,24 @@ export function ExamView({
           </p>
         </div>
         <ul className="exam-sections">
-          {EXAM_SECTIONS.map((s) => {
-            const questions = EXAM_PARTS.filter((p) => p.section === s.id).reduce((sum, p) => sum + p.count[level], 0);
-            return (
-              <li key={s.id}>
-                <span>{s.labelDe}</span>
-                <span className="muted">{questions} Fragen · {s.minutes[level]} Min.</span>
-              </li>
-            );
-          })}
+          {EXAM_SECTIONS.map((s) => (
+            <li key={s.id}>
+              <span>{s.labelDe}</span>
+              <span className="muted">{sectionSize(level, s.id)} Fragen · {s.minutes[level]} Min.</span>
+            </li>
+          ))}
         </ul>
+        <span className="muted" style={{ fontSize: '0.82rem' }}>
+          Jede Prüfung wird neu erzeugt, so oft du willst. Wörter und Grammatik kommen dabei in neuen Sätzen wieder.
+        </span>
         {best && <span className="muted" style={{ fontSize: '0.82rem' }}>Bestes Ergebnis: etwa {best.bestScore} von 180 Punkten</span>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {saved && (
             <button type="button" className="btn-primary" onClick={() => setScreen({ name: 'exam', exam: saved })}>
-              <Play size={16} /> {saved.level}-Prüfung fortsetzen
+              <Play size={16} /> {examTitle(saved)} fortsetzen
             </button>
           )}
-          <button type="button" className={saved ? 'btn-secondary' : 'btn-primary'} onClick={start}>
+          <button type="button" className={saved ? 'btn-secondary' : 'btn-primary'} onClick={() => start(EXAM_SECTIONS.map((s) => s.id))}>
             {!saved && <Play size={16} />} {saved ? 'Neu beginnen' : 'Prüfung starten'}
           </button>
         </div>
@@ -155,11 +185,20 @@ export function ExamView({
 
       {EXAM_SECTIONS.map((s) => (
         <section key={s.id} className="stack" style={{ gap: 8 }}>
-          <h2 style={{ margin: '6px 0 0', fontSize: '1rem' }}>{s.labelDe} einzeln üben</h2>
+          <h2 style={{ margin: '6px 0 0', fontSize: '1rem' }}>{s.labelDe}</h2>
           <div className="exam-part-list">
+            <button type="button" className="exam-part" onClick={() => start([s.id])}>
+              <span>
+                <strong>Nur diesen Teil prüfen</strong>
+                <small className="muted">{sectionSize(level, s.id)} Fragen · {s.minutes[level]} Min. Zeitlimit</small>
+              </span>
+              <span className="muted">
+                {sectionBest(s.id)}
+                <ChevronRight size={16} />
+              </span>
+            </button>
             {EXAM_PARTS.filter((p) => p.section === s.id && p.count[level] > 0).map((p) => {
               const progress = readingProgress[`exam:${level}:${p.id}`];
-              const available = EXAM_QUESTIONS.filter((q) => q.level === level && q.part === p.id).length;
               return (
                 <button
                   key={p.id}
@@ -174,7 +213,7 @@ export function ExamView({
                     </small>
                   </span>
                   <span className="muted">
-                    {progress ? `Bestes: ${progress.bestScore}/${progress.total}` : `${available} Fragen`}
+                    {progress ? `Bestes: ${progress.bestScore}/${progress.total}` : '10 Fragen üben'}
                     <ChevronRight size={16} />
                   </span>
                 </button>
@@ -208,7 +247,7 @@ function ExamPractice({
   onRestart: () => void;
   onClose: () => void;
 }) {
-  const items = useMemo(() => buildPractice(level, part, seed), [level, part, seed]);
+  const items = useMemo(() => buildPractice(level, part, seed, loadSeenQuestions()), [level, part, seed]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [index, setIndex] = useState(0);
   const item = items[index];
@@ -218,6 +257,7 @@ function ExamPractice({
     if (answers[item.id] !== undefined) return;
     const correct = choice === item.correct;
     setAnswers({ ...answers, [item.id]: choice });
+    markSeen([item]);
     triggerHaptic(correct ? 'success' : 'error', hapticsEnabled);
     onRecordAnswer(correct);
     if (index === items.length - 1) onComplete(`exam:${level}:${part}`, score + (correct ? 1 : 0), items.length);
@@ -281,12 +321,12 @@ function ExamRun({
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(initial.remainingSeconds);
   const deadlineRef = useRef(Date.now() + initial.remainingSeconds * 1000);
-  const built = useMemo(() => buildExam(initial.level, initial.seed), [initial.level, initial.seed]);
+  const built = useMemo(() => examItems(initial), [initial]);
 
   const items: ExamItem[] = built[exam.section];
   const item = items[index];
-  const sectionIndex = EXAM_SECTIONS.findIndex((s) => s.id === exam.section);
-  const section = EXAM_SECTIONS[sectionIndex];
+  const sectionIndex = exam.sections.indexOf(exam.section);
+  const section = sectionInfo(exam.section);
   const open = items.filter((q) => exam.answers[q.id] === undefined).length;
 
   const secondsLeft = () => Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000));
@@ -296,16 +336,16 @@ function ExamRun({
   };
 
   const finishSection = () => {
-    const next = EXAM_SECTIONS[sectionIndex + 1];
+    const next = exam.sections[sectionIndex + 1];
     if (!next) {
       onFinish(exam);
       return;
     }
-    const seconds = next.minutes[exam.level] * 60;
+    const seconds = sectionInfo(next).minutes[exam.level] * 60;
     deadlineRef.current = Date.now() + seconds * 1000;
     setRemaining(seconds);
     setIndex(0);
-    update({ section: next.id, remainingSeconds: seconds });
+    update({ section: next, remainingSeconds: seconds });
   };
 
   useEffect(() => {
@@ -323,7 +363,7 @@ function ExamRun({
       <div className="exam-bar">
         <span>
           <span className={levelBadge(exam.level)}>{exam.level}</span> <strong>{section.labelDe}</strong>
-          <span className="muted"> · Teil {sectionIndex + 1}/3</span>
+          {exam.sections.length > 1 && <span className="muted"> · Teil {sectionIndex + 1}/{exam.sections.length}</span>}
         </span>
         <span className="exam-clock" data-low={remaining <= 120} role="timer">
           <Clock size={15} /> {formatTime(remaining)}
@@ -352,7 +392,10 @@ function ExamRun({
           picked={exam.answers[item.id]}
           revealed={false}
           showFurigana={showFurigana}
-          onPick={(choice) => update({ answers: { ...exam.answers, [item.id]: choice } })}
+          onPick={(choice) => {
+            markSeen([item]);
+            update({ answers: { ...exam.answers, [item.id]: choice } });
+          }}
           playOnce={{
             played: exam.played.includes(item.id),
             onPlayed: () => setExam((prev) => ({ ...prev, played: [...prev.played, item.id] })),
@@ -376,7 +419,7 @@ function ExamRun({
               if (open === 0 || window.confirm(`${open} Fragen sind noch offen. Teil trotzdem abgeben?`)) finishSection();
             }}
           >
-            {sectionIndex === EXAM_SECTIONS.length - 1 ? 'Prüfung abgeben' : 'Teil abgeben'}
+            {sectionIndex === exam.sections.length - 1 ? 'Prüfung abgeben' : 'Teil abgeben'}
           </button>
         )}
       </div>
@@ -397,7 +440,7 @@ function ExamRun({
 }
 
 function ExamResult({ exam, showFurigana, onClose }: { exam: SavedExam; showFurigana: boolean; onClose: () => void }) {
-  const built = useMemo(() => buildExam(exam.level, exam.seed), [exam.level, exam.seed]);
+  const built = useMemo(() => examItems(exam), [exam]);
   const score = scoreExam(exam.level, built, exam.answers);
   const [openId, setOpenId] = useState<string | null>(null);
   const wrong = (section: ExamSection) => built[section].filter((q) => exam.answers[q.id] !== q.correct);
@@ -407,16 +450,29 @@ function ExamResult({ exam, showFurigana, onClose }: { exam: SavedExam; showFuri
       <article className="card stack" style={{ gap: 12 }}>
         <div>
           <span className={levelBadge(exam.level)}>{exam.level}</span>
-          <h2 style={{ margin: '6px 0 0' }}>
-            Etwa {score.totalPoints} von 180 Punkten: {score.passed ? 'bestanden' : 'noch nicht bestanden'}
-          </h2>
-          <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.84rem' }}>
-            Nötig sind {score.passPoints} Punkte, davon mindestens 38 in Sprache und Lesen (du: {score.languagePoints}) und
-            19 im Hören (du: {score.listeningPoints}). Die echte Prüfung gewichtet Fragen nach Schwierigkeit, deshalb ist das eine Schätzung.
-          </p>
+          {isWholeExam(exam) ? (
+            <>
+              <h2 style={{ margin: '6px 0 0' }}>
+                Etwa {score.totalPoints} von 180 Punkten: {score.passed ? 'bestanden' : 'noch nicht bestanden'}
+              </h2>
+              <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.84rem' }}>
+                Nötig sind {score.passPoints} Punkte, davon mindestens 38 in Sprache und Lesen (du: {score.languagePoints}) und
+                19 im Hören (du: {score.listeningPoints}). Die echte Prüfung gewichtet Fragen nach Schwierigkeit, deshalb ist das eine Schätzung.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 style={{ margin: '6px 0 0' }}>
+                {sectionInfo(exam.section).labelDe}: {score.sections[exam.section].correct} von {score.sections[exam.section].total} richtig
+              </h2>
+              <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.84rem' }}>
+                Bestanden oder nicht zeigt nur die ganze Prüfung mit allen drei Teilen.
+              </p>
+            </>
+          )}
         </div>
         <ul className="exam-sections">
-          {EXAM_SECTIONS.map((s) => (
+          {EXAM_SECTIONS.filter((s) => exam.sections.includes(s.id)).map((s) => (
             <li key={s.id}>
               <span>{s.labelDe}</span>
               <span>{score.sections[s.id].correct}/{score.sections[s.id].total} richtig</span>

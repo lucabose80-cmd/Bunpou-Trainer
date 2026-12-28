@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { EXAM_PARTS, EXAM_QUESTIONS } from '../../data/exam';
-import { audioScript, buildExam, buildPractice, scoreExam } from '../examEngine';
+import { EXAM_PARTS, EXAM_TEMPLATES, fixedQuestions, questionById } from '../../data/exam';
+import { generate } from '../../data/exam/generatorTools';
+import {
+  audioScript,
+  buildPractice,
+  examItems,
+  pickExam,
+  scoreExam,
+  seenKey,
+  SeenQuestions,
+} from '../examEngine';
 import { extractVocabKeysFromJapaneseText } from '../vocabKnowledge';
 import { stripRuby } from '../rubyParser';
 
 const LEVELS = ['N5', 'N4'] as const;
+const VERSIONS = 60;
+const GENERATED = EXAM_TEMPLATES.flatMap((t) => Array.from({ length: VERSIONS }, (_, i) => generate(t, i) ?? []).flat());
+const EXAM_QUESTIONS = [...fixedQuestions().values(), ...GENERATED];
+const buildExam = (level: (typeof LEVELS)[number], seed: number, seen: SeenQuestions = {}) =>
+  examItems({ questionIds: pickExam(level, seed, seen), seed });
 const withoutRuby = (s: string) => s.replace(/[\u4e00-\u9faf々]+\[[^\]]+\]/g, '');
 
 describe('exam questions', () => {
@@ -30,6 +44,29 @@ describe('exam questions', () => {
   });
 });
 
+describe('exam generator', () => {
+  it('gives every template its own name and plenty of versions', () => {
+    const names = EXAM_TEMPLATES.map((t) => `${t.level}-${t.name}`);
+    expect(new Set(names).size).toBe(names.length);
+    for (const t of EXAM_TEMPLATES) {
+      const versions = Array.from({ length: VERSIONS }, (_, i) => generate(t, i)).filter((q) => q !== null);
+      expect(versions.length, t.name).toBeGreaterThan(VERSIONS / 5);
+    }
+  });
+
+  it('leaves no slot open', () => {
+    for (const q of GENERATED) {
+      const text = JSON.stringify([q.prompt, q.passage, q.notice, q.audio?.map((a) => a.jp), q.choices, q.explanationDe]);
+      expect(text, q.id).not.toMatch(/undefined|NaN|\$\{|[XYPZ](?![a-zäöü])/);
+    }
+  });
+
+  it('builds a question again from its id', () => {
+    for (const q of GENERATED.filter((_, i) => i % 97 === 0)) expect(questionById(q.id)).toEqual(q);
+    expect(questionById('gen-N5-unknown-1-1')).toBeUndefined();
+  });
+});
+
 describe('exam engine', () => {
   it('builds complete exams that stay the same for one seed', () => {
     for (const level of LEVELS) {
@@ -39,12 +76,55 @@ describe('exam engine', () => {
           expect(items.filter((q) => q.part === part.id).length, `${level} ${part.id}`).toBe(part.count[level]);
         }
         expect(items.every((q) => q.level === level && q.shown[q.correct] === q.choices[0])).toBe(true);
-        const kanji = items.filter((q) => q.part === 'kanjiReading' || q.part === 'orthography');
-        expect(new Set(kanji.map((q) => q.explanationDe)).size).toBe(kanji.length);
+        // No word, sentence or template twice in one exam.
+        const topics = new Map<string, string>();
+        for (const q of items) {
+          for (const topic of q.topics ?? []) {
+            expect(topics.get(topic) ?? q.groupId, `${level} ${seed} ${topic}`).toBe(q.groupId);
+            topics.set(topic, q.groupId);
+          }
+        }
       }
       expect(buildExam(level, 7)).toEqual(buildExam(level, 7));
       expect(buildExam(level, 7)).not.toEqual(buildExam(level, 8));
     }
+  });
+
+  it('never runs out: no question comes back for a long time, then only some', () => {
+    for (const level of LEVELS) {
+      const seen: SeenQuestions = {};
+      for (let exam = 1; exam <= 60; exam += 1) {
+        const items = Object.values(buildExam(level, exam * 31, seen)).flat();
+        const known = items.filter((q) => seen[seenKey(q)]);
+        if (exam <= 20) expect(known.map((q) => q.prompt), `${level} ${exam}`).toEqual([]);
+        expect(known.length, `${level} ${exam}`).toBeLessThan(items.length / 5);
+        for (const q of items) seen[seenKey(q)] = exam;
+      }
+    }
+  });
+
+  it('brings the oldest question back when nothing new is left', () => {
+    const seen: SeenQuestions = {};
+    for (const q of fixedQuestions().values()) seen[seenKey(q)] = q.id.startsWith('N5-') ? 1 : 9;
+    const written = Object.values(buildExam('N5', 1, seen)).flat().filter((q) => fixedQuestions().has(q.id));
+    expect(written.every((q) => seen[q.id] === 1)).toBe(true);
+  });
+
+  it('tests a single section', () => {
+    for (const level of LEVELS) {
+      const exam = examItems({ questionIds: pickExam(level, 9, {}, ['listening']), seed: 9 });
+      expect(exam.vocab).toEqual([]);
+      expect(exam.grammar).toEqual([]);
+      const size = EXAM_PARTS.filter((p) => p.section === 'listening').reduce((sum, p) => sum + p.count[level], 0);
+      expect(exam.listening.length).toBe(size);
+    }
+  });
+
+  it('restores an exam from its ids', () => {
+    const questionIds = pickExam('N4', 5, {});
+    const items = Object.values(examItems({ questionIds, seed: 5 })).flat();
+    expect(items.map((q) => q.id)).toEqual(questionIds);
+    expect(examItems({ questionIds, seed: 5 })).toEqual(examItems({ questionIds, seed: 5 }));
   });
 
   it('moves the right answer around', () => {
@@ -53,7 +133,7 @@ describe('exam engine', () => {
   });
 
   it('reads choices aloud that are not printed', () => {
-    const [item] = buildPractice('N5', 'listenResponse', 1);
+    const [item] = buildPractice('N5', 'listenResponse', 1, {});
     const spoken = audioScript(item).map((l) => l.jp);
     expect(spoken[0]).toBe(item.prompt);
     for (const choice of item.shown) expect(spoken).toContain(choice);

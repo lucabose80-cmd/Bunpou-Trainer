@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { EXAM_PARTS, examPool } from '../../data/exam';
+import { EXAM_PARTS, EXAM_TEMPLATES, fixedQuestions, questionById } from '../../data/exam';
+import { generate } from '../../data/exam/generatorTools';
 import {
   audioScript,
   buildPractice,
   examItems,
-  newExamsLeft,
   pickExam,
   scoreExam,
+  seenKey,
   SeenQuestions,
 } from '../examEngine';
 import { extractVocabKeysFromJapaneseText } from '../vocabKnowledge';
 import { stripRuby } from '../rubyParser';
 
 const LEVELS = ['N5', 'N4'] as const;
-const EXAM_QUESTIONS = examPool();
+const VERSIONS = 60;
+const GENERATED = EXAM_TEMPLATES.flatMap((t) => Array.from({ length: VERSIONS }, (_, i) => generate(t, i) ?? []).flat());
+const EXAM_QUESTIONS = [...fixedQuestions().values(), ...GENERATED];
 const buildExam = (level: (typeof LEVELS)[number], seed: number, seen: SeenQuestions = {}) =>
   examItems({ questionIds: pickExam(level, seed, seen), seed });
 const withoutRuby = (s: string) => s.replace(/[\u4e00-\u9faf々]+\[[^\]]+\]/g, '');
@@ -41,6 +44,29 @@ describe('exam questions', () => {
   });
 });
 
+describe('exam generator', () => {
+  it('gives every template its own name and plenty of versions', () => {
+    const names = EXAM_TEMPLATES.map((t) => `${t.level}-${t.name}`);
+    expect(new Set(names).size).toBe(names.length);
+    for (const t of EXAM_TEMPLATES) {
+      const versions = Array.from({ length: VERSIONS }, (_, i) => generate(t, i)).filter((q) => q !== null);
+      expect(versions.length, t.name).toBeGreaterThan(VERSIONS / 5);
+    }
+  });
+
+  it('leaves no slot open', () => {
+    for (const q of GENERATED) {
+      const text = JSON.stringify([q.prompt, q.passage, q.notice, q.audio?.map((a) => a.jp), q.choices, q.explanationDe]);
+      expect(text, q.id).not.toMatch(/undefined|NaN|\$\{|[XYPZ](?![a-zäöü])/);
+    }
+  });
+
+  it('builds a question again from its id', () => {
+    for (const q of GENERATED.filter((_, i) => i % 97 === 0)) expect(questionById(q.id)).toEqual(q);
+    expect(questionById('gen-N5-unknown-1-1')).toBeUndefined();
+  });
+});
+
 describe('exam engine', () => {
   it('builds complete exams that stay the same for one seed', () => {
     for (const level of LEVELS) {
@@ -64,20 +90,33 @@ describe('exam engine', () => {
     }
   });
 
-  it('repeats no question for at least five exams, then brings the oldest first', () => {
+  it('never runs out: no question comes back for a long time, then only some', () => {
     for (const level of LEVELS) {
       const seen: SeenQuestions = {};
-      expect(newExamsLeft(level, seen)).toBeGreaterThanOrEqual(5);
-      for (let exam = 1; exam <= 5; exam += 1) {
-        const ids = pickExam(level, exam * 31, seen);
-        expect(ids.filter((id) => seen[id]), `${level} ${exam}`).toEqual([]);
-        for (const id of ids) seen[id] = exam;
+      for (let exam = 1; exam <= 60; exam += 1) {
+        const items = Object.values(buildExam(level, exam * 31, seen)).flat();
+        const known = items.filter((q) => seen[seenKey(q)]);
+        if (exam <= 20) expect(known.map((q) => q.prompt), `${level} ${exam}`).toEqual([]);
+        expect(known.length, `${level} ${exam}`).toBeLessThan(items.length / 5);
+        for (const q of items) seen[seenKey(q)] = exam;
       }
-      for (const q of EXAM_QUESTIONS) seen[q.id] ??= 9;
-      expect(newExamsLeft(level, seen)).toBe(0);
-      const again = pickExam(level, 1, seen);
-      const context = again.filter((id) => id.includes('-context-'));
-      expect(context.every((id) => seen[id] < 9)).toBe(true);
+    }
+  });
+
+  it('brings the oldest question back when nothing new is left', () => {
+    const seen: SeenQuestions = {};
+    for (const q of fixedQuestions().values()) seen[seenKey(q)] = q.id.startsWith('N5-') ? 1 : 9;
+    const written = Object.values(buildExam('N5', 1, seen)).flat().filter((q) => fixedQuestions().has(q.id));
+    expect(written.every((q) => seen[q.id] === 1)).toBe(true);
+  });
+
+  it('tests a single section', () => {
+    for (const level of LEVELS) {
+      const exam = examItems({ questionIds: pickExam(level, 9, {}, ['listening']), seed: 9 });
+      expect(exam.vocab).toEqual([]);
+      expect(exam.grammar).toEqual([]);
+      const size = EXAM_PARTS.filter((p) => p.section === 'listening').reduce((sum, p) => sum + p.count[level], 0);
+      expect(exam.listening.length).toBe(size);
     }
   });
 

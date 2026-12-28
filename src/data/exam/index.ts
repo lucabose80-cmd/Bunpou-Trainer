@@ -4,9 +4,15 @@ import { EXAM_N4_MORE } from './examN4More';
 import { EXAM_N5 } from './examN5';
 import { EXAM_N5_MORE } from './examN5More';
 import { ExamPart, ExamQuestion, ExamSection } from './examTypes';
+import { FORM_TEMPLATES } from './generatedForms';
+import { KANJI_TEMPLATES } from './generatedKanji';
 import { generatedLanguage } from './generatedLanguage';
-import { generatedListening } from './generatedListening';
-import { generatedTexts } from './generatedTexts';
+import { LISTENING_TEMPLATES } from './generatedListening';
+import { SCENE_TEMPLATES } from './generatedScenes';
+import { STORY_TEMPLATES } from './generatedStories';
+import { TEXT_TEMPLATES } from './generatedTexts';
+import { WORD_TEMPLATES } from './generatedWords';
+import { ExamTemplate, generate } from './generatorTools';
 
 export type { AudioLine, ExamNotice, ExamPart, ExamQuestion, ExamSection } from './examTypes';
 
@@ -55,18 +61,33 @@ export const EXAM_SECTIONS: ExamSectionInfo[] = [
   { id: 'listening', labelJp: '聴解[ちょうかい]', labelDe: 'Hören', minutes: { N5: 30, N4: 35 } },
 ];
 
-let pool: ExamQuestion[] | null = null;
+/** Every template is an endless source: an attempt number gives one version of it. */
+export const EXAM_TEMPLATES: ExamTemplate[] = [
+  ...FORM_TEMPLATES,
+  ...KANJI_TEMPLATES,
+  ...LISTENING_TEMPLATES,
+  ...SCENE_TEMPLATES,
+  ...STORY_TEMPLATES,
+  ...TEXT_TEMPLATES,
+  ...WORD_TEMPLATES,
+];
 
-/** All written and generated questions; the generated ones are built on first use. */
-export function examPool(): ExamQuestion[] {
-  pool ??= [
-    ...EXAM_N5,
-    ...EXAM_N5_MORE,
-    ...EXAM_N4,
-    ...EXAM_N4_MORE,
-    ...generatedLanguage(),
-    ...generatedListening(),
-    ...generatedTexts(),
-  ];
-  return pool;
+let fixed: Map<string, ExamQuestion> | null = null;
+
+/** The limited part: written questions and those derived from the written example sentences. */
+export function fixedQuestions(): Map<string, ExamQuestion> {
+  fixed ??= new Map(
+    [...EXAM_N5, ...EXAM_N5_MORE, ...EXAM_N4, ...EXAM_N4_MORE, ...generatedLanguage()].map((q) => [q.id, q]),
+  );
+  return fixed;
+}
+
+const templateByKey = new Map(EXAM_TEMPLATES.map((t) => [`${t.level}-${t.name}`, t]));
+
+/** Finds a question by its id; generated ones are built again from their attempt number. */
+export function questionById(id: string): ExamQuestion | undefined {
+  const match = id.match(/^gen-(N[45]-[A-Za-z]+)-(\d+)-\d+$/);
+  const template = match && templateByKey.get(match[1]);
+  if (!template) return fixedQuestions().get(id);
+  return generate(template, Number(match[2]))?.find((q) => q.id === id);
 }

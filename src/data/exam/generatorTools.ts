@@ -27,51 +27,78 @@ export interface GeneratedText {
   /** For conversations: who is talking, then the lines `F:…` / `M:…`. */
   situation?: string;
   lines?: string[];
+  /** For "What do you say?" questions. */
+  scene?: string;
+  /** Only heard; three choices instead of four. */
+  choicesHidden?: boolean;
+  plainChoices?: boolean;
+  /** Replaces the template itself as the thing that may appear only once per exam. */
+  topics?: string[];
   items: GeneratedItem[];
 }
 
-/** Builds up to `count` different versions of one template; the same ones on every start. */
-export function versions(
-  level: JlptLevel,
-  part: ExamPart,
-  template: string,
-  count: number,
-  build: (pick: Pick) => GeneratedText | null,
-): ExamQuestion[] {
-  const result: ExamQuestion[] = [];
-  const seen = new Set<string>();
-  for (let attempt = 0; attempt < count * 6 && seen.size < count; attempt += 1) {
-    const random = createRandom(seedFrom(`${level}-${template}-${attempt}`));
-    const pick: Pick = {
-      one: (items) => items[Math.floor(random() * items.length)],
-      some: (items, n) => shuffle(items, random).slice(0, n),
-    };
-    const text = build(pick);
-    const key = JSON.stringify(text);
-    if (!text || seen.has(key)) continue;
-    const items = text.items.map((item) => ({ ...item, choices: [...new Set(item.choices)].slice(0, 4) }));
-    if (items.some((item) => item.choices.length < 4)) continue;
-    seen.add(key);
-    const groupId = `gen-${level}-${template}-${attempt}`;
-    items.forEach((item, i) => {
-      result.push({
-        ...item,
-        id: `${groupId}-${i + 1}`,
-        level,
-        part,
-        groupId,
-        topics: [`t:${template}`],
-        passage: text.passage,
-        notice: text.notice,
-        audio: text.lines && [
-          { voice: 'N', jp: `${text.situation}${item.prompt}` },
-          ...text.lines.map((line) => ({ voice: line[0] as 'F' | 'M', jp: line.slice(2) })),
-          { voice: 'N', jp: item.prompt },
-        ],
-      });
-    });
-  }
-  return result;
+export type Build = (pick: Pick) => GeneratedText | null;
+
+/** A source of endless questions: every attempt number stands for one version. */
+export interface ExamTemplate {
+  level: JlptLevel;
+  part: ExamPart;
+  /** Unique per level, only letters. Together with the attempt number it is the question's id. */
+  name: string;
+  /** How many versions with different topics may stand in one exam. */
+  draws: number;
+  build: Build;
+}
+
+export const templates = (level: JlptLevel, part: ExamPart, builds: Record<string, Build>, draws = 1): ExamTemplate[] =>
+  Object.entries(builds).map(([name, build]) => ({ level, part, name, draws, build }));
+
+/** The version with this number, always the same; null if the slots do not fit together. */
+export function generate(template: ExamTemplate, attempt: number): ExamQuestion[] | null {
+  const { level, part, name } = template;
+  const random = createRandom(seedFrom(`${level}-${name}-${attempt}`));
+  const text = template.build({
+    one: (items) => items[Math.floor(random() * items.length)],
+    some: (items, n) => shuffle(items, random).slice(0, n),
+  });
+  if (!text) return null;
+  const size = text.choicesHidden ? 3 : 4;
+  const items = text.items.map((item) => ({ ...item, choices: [...new Set(item.choices)].slice(0, size) }));
+  if (items.some((item) => item.choices.length < size)) return null;
+  const groupId = `gen-${level}-${name}-${attempt}`;
+  // Two numbers can lead to the same text; the key tells whether it is known already.
+  const { passage, notice, situation, lines } = text;
+  const seenKey = `~${name}-${seedFrom(JSON.stringify([passage, notice, situation, lines, items.map((i) => [i.prompt, i.choices[0]])])).toString(36)}`;
+  return items.map((item, i) => ({
+    ...item,
+    id: `${groupId}-${i + 1}`,
+    level,
+    part,
+    groupId,
+    seenKey,
+    topics: text.topics ?? [`t:${name}`],
+    passage,
+    notice,
+    scene: text.scene,
+    choicesHidden: text.choicesHidden,
+    plainChoices: text.plainChoices,
+    audio: lines && [
+      ...(situation === undefined ? [] : [{ voice: 'N' as const, jp: `${situation}${item.prompt}` }]),
+      ...lines.map((line) => ({ voice: line[0] as 'F' | 'M' | 'N', jp: line.slice(2) })),
+      ...(situation === undefined ? [] : [{ voice: 'N' as const, jp: item.prompt }]),
+    ],
+  }));
+}
+
+export const PERSONS = ['兄[あに]', '姉[あね]', '弟[おとうと]', '妹[いもうと]', '友達[ともだち]', '田中[たなか]さん', 'リンさん', 'アンさん', '山田[やまだ]さん', 'トムさん', '木村[きむら]さん', 'マリアさん'];
+export const PAST_DAYS = ['昨日[きのう]', '先週[せんしゅう]', '日曜日[にちようび]に', '土曜日[どようび]に', '先週[せんしゅう]の金曜日[きんようび]に'];
+export const NEXT_DAYS = ['明日[あした]', '来週[らいしゅう]', '今度[こんど]の日曜日[にちようび]に', '来週[らいしゅう]の土曜日[どようび]に', '明日[あした]の午後[ごご]'];
+
+/** Fills the slots of a text: X and Y are two people, P a past day, Z a coming day. */
+export function filler(p: Pick): (text: string) => string {
+  const [x, y] = p.some(PERSONS, 2);
+  const slots: Record<string, string> = { X: x, Y: y, P: p.one(PAST_DAYS), Z: p.one(NEXT_DAYS) };
+  return (text) => text.replace(/[XYPZ]/g, (slot) => slots[slot]);
 }
 
 // ---------------------------------------------------------------- numbers, times and dates

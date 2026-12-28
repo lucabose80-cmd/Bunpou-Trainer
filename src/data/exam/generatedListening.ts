@@ -1,19 +1,19 @@
-import { ExamQuestion } from './examTypes';
-import { verbForm } from './generatedLanguage';
 import {
+  Build,
   DAYS,
   minutes,
   MONTHS,
   PEOPLE,
-  Pick,
+  ExamTemplate,
   printedTime,
   printedYen,
   spokenTime,
   spokenYen,
+  templates,
   THINGS,
-  versions,
   WEEKDAYS,
 } from './generatorTools';
+import { verbForm } from './verbForms';
 
 const F_AND_M = '女[おんな]の人[ひと]と男[おとこ]の人[ひと]が話[はな]しています。';
 const WOMAN = '女[おんな]の人[ひと]';
@@ -25,8 +25,8 @@ const act = ([object, verb]: Action, form: Parameters<typeof verbForm>[1]) => `$
 
 // ---------------------------------------------------------------- N5: what is to be done?
 
-const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>][] = [
-  ['meet', (p) => {
+const N5_TASKS: Record<string, Build> = {
+  meet: (p) => {
     const first = p.one([9, 9.5, 10, 10.5, 11, 13, 13.5, 14]);
     const later = first + p.one([0.5, 1, 1.5]);
     const place = p.one(['駅[えき]の前[まえ]', '図書館[としょかん]の前[まえ]', '学校[がっこう]の前[まえ]', '銀行[ぎんこう]の前[まえ]']);
@@ -47,8 +47,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `${spokenTime(first)} ist zu früh, deshalb treffen sie sich um ${spokenTime(later)}.`,
       }],
     };
-  }],
-  ['shopping', (p) => {
+  },
+  shopping: (p) => {
     const [a, b, c] = p.some(['卵[たまご]', '牛乳[ぎゅうにゅう]', 'パン', '野菜[やさい]', '果物[くだもの]', '魚[さかな]', 'お茶[ちゃ]', '砂糖[さとう]', '肉[にく]'], 3);
     return {
       situation: F_AND_M,
@@ -64,8 +64,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `${b} ist noch da, ${c} kommt dazu.`,
       }],
     };
-  }],
-  ['order', (p) => {
+  },
+  order: (p) => {
     const food = p.one(['ケーキ', 'サンドイッチ', 'アイスクリーム', 'パン']);
     const drink = p.one(['コーヒー', '紅茶[こうちゃ]', 'ジュース', 'お茶[ちゃ]']);
     const n = p.one([1, 2, 3]);
@@ -85,8 +85,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `Am Ende ändert der Mann die Zahl der Getränke: ${drink} ${THINGS[changed]}.`,
       }],
     };
-  }],
-  ['weekday', (p) => {
+  },
+  weekday: (p) => {
     const [first, second, third, other] = p.some(WEEKDAYS.slice(0, 6), 4);
     const plan = p.one(['昼[ひる]ごはんを食[た]べませんか', '図書館[としょかん]で勉強[べんきょう]しませんか', 'プールへ行[い]きませんか', '日本語[にほんご]を練習[れんしゅう]しませんか']);
     const [why, whyNot] = p.some(['友達[ともだち]に会[あ]います', '病院[びょういん]へ行[い]きます', 'アルバイトがあります', '母[はは]と買[か]い物[もの]に行[い]きます'], 2);
@@ -105,8 +105,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `Am ersten Tag kann der Mann nicht, am zweiten die Frau nicht. Es bleibt ${third}.`,
       }],
     };
-  }],
-  ['first', (p) => {
+  },
+  first: (p) => {
     const [a, b, c, d] = p.some<Action>([
       ['部屋[へや]を', '掃除[そうじ]する'],
       ['飲[の]み物[もの]を', '買[か]う'],
@@ -129,8 +129,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `その前[まえ]に = davor. Zuerst also: ${act(c, 'dict')}.`,
       }],
     };
-  }],
-  ['bring', (p) => {
+  },
+  bring: (p) => {
     const place = p.one(['動物園[どうぶつえん]', '大[おお]きい公園[こうえん]', '山[やま]', '海[うみ]']);
     const [a, b] = p.some(['飲[の]み物[もの]', '帽子[ぼうし]', 'ノート', '鉛筆[えんぴつ]', '地図[ちず]'], 2);
     const [c, why] = p.one([
@@ -152,8 +152,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `要[い]りません heißt „nicht nötig“ und gilt für ${c}.`,
       }],
     };
-  }],
-  ['transport', (p) => {
+  },
+  transport: (p) => {
     const ways: [string, string][] = [
       ['バス', 'バスは時間[じかん]がかかります'],
       ['タクシー', 'タクシーは高[たか]いです'],
@@ -177,8 +177,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `${a[1]}. ${b[1]}. Sie nehmen ${c[0]}.`,
       }],
     };
-  }],
-  ['way', (p) => {
+  },
+  way: (p) => {
     const place = p.one(['銀行[ぎんこう]', '郵便局[ゆうびんきょく]', '病院[びょういん]', '交番[こうばん]', 'ホテル']);
     const corner = p.one([1, 2, 3]);
     const side = p.one(['右[みぎ]', '左[ひだり]']);
@@ -200,8 +200,8 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `Der Weg: ${text(corner, side)}`,
       }],
     };
-  }],
-  ['colour', (p) => {
+  },
+  colour: (p) => {
     const item = p.one(['かばん', '帽子[ぼうし]', '傘[かさ]', 'シャツ', '靴[くつ]']);
     const [a, b, c] = p.some(['赤[あか]い', '白[しろ]い', '黒[くろ]い', '青[あお]い', '黄色[きいろ]い'], 3);
     const [low, mid, high] = p.one([[1500, 2000, 3500], [1200, 1800, 2600], [2500, 3000, 4800], [900, 1600, 2400]]);
@@ -220,13 +220,13 @@ const N5_TASKS: [string, (p: Pick) => ReturnType<Parameters<typeof versions>[4]>
         explanationDe: `Am billigsten ist ${c}${item} für ${printedYen(low)}.`,
       }],
     };
-  }],
-];
+  },
+};
 
 // ---------------------------------------------------------------- N5: one detail
 
-const N5_POINTS: typeof N5_TASKS = [
-  ['phone', (p) => {
+const N5_POINTS: Record<string, Build> = {
+  phone: (p) => {
     const kana = ['ゼロ', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
     const [a, b, c, d, e, f, g] = p.some([1, 2, 3, 4, 5, 6, 7, 8, 9], 7);
     const say = (digits: number[]) => digits.map((n) => kana[n]).join('、');
@@ -245,8 +245,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: 'Der Mann berichtigt am Ende die letzten vier Ziffern.',
       }],
     };
-  }],
-  ['absent', (p) => {
+  },
+  absent: (p) => {
     const event = p.one(['パーティー', '授業[じゅぎょう]', '練習[れんしゅう]']);
     const [no, no2] = p.some([
       ['忙[いそが]しかったですか', '暇[ひま]でした', '忙[いそが]しかったからです。'],
@@ -273,8 +273,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `Nach でも kommt der wahre Grund: ${yes[0]}.`,
       }],
     };
-  }],
-  ['family', (p) => {
+  },
+  family: (p) => {
     const [a, b] = p.some(['兄[あに]', '姉[あね]', '弟[おとうと]', '妹[いもうと]'], 2);
     const [n, m] = [p.one([1, 2]), p.one([1, 2])];
     const total = 3 + n + m;
@@ -291,8 +291,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `Eltern (2) + Geschwister (${n + m}) + er selbst (1) = ${total}.`,
       }],
     };
-  }],
-  ['where', (p) => {
+  },
+  where: (p) => {
     const item = p.one(['鍵[かぎ]', '眼鏡[めがね]', '財布[さいふ]', '辞書[じしょ]', '切符[きっぷ]']);
     const [a, b, c, d] = p.some(['机[つくえ]の上[うえ]', 'かばんの中[なか]', 'いすの下[した]', 'テレビの前[まえ]', 'ベッドの上[うえ]', '本棚[ほんだな]の中[なか]'], 4);
     return {
@@ -310,8 +310,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `Gefunden hat es der Mann: ${c}.`,
       }],
     };
-  }],
-  ['sunday', (p) => {
+  },
+  sunday: (p) => {
     const out = p.one(['山[やま]に登[のぼ]りました', '海[うみ]で泳[およ]ぎました', 'テニスをしました', '公園[こうえん]を散歩[さんぽ]しました']);
     const [did, x, y] = p.some(['家[いえ]で本[ほん]を読[よ]みました', '映画[えいが]を見[み]ました', '部屋[へや]を掃除[そうじ]しました', '友達[ともだち]と料理[りょうり]を作[つく]りました', '家[いえ]で音楽[おんがく]を聞[き]きました'], 3);
     const weather = p.one(['雨[あめ]が降[ふ]っていました', '風[かぜ]がとても強[つよ]かったです', 'とても寒[さむ]かったです']);
@@ -328,8 +328,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `Wegen des Wetters fiel der Plan aus: ${did}.`,
       }],
     };
-  }],
-  ['date', (p) => {
+  },
+  date: (p) => {
     const month = p.one([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     const [a, b] = p.one([[4, 8], [8, 4], [1, 7], [2, 20], [3, 6], [6, 3], [5, 9], [9, 5], [10, 20], [14, 4], [7, 1], [20, 10]]);
     const who = p.one(['妹[いもうと]', '弟[おとうと]', '母[はは]', '兄[あに]']);
@@ -348,8 +348,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `${DAYS[b]} ist der ${b}., ${DAYS[a]} der ${a}.`,
       }],
     };
-  }],
-  ['duration', (p) => {
+  },
+  duration: (p) => {
     const ride = p.one([10, 15, 20, 25, 30, 40]);
     const walk = p.one([5, 10, 15]);
     const by = p.one(['バス', '電車[でんしゃ]', '地下鉄[ちかてつ]']);
@@ -368,8 +368,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `${ride} + ${walk} = ${total} Minuten.`,
       }],
     };
-  }],
-  ['sum', (p) => {
+  },
+  sum: (p) => {
     const [a, priceA] = p.one<[string, number]>([['ケーキ', 300], ['ケーキ', 350], ['サンドイッチ', 400], ['アイスクリーム', 200]]);
     const [b, priceB] = p.one<[string, number]>([['コーヒー', 250], ['ジュース', 200], ['お茶[ちゃ]', 150], ['牛乳[ぎゅうにゅう]', 100]]);
     const [n, m] = p.one([[2, 1], [1, 2], [2, 2], [3, 1]]);
@@ -387,8 +387,8 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `${n} × ${priceA} + ${m} × ${priceB} = ${total} Yen.`,
       }],
     };
-  }],
-  ['season', (p) => {
+  },
+  season: (p) => {
     const seasons: [string, string, string][] = [
       ['春[はる]', '風[かぜ]が強[つよ]いです', '花[はな]がきれいです'],
       ['夏[なつ]', 'とても暑[あつ]いです', '海[うみ]で泳[およ]ぐことができます'],
@@ -411,13 +411,13 @@ const N5_POINTS: typeof N5_TASKS = [
         explanationDe: `Er sagt ${yes[0]}, die Frau mag ${x[0]}.`,
       }],
     };
-  }],
-];
+  },
+};
 
 // ---------------------------------------------------------------- N4: what is to be done?
 
-const N4_TASKS: typeof N5_TASKS = [
-  ['meeting', (p) => {
+const N4_TASKS: Record<string, Build> = {
+  meeting: (p) => {
     const before = p.one([10, 11, 13, 14, 15]);
     const now = before + p.one([1, 1.5, 2]);
     const [oldRoom, room] = p.some(['二階[にかい]の会議室[かいぎしつ]', '三階[さんがい]の会議室[かいぎしつ]', '五階[ごかい]の会議室[かいぎしつ]', '一階[いっかい]の応接室[おうせつしつ]'], 2);
@@ -437,8 +437,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `Uhrzeit und Raum haben sich geändert: ${text(now, room)}`,
       }],
     };
-  }],
-  ['office', (p) => {
+  },
+  office: (p) => {
     const [a, b, c, d] = p.some<Action>([
       ['書類[しょるい]を', 'コピーする'],
       ['会議室[かいぎしつ]を', '予約[よやく]する'],
@@ -463,8 +463,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `Das erste ist erledigt, das zweite hat Zeit bis morgen. Heute: ${act(c, 'dict')}.`,
       }],
     };
-  }],
-  ['party', (p) => {
+  },
+  party: (p) => {
     const [a, b, c, d] = p.some(['飲[の]み物[もの]', 'ケーキ', '果物[くだもの]', 'お皿[さら]', '花[はな]', 'お菓子[かし]'], 4);
     const [x, y] = p.some(['木村[きむら]さん', '佐藤[さとう]さん', '森[もり]さん', 'リンさん'], 2);
     return {
@@ -482,8 +482,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `${a} und ${b} bringen andere mit. Fehlen könnte ${c}.`,
       }],
     };
-  }],
-  ['course', (p) => {
+  },
+  course: (p) => {
     const days = p.some(WEEKDAYS, 4);
     const times = ['午前[ごぜん]', '午後[ごご]', '夜[よる]'];
     const slots = [0, 1, 2].map((i) => `${days[i]}の${p.one(times)}`);
@@ -505,8 +505,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `Zwei Termine fallen weg, übrig bleibt ${slots[free]}.`,
       }],
     };
-  }],
-  ['home', (p) => {
+  },
+  home: (p) => {
     const [a, b, c, d] = p.some<Action>([
       ['お風呂[ふろ]を', '洗[あら]う'],
       ['ごみを', '出[だ]す'],
@@ -530,8 +530,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `急[いそ]いで = eilig. Zuerst also: ${act(c, 'dict')}.`,
       }],
     };
-  }],
-  ['medicine', (p) => {
+  },
+  medicine: (p) => {
     const [a, b, c] = p.some(['白[しろ]い薬[くすり]', '黄色[きいろ]い薬[くすり]', '赤[あか]い薬[くすり]', '青[あお]い薬[くすり]'], 3);
     const [question, answer, wrong1, wrong2] = p.one([
       ['夜[よる]寝[ね]る前[まえ]に', c, a, b],
@@ -552,8 +552,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `${a}: nach dem Essen. ${b}: nur bei hohem Fieber. ${c}: vor dem Schlafen.`,
       }],
     };
-  }],
-  ['stopped', (p) => {
+  },
+  stopped: (p) => {
     const place = p.one(['空港[くうこう]', '大学病院[だいがくびょういん]', '市役所[しやくしょ]', '展覧会[てんらんかい]の会場[かいじょう]']);
     const why = p.one(['事故[じこ]', '大雪[おおゆき]', '台風[たいふう]', '地震[じしん]']);
     const [first, second, rest] = p.one([
@@ -583,8 +583,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `Der Angestellte rät: erst ${first}, dann ${second}.`,
       }],
     };
-  }],
-  ['present', (p) => {
+  },
+  present: (p) => {
     const occasion = p.one(['結婚[けっこん]の', '誕生日[たんじょうび]の', '卒業[そつぎょう]の', '引[ひ]っ越[こ]しの']);
     const [a, b, c, d] = p.some([
       ['花[はな]', 'ほかの人[ひと]が持[も]って来[く]るそうですよ'],
@@ -609,8 +609,8 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `Zwei Vorschläge werden abgelehnt, es bleibt bei ${c[0]}.`,
       }],
     };
-  }],
-  ['deadline', (p) => {
+  },
+  deadline: (p) => {
     const day = p.one([1, 2, 3, 4]);
     const thing = p.one(['レポート', '作文[さくぶん]', '申込書[もうしこみしょ]', '宿題[しゅくだい]']);
     const why = p.one(['学校[がっこう]が休[やす]みな', '先生[せんせい]が出張[しゅっちょう]でいない', '事務所[じむしょ]が閉[し]まっている']);
@@ -627,13 +627,13 @@ const N4_TASKS: typeof N5_TASKS = [
         explanationDe: `一日[いちにち]早[はや]い = einen Tag früher als ${WEEKDAYS[day]}, also ${WEEKDAYS[day - 1]}.`,
       }],
     };
-  }],
-];
+  },
+};
 
 // ---------------------------------------------------------------- N4: one detail
 
-const N4_POINTS: typeof N5_TASKS = [
-  ['moving', (p) => {
+const N4_POINTS: Record<string, Build> = {
+  moving: (p) => {
     const [asked, real, x, y] = p.some([
       ['部屋[へや]が狭[せま]い', '部屋[へや]は広[ひろ]い', '部屋[へや]が狭[せま]くて'],
       ['夜[よる]うるさい', '夜[よる]はとても静[しず]かな', '夜[よる]うるさくて'],
@@ -654,8 +654,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `困[こま]っている nennt den Grund: ${real[0]}.`,
       }],
     };
-  }],
-  ['discount', (p) => {
+  },
+  discount: (p) => {
     const item = p.one(['シャツ', 'セーター', '手袋[てぶくろ]', '財布[さいふ]', 'ネクタイ']);
     const price = p.one([2000, 2500, 3000, 3600, 4000]);
     const off = p.one([300, 500, 800]);
@@ -674,8 +674,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: n === 1 ? `${price} − ${off} = ${total} Yen.` : `2 × (${price} − ${off}) = ${total} Yen.`,
       }],
     };
-  }],
-  ['who', (p) => {
+  },
+  who: (p) => {
     const [a, b, c, d] = p.some(['田中[たなか]さん', '木村[きむら]さん', '森[もり]さん', '山下[やました]さん', '佐藤[さとう]さん'], 4);
     const task = p.one([
       ['お客[きゃく]さんを空港[くうこう]に迎[むか]えに行[い]く', 'お客[きゃく]さんを迎[むか]えに行[い]きますか'],
@@ -697,8 +697,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `${c} hat schon zugesagt: 大丈夫[だいじょうぶ]だと言[い]ってくれました.`,
       }],
     };
-  }],
-  ['express', (p) => {
+  },
+  express: (p) => {
     const slow = p.one([45, 50, 55, 70, 80]);
     const less = p.one([15, 20, 25]);
     const place = p.one(['空港[くうこう]', '大阪[おおさか]', '海[うみ]の近[ちか]くの駅[えき]', '横浜[よこはま]']);
@@ -716,8 +716,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `${slow} − ${less} = ${fast} Minuten.`,
       }],
     };
-  }],
-  ['trip', (p) => {
+  },
+  trip: (p) => {
     const place = p.one(['北海道[ほっかいどう]', '京都[きょうと]', '九州[きゅうしゅう]', '沖縄[おきなわ]']);
     const [best, a, b, d] = p.some([
       ['景色[けしき]', '景色[けしき]もきれいでした', '山[やま]の上[うえ]から見[み]た景色[けしき]'],
@@ -739,8 +739,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `Am unvergesslichsten war: ${best[2]}.`,
       }],
     };
-  }],
-  ['future', (p) => {
+  },
+  future: (p) => {
     const [plan, before, x, y] = p.some([
       ['国[くに]へ帰[かえ]る', '国[くに]へ帰[かえ]って先生[せんせい]になる'],
       ['大学院[だいがくいん]に進[すす]む', '大学院[だいがくいん]でもっと研究[けんきゅう]する'],
@@ -762,8 +762,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `はじめは war der alte Plan. Entschieden hat er sich für: ${plan[1]}.`,
       }],
     };
-  }],
-  ['delay', (p) => {
+  },
+  delay: (p) => {
     const planned = p.one([13, 14, 15, 16, 17, 18]);
     const late = p.one([0.5, 1, 1.5, 2]);
     const why = p.one(['雪[ゆき]', '強[つよ]い風[かぜ]', '台風[たいふう]']);
@@ -782,8 +782,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `${printedTime(planned)} plus ${late === 0.5 ? 'eine halbe Stunde' : `${String(late).replace('.', ',')} Stunde${late === 1 ? '' : 'n'}`} = ${printedTime(real)}.`,
       }],
     };
-  }],
-  ['lost', (p) => {
+  },
+  lost: (p) => {
     const [c1, c2] = p.some(['黒[くろ]い', '青[あお]い', '茶色[ちゃいろ]の', '赤[あか]い'], 2);
     const [i1, i2, i3] = p.some(['傘[かさ]', '本[ほん]', '財布[さいふ]', '眼鏡[めがね]', '手帳[てちょう]'], 3);
     const text = (c: string, a: string, b: string) => `${c}かばんで、${a}と${b}が入[はい]っています。`;
@@ -802,8 +802,8 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `Beschreibung der Frau: ${text(c1, i1, i2)}`,
       }],
     };
-  }],
-  ['often', (p) => {
+  },
+  often: (p) => {
     const hobby = p.one(['水泳[すいえい]', 'テニス', 'ピアノの練習[れんしゅう]', '料理[りょうり]教室[きょうしつ]']);
     const texts = ['', '週[しゅう]に一回[いっかい]', '週[しゅう]に二回[にかい]', '週[しゅう]に三回[さんかい]', '週[しゅう]に四回[よんかい]'];
     const [before, now, other] = p.some([1, 2, 3, 4], 3);
@@ -822,14 +822,12 @@ const N4_POINTS: typeof N5_TASKS = [
         explanationDe: `去年[きょねん] = letztes Jahr. Jetzt: ${texts[now]}.`,
       }],
     };
-  }],
-];
+  },
+};
 
-const VERSIONS = 24;
-
-export const generatedListening = (): ExamQuestion[] => [
-  ...N5_TASKS.flatMap(([name, build]) => versions('N5', 'listenTask', name, VERSIONS, build)),
-  ...N5_POINTS.flatMap(([name, build]) => versions('N5', 'listenPoint', name, VERSIONS, build)),
-  ...N4_TASKS.flatMap(([name, build]) => versions('N4', 'listenTask', name, VERSIONS, build)),
-  ...N4_POINTS.flatMap(([name, build]) => versions('N4', 'listenPoint', name, VERSIONS, build)),
+export const LISTENING_TEMPLATES: ExamTemplate[] = [
+  ...templates('N5', 'listenTask', N5_TASKS),
+  ...templates('N5', 'listenPoint', N5_POINTS),
+  ...templates('N4', 'listenTask', N4_TASKS),
+  ...templates('N4', 'listenPoint', N4_POINTS),
 ];

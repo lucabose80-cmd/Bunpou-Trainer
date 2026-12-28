@@ -41,6 +41,8 @@ export interface ExamQuestion {
   groupId: string;
   /** An exam never holds two questions that share a topic (same word, sentence or pattern). */
   topics?: string[];
+  /** Generated questions are remembered by their content, not by their number. */
+  seenKey?: string;
   /** Japanese question or sentence; `{…}` marks the underlined word, `（　）` a gap. */
   prompt: string;
   passage?: string;

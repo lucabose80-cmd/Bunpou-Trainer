@@ -1,75 +1,22 @@
 import { EXERCISES } from '..';
 import { JlptLevel } from '../../types/grammar';
 import { createRandom, seedFrom, shuffle } from '../../utils/random';
-import { rubyToKana, stripRuby } from '../../utils/rubyParser';
+import { stripRuby } from '../../utils/rubyParser';
 import { GENERATOR_BANK, parseGeneratorSentence } from '../../utils/sentenceGenerator';
 import { wordMeaningsBySegment } from '../../utils/vocabHints';
 import { VOCAB_DICTIONARY } from '../vocabBank';
 import { ExamQuestion, kanjiTopic } from './examTypes';
+import { VerbForm, verbForm } from './verbForms';
 
 /**
  * Exam questions derived from the checked sentences of the generator bank. Only the choices are
  * built by rule, and each rule lists forms that are wrong in every sentence of its grammar point.
  */
 
-// ---------------------------------------------------------------- verb forms in ruby notation
-
-type Form = 'dict' | 'stem' | 'te' | 'ta' | 'nai' | 'masu' | 'mashita' | 'mashou';
-
-const GODAN: Record<string, [a: string, i: string, te: string]> = {
-  う: ['わ', 'い', 'って'],
-  く: ['か', 'き', 'いて'],
-  ぐ: ['が', 'ぎ', 'いで'],
-  す: ['さ', 'し', 'して'],
-  つ: ['た', 'ち', 'って'],
-  ぬ: ['な', 'に', 'んで'],
-  ぶ: ['ば', 'び', 'んで'],
-  む: ['ま', 'み', 'んで'],
-  る: ['ら', 'り', 'って'],
-};
-/** Verbs on -iru/-eru that are conjugated like 取る. */
-const GODAN_RU = /^(帰|走|入|切|知|要|座|乗|作|撮|曲|取|触|始ま|閉ま|止ま|送|降|分か|かぶ|頑張|な|あ|治|や)る$/;
-
-export function verbForm(ruby: string, form: Form): string {
-  const plain = stripRuby(ruby);
-  let nai: string;
-  let stem: string;
-  let te: string;
-  if (plain === '来る') {
-    stem = '来[き]';
-    nai = '来[こ]ない';
-    te = '来[き]て';
-  } else if (plain.endsWith('する')) {
-    const noun = ruby.slice(0, -2);
-    stem = `${noun}し`;
-    nai = `${noun}しない`;
-    te = `${noun}して`;
-  } else {
-    const cut = ruby.slice(0, -1);
-    const kana = rubyToKana(ruby);
-    const ichidan = plain.endsWith('る') && !GODAN_RU.test(plain) && /[いきしちにひみりぎじびえけせてねへめれげぜでべ]る$/.test(kana);
-    const [a, i, godanTe] = GODAN[plain.slice(-1)];
-    stem = ichidan ? cut : cut + i;
-    nai = `${ichidan ? cut : cut + a}ない`;
-    te = ichidan ? `${cut}て` : plain === '行く' ? `${cut}って` : cut + godanTe;
-  }
-  const forms: Record<Form, string> = {
-    dict: ruby,
-    stem,
-    te,
-    ta: te.replace(/て$/, 'た').replace(/で$/, 'だ'),
-    nai,
-    masu: `${stem}ます`,
-    mashita: `${stem}ました`,
-    mashou: `${stem}ましょう`,
-  };
-  return forms[form];
-}
-
 // ---------------------------------------------------------------- grammar form
 
 /** Verb forms that never fit into the gap of the grammar point. */
-const WRONG_VERB_FORMS: Record<string, Form[]> = {
+const WRONG_VERB_FORMS: Record<string, VerbForm[]> = {
   'n5-masu-past': ['masu', 'mashou', 'te'],
   'n5-te-form': ['dict', 'ta', 'masu'],
   'n5-te-kudasai': ['dict', 'ta', 'stem'],
@@ -236,13 +183,13 @@ function wrongEndings(pointId: string, base: string, answer: string): string[] |
       if (adjective) return [`${base}ても`, `${cut}かっても`, `${base}くても`];
       return verb ? [base, verbForm(base, 'ta'), verbForm(base, 'masu')] : null;
     case 'n4-nagara':
-      return (['dict', 'te', 'ta'] as Form[]).map((f) => `${verbForm(base, f)}ながら`);
+      return (['dict', 'te', 'ta'] as VerbForm[]).map((f) => `${verbForm(base, f)}ながら`);
     case 'n4-mama':
-      return (['dict', 'te', 'stem'] as Form[]).map((f) => `${verbForm(base, f)}まま`);
+      return (['dict', 'te', 'stem'] as VerbForm[]).map((f) => `${verbForm(base, f)}まま`);
     case 'n4-yasui-nikui':
-      return (['dict', 'te', 'ta'] as Form[]).map((f) => `${verbForm(base, f)}${answer.slice(-3)}`);
+      return (['dict', 'te', 'ta'] as VerbForm[]).map((f) => `${verbForm(base, f)}${answer.slice(-3)}`);
     case 'n4-o-kudasai':
-      return (['dict', 'te', 'ta'] as Form[]).map((f) => `お${verbForm(base, f)}`);
+      return (['dict', 'te', 'ta'] as VerbForm[]).map((f) => `お${verbForm(base, f)}`);
     case 'n4-you-ni-mitai-ni':
       return [`${base}のほどに`, `${base}のらしく`, `${base}のままに`];
     case 'n4-sonkeigo': {
@@ -389,7 +336,7 @@ const LOOKALIKES = (
   '新親近|高京|安女妻|友反左|父交|母毎海|兄元見|弟第|姉妹始|家室屋|道通週近|駅験|前則|後役|週過道|朝明|夜液|晩勉|花化|茶菜|' +
   '魚黒|鳥島|早草|町打|店広|銀根|病痛|院完|医区|者著都|薬楽|服報|色絵|赤走|青晴|音暗|歌歩|作昨|使便|住注主|急悪|意音|' +
   '教数|習羽|強弱|重動働|軽経|運連|送返|起赴|走足|止正|立位|旅族|発登|曜濯|月用|年午|何向|名各|外多|少小|広広店|長表|短知|暑者|' +
-  '寒実|悪悲|正止|考老|質買|問門|題顔|英映|映英|写与|真具|紙組|借昔|貸貨|売読|着看|開関|料科|理里|建健|終紙|始治|計討|借惜|切初'
+  '港湖海池|空究室|神社祝|所近新|束東車|約細紙終|運送遅進|集進曜|貸借貨|歌歩欲|習翌曜|教数散|場湯陽|経軽径|済剤斉|法注活|律津往|政敗故|治始活|面画回|接授持|化花比|物特持|鏡境銀|棚朝明|指持待|輪輸軽|布市衣|団国図|手毛牛|寒実|悪悲|正止|考老|質買|問門|題顔|英映|映英|写与|真具|紙組|借昔|貸貨|売読|着看|開関|料科|理里|建健|終紙|始治|計討|借惜|切初'
 ).split('|');
 
 /** The vowel that is written long after a kana: こ + う, せ + い. */
@@ -422,6 +369,24 @@ for (const word of VOCAB_DICTIONARY) {
   validReadings.set(word.jp, (validReadings.get(word.jp) ?? new Set()).add(word.reading));
 }
 
+/** Wrong readings and spellings of `kanji[reading]okurigana` that no other word uses. */
+export function kanjiDistractors(word: string, kanji: string, reading: string, okurigana: string) {
+  const correct = reading + okurigana;
+  const known = validReadings.get(word);
+  const readings = similarReadings(reading)
+    .map((r) => r + okurigana)
+    .filter((r) => r !== correct && !known?.has(r));
+  const spellings = [...kanji].flatMap((c, i) =>
+    LOOKALIKES.filter((g) => g.includes(c)).flatMap((g) =>
+      [...g].filter((x) => x !== c).map((x) => [...kanji].map((k, j) => (j === i ? x : k)).join('') + okurigana),
+    ),
+  );
+  return {
+    readings,
+    spellings: [...new Set(spellings)].filter((x) => !VOCAB_DICTIONARY.some((v) => v.jp === x && v.reading === correct)),
+  };
+}
+
 /** A number changes with its counter, and 私 or 明日 have several accepted readings. */
 const SKIP_KANJI = /[一二三四五六七八九十百千万]|^(私|明日|何|日本|彼|今日|昨日|誰|人|方|田中|家|他|君|昨夜|一昨日|夕べ)$/;
 
@@ -449,16 +414,7 @@ function buildKanjiQuestions(): ExamQuestion[] {
         if (nr > 3) continue;
         const target = kanji + okurigana;
         const correct = reading + okurigana;
-        const known = validReadings.get(word.jp);
-        const readings = similarReadings(reading)
-          .map((r) => r + okurigana)
-          .filter((r) => r !== correct && !known?.has(r));
-        const spellings = [...kanji].flatMap((c, i) =>
-          LOOKALIKES.filter((g) => g.includes(c)).flatMap((g) =>
-            [...g].filter((x) => x !== c).map((x) => [...kanji].map((k, j) => (j === i ? x : k)).join('') + okurigana),
-          ),
-        );
-        const spellingChoices = [...new Set(spellings)].filter((x) => !VOCAB_DICTIONARY.some((v) => v.jp === x && v.reading === correct));
+        const { readings, spellings } = kanjiDistractors(word.jp, kanji, reading, okurigana);
         const marked = `${kanji}[${reading}]${okurigana}`;
         const explanationDe = `${word.jp === kanji ? `${kanji}[${reading}]` : entry.ruby} = ${word.de}.`;
         const [before, after] = full.split(marked);
@@ -481,7 +437,7 @@ function buildKanjiQuestions(): ExamQuestion[] {
           });
         };
         add('kanjiReading', target, correct, readings);
-        add('orthography', correct, target, spellingChoices);
+        add('orthography', correct, target, spellings);
       }
     });
   }

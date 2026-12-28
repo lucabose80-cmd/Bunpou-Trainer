@@ -1,14 +1,11 @@
-import { ExamQuestion } from './examTypes';
-import { GeneratedText, PEOPLE, Pick, printedYen, spokenTime, versions, WEEKDAYS } from './generatorTools';
-
-type Template = [name: string, count: number, build: (p: Pick) => GeneratedText | null];
+import { Build, ExamTemplate, PEOPLE, printedYen, spokenTime, templates, WEEKDAYS } from './generatorTools';
 
 const NAMES = ['リン', 'アン', 'マリア', 'トム', 'サラ', 'キム', 'ジョン', 'ミナ'];
 
 // ---------------------------------------------------------------- N5: short texts
 
-const N5_TEXTS: Template[] = [
-  ['memo', 14, (p) => {
+const N5_TEXTS: Record<string, Build> = {
+  memo: (p) => {
     const name = p.one(NAMES);
     const [food, x, y] = p.some(['カレー', 'スープ', '魚[さかな]の料理[りょうり]', '肉[にく]の料理[りょうり]', 'サンドイッチ'], 3);
     const buy = p.one(['牛乳[ぎゅうにゅう]', 'パン', '卵[たまご]', '果物[くだもの]', 'お茶[ちゃ]']);
@@ -27,8 +24,8 @@ const N5_TEXTS: Template[] = [
         explanationDe: `Zwei Bitten: ${food} essen und ${buy} kaufen. Die Mutter kommt erst spät.`,
       }],
     };
-  }],
-  ['mail', 14, (p) => {
+  },
+  mail: (p) => {
     const [a, b] = p.some(NAMES, 2);
     const t = p.one([9, 10, 11, 13, 14]);
     const later = t + p.one([0.5, 1, 1.5]);
@@ -44,8 +41,8 @@ const N5_TEXTS: Template[] = [
         explanationDe: `Uhrzeit und Ort sollen sich ändern: ${text(later, place)}`,
       }],
     };
-  }],
-  ['week', 14, (p) => {
+  },
+  week: (p) => {
     const [d1, d2, d3, d4] = p.some(WEEKDAYS.slice(0, 5), 4);
     const [a, b, c, d] = p.some(['ピアノを習[なら]います', 'プールで泳[およ]ぎます', 'レストランでアルバイトをします', '図書館[としょかん]で勉強[べんきょう]します', '母[はは]と買[か]い物[もの]に行[い]きます', '友達[ともだち]とテニスをします'], 4);
     const ask = p.one([0, 1, 2]);
@@ -59,8 +56,8 @@ const N5_TEXTS: Template[] = [
         explanationDe: `Im Text steht: ${days[ask]}は${all[ask]}.`,
       }],
     };
-  }],
-  ['town', 14, (p) => {
+  },
+  town: (p) => {
     const [a, b, c, d] = p.some(['銀行[ぎんこう]', '郵便局[ゆうびんきょく]', '花屋[はなや]', '本屋[ほんや]', '喫茶店[きっさてん]', '病院[びょういん]', '小[ちい]さい公園[こうえん]'], 4);
     const [s1, s2, s3] = p.some(['右[みぎ]', '左[ひだり]', '前[まえ]', '後[うし]ろ'], 3);
     const sides: [string, string][] = [[s1, a], [s2, b], [s3, c]];
@@ -73,8 +70,8 @@ const N5_TEXTS: Template[] = [
         explanationDe: `${sides[ask][0]}: ${sides[ask][1]}.`,
       }],
     };
-  }],
-  ['compare', 14, (p) => {
+  },
+  compare: (p) => {
     const [a, b, c, d] = p.some(['山田[やまだ]さん', '田中[たなか]さん', 'リンさん', 'アンさん', 'トムさん', '森[もり]さん'], 4);
     const [word, question] = p.one([
       ['背[せ]が高[たか]い', 'いちばん背[せ]が高[たか]い人[ひと]はだれですか。'],
@@ -92,13 +89,13 @@ const N5_TEXTS: Template[] = [
         explanationDe: `${a} liegt vor ${b} und ${d}, und ${c} kommt nach ${b}.`,
       }],
     };
-  }],
-];
+  },
+};
 
 // ---------------------------------------------------------------- N4: short texts
 
-const N4_TEXTS: Template[] = [
-  ['shop', 12, (p) => {
+const N4_TEXTS: Record<string, Build> = {
+  shop: (p) => {
     const shop = p.one(['さくら図書館[としょかん]', 'レストラン「みどり」', '中町[なかまち]プール', '北町[きたまち]スポーツセンター']);
     const from = p.one([1, 3, 5, 8, 10]);
     const days = p.one([3, 4, 6]);
@@ -120,8 +117,8 @@ const N4_TEXTS: Template[] = [
         explanationDe: `Eine Stunde ${earlier ? 'früher' : 'später'} als ${spokenTime(open)}, und zwar erst nach dem letzten Ruhetag.`,
       }],
     };
-  }],
-  ['teacher', 12, (p) => {
+  },
+  teacher: (p) => {
     const name = p.one(NAMES);
     const teacher = p.one(['山本[やまもと]', '中川[なかがわ]', '小林[こばやし]']);
     const why = p.one([
@@ -143,8 +140,8 @@ const N4_TEXTS: Template[] = [
         explanationDe: `Die Bitte steht nach 一[ひと]つお願[ねが]いがあります. Fehlen und Hausaufgaben sind nur Mitteilungen.`,
       }],
     };
-  }],
-  ['habit', 12, (p) => {
+  },
+  habit: (p) => {
     const [h, x, y, z] = p.some([
       ['一[ひと]つ前[まえ]の駅[えき]で電車[でんしゃ]を降[お]りて、会社[かいしゃ]まで歩[ある]く', '運動[うんどう]する時間[じかん]がなくて、太[ふと]ってしまった', '運動[うんどう]が足[た]りなくて、太[ふと]ったから', '町[まち]の小[ちい]さい店[みせ]や花[はな]に気[き]がつくようになりました'],
       ['昼[ひる]ごはんのお弁当[べんとう]を自分[じぶん]で作[つく]る', '外[そと]で食[た]べるとお金[かね]がかかりすぎる', '外[そと]で食[た]べると高[たか]いから', '料理[りょうり]をするのが楽[たの]しくなりました'],
@@ -161,8 +158,8 @@ const N4_TEXTS: Template[] = [
         explanationDe: `Der Grund steht im zweiten Satz: ${h[1]}からです. Der Rest kam erst später dazu.`,
       }],
     };
-  }],
-  ['found', 12, (p) => {
+  },
+  found: (p) => {
     const item = p.one(['黒[くろ]い手袋[てぶくろ]', '赤[あか]い傘[かさ]', '銀色[ぎんいろ]の時計[とけい]', '青[あお]い手帳[てちょう]', '茶色[ちゃいろ]の財布[さいふ]']);
     const [found, x] = p.some(['二階[にかい]の教室[きょうしつ]', '食堂[しょくどう]', '体育館[たいいくかん]', '入[い]り口[ぐち]の近[ちか]く'], 2);
     const office = p.one(['一階[いっかい]の事務所[じむしょ]', '図書室[としょしつ]', '受付[うけつけ]']);
@@ -182,8 +179,8 @@ const N4_TEXTS: Template[] = [
         explanationDe: `Gefunden wurde es hier: ${found}. Abholen muss man es dort: ${office}.`,
       }],
     };
-  }],
-  ['invite', 12, (p) => {
+  },
+  invite: (p) => {
     const [a, b] = p.some(['木村[きむら]', '小林[こばやし]', '中川[なかがわ]', '森[もり]'], 2);
     const [x, y, z] = p.some(['飲[の]み物[もの]', '果物[くだもの]', 'お菓子[かし]', '肉[にく]と野菜[やさい]'], 3);
     const until = p.one(['水曜日[すいようび]', '木曜日[もくようび]', '金曜日[きんようび]']);
@@ -201,13 +198,13 @@ const N4_TEXTS: Template[] = [
         explanationDe: `Zusage per Telefon, und mitbringen soll die Person: ${z}.`,
       }],
     };
-  }],
-];
+  },
+};
 
 // ---------------------------------------------------------------- N5: notices
 
-const N5_NOTICES: Template[] = [
-  ['open', 14, (p) => {
+const N5_NOTICES: Record<string, Build> = {
+  open: (p) => {
     const names = p.some(['花屋[はなや]', '本屋[ほんや]', '喫茶店[きっさてん]', 'スーパー', '薬屋[くすりや]', 'パン屋[や]'], 4);
     const day = p.one([0, 1, 2, 3, 4, 5, 6]);
     const time = p.one([19, 20]);
@@ -230,8 +227,8 @@ const N5_NOTICES: Template[] = [
         explanationDe: `Offen haben muss der Laden nach ${time}:30 Uhr, und ${WEEKDAYS[day]} darf nicht der Ruhetag sein.`,
       }],
     };
-  }],
-  ['ticket', 14, (p) => {
+  },
+  ticket: (p) => {
     const adult = p.one([500, 600, 800, 1000]);
     const child = adult / 2 - p.one([0, 50, 100]);
     const place = p.one(['みどり動物園[どうぶつえん]', 'さくら美術館[びじゅつかん]', 'うみの水族館[すいぞくかん]', 'ほし博物館[はくぶつかん]']);
@@ -257,8 +254,8 @@ const N5_NOTICES: Template[] = [
         explanationDe: `${n} × ${price} + ${m} × ${child} = ${total} Yen${onDay ? ', weil Erwachsene an diesem Tag weniger zahlen' : ''}.`,
       }],
     };
-  }],
-  ['class', 14, (p) => {
+  },
+  class: (p) => {
     const [want, other] = p.some([['会話[かいわ]', '話[はな]す練習[れんしゅう]'], ['漢字[かんじ]', '漢字[かんじ]の勉強[べんきょう]'], ['作文[さくぶん]', '書[か]く練習[れんしゅう]']], 2);
     const [d1, d2, d3] = p.some(WEEKDAYS.slice(0, 5), 3);
     const price = p.one([4000, 5000, 6000]);
@@ -282,8 +279,8 @@ const N5_NOTICES: Template[] = [
         explanationDe: `${want[0]}, nach 18 Uhr und höchstens ${printedYen(price)}: Das passt nur bei ${letters[right]}.`,
       }],
     };
-  }],
-  ['bus', 14, (p) => {
+  },
+  bus: (p) => {
     const place = p.one(['空港[くうこう]', '大学[だいがく]', '海[うみ]', '病院[びょういん]', '動物園[どうぶつえん]']);
     const start = p.one([8, 9, 10, 13, 14]);
     const ride = p.one([30, 40, 50]);
@@ -303,8 +300,8 @@ const N5_NOTICES: Template[] = [
         explanationDe: `Der letzte Bus, der vor ${clock(until)} ankommt, fährt um ${clock(buses[best])}.`,
       }],
     };
-  }],
-  ['menu', 14, (p) => {
+  },
+  menu: (p) => {
     const [meat, fish] = [p.one(['肉[にく]の料理[りょうり]', 'とり肉[にく]のカレー']), p.one(['魚[さかな]の料理[りょうり]', '魚[さかな]のスープ'])];
     const budget = p.one([800, 900, 1000]);
     const hates = p.one([true, false]);
@@ -325,15 +322,15 @@ const N5_NOTICES: Template[] = [
         explanationDe: `Ohne ${word}, mit Kaffee und höchstens ${printedYen(budget)}: ${letters[right]}.`,
       }],
     };
-  }],
-];
+  },
+};
 
 const DAY_READINGS = ['', 'ついたち', 'ふつか', 'みっか', 'よっか', 'いつか', 'むいか', 'なのか', 'ようか', 'ここのか', 'とおか', 'じゅういちにち', 'じゅうににち', 'じゅうさんにち', 'じゅうよっか', 'じゅうごにち', 'じゅうろくにち', 'じゅうしちにち', 'じゅうはちにち', 'じゅうくにち', 'はつか'];
 
 // ---------------------------------------------------------------- N4: notices with two questions
 
-const N4_NOTICES: Template[] = [
-  ['jobs', 12, (p) => {
+const N4_NOTICES: Record<string, Build> = {
+  jobs: (p) => {
     const letters = ['①', '②', '③', '④'];
     const name = p.one(NAMES);
     const pay = p.one([1100, 1150, 1200]);
@@ -367,8 +364,8 @@ const N4_NOTICES: Template[] = [
         },
       ],
     };
-  }],
-  ['tour', 12, (p) => {
+  },
+  tour: (p) => {
     const letters = ['A', 'B', 'C', 'D'];
     const budget = p.one([6000, 7000, 8000]);
     const [p1, p2, p3, p4] = p.some(['山[やま]の温泉[おんせん]', '海[うみ]と水族館[すいぞくかん]', '古[ふる]いお寺[てら]', '大[おお]きい美術館[びじゅつかん]', '桜[さくら]の公園[こうえん]'], 4);
@@ -405,8 +402,8 @@ const N4_NOTICES: Template[] = [
         },
       ],
     };
-  }],
-  ['pool', 12, (p) => {
+  },
+  pool: (p) => {
     const once = p.one([500, 600, 700]);
     const [student, member] = [once - 200, p.one([3500, 4000, 4500])];
     const visits = p.one([10, 12, 15]);
@@ -443,8 +440,8 @@ const N4_NOTICES: Template[] = [
         },
       ],
     };
-  }],
-  ['library', 12, (p) => {
+  },
+  library: (p) => {
     const books = p.one([5, 6, 8]);
     const weeks = p.one([2, 3]);
     const media = p.one([2, 3]);
@@ -489,12 +486,12 @@ const N4_NOTICES: Template[] = [
             },
       ],
     };
-  }],
-];
+  },
+};
 
-export const generatedTexts = (): ExamQuestion[] => [
-  ...N5_TEXTS.flatMap(([name, count, build]) => versions('N5', 'shortText', name, count, build)),
-  ...N4_TEXTS.flatMap(([name, count, build]) => versions('N4', 'shortText', name, count, build)),
-  ...N5_NOTICES.flatMap(([name, count, build]) => versions('N5', 'infoSearch', name, count, build)),
-  ...N4_NOTICES.flatMap(([name, count, build]) => versions('N4', 'infoSearch', name, count, build)),
+export const TEXT_TEMPLATES: ExamTemplate[] = [
+  ...templates('N5', 'shortText', N5_TEXTS),
+  ...templates('N4', 'shortText', N4_TEXTS),
+  ...templates('N5', 'infoSearch', N5_NOTICES),
+  ...templates('N4', 'infoSearch', N4_NOTICES),
 ];

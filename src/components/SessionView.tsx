@@ -9,7 +9,7 @@ import {
   VocabHelpMode,
   VocabProgress,
 } from '../types/grammar';
-import { evaluateJapaneseAnswer } from '../utils/japaneseEvaluator';
+import { evaluateExerciseAnswer, getPoliteness } from '../utils/politeness';
 import { getGrammarProgress } from '../utils/sessionEngine';
 import { stripRuby } from '../utils/rubyParser';
 import { acceptedPuzzleSentences } from '../utils/puzzleOrder';
@@ -195,6 +195,8 @@ export function SessionView({
     return deterministicShuffle(all, current.id);
   }, [current]);
 
+  const politeness = useMemo(() => (current ? getPoliteness(current) : null), [current]);
+
   const handleExit = () => {
     stopSpeaking();
     onExit();
@@ -314,7 +316,7 @@ export function SessionView({
     if (feedback) return;
 
     if (current.type === 'cloze' || current.type === 'translate' || current.type === 'dialogue') {
-      const result = evaluateJapaneseAnswer(textInput, current.acceptedAnswers, current.acceptedKana);
+      const result = evaluateExerciseAnswer(current, textInput);
       const ok = result.verdict === 'correct';
       commitOutcome(ok, {
         verdict: result.verdict,
@@ -333,7 +335,7 @@ export function SessionView({
       const evalRes =
         allowEmpty && textInput.trim() === ''
           ? { verdict: 'correct' as const, feedbackDe: 'Richtig erkannt – dieses Wort fällt weg!' }
-          : evaluateJapaneseAnswer(textInput, current.acceptedFixes, current.acceptedFixesKana);
+          : evaluateExerciseAnswer(current, textInput);
 
       const ok = pickedCorrectSpot && evalRes.verdict === 'correct';
       commitOutcome(ok, {
@@ -380,6 +382,11 @@ export function SessionView({
 
   const progressPct = Math.round(((index + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100);
   const feedbackSpeakText = getFeedbackSpeakText(current);
+  const plainAnswerDisplay = !politeness
+    ? ''
+    : current.type === 'fix'
+      ? `${current.segments.slice(0, -1).join('')}${politeness.plainDisplay}`
+      : politeness.plainDisplay;
 
   const handleNext = () => {
     stopSpeaking();
@@ -535,6 +542,14 @@ export function SessionView({
             )}
           </div>
         </div>
+
+        {politeness && !feedback && (
+          <p className="form-note">
+            {politeness.asked === 'polite'
+              ? 'Gefragt ist die höfliche Form (です/ます).'
+              : 'Höfliche oder einfache Form: Beides zählt.'}
+          </p>
+        )}
 
         {/* Exercise Body */}
         {current.type === 'cloze' && (
@@ -714,7 +729,16 @@ export function SessionView({
               <span>{feedback.feedbackDe}</span>
             </div>
             <div className="feedback-answer">
-              <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
+              {politeness?.asked === 'both' ? (
+                <>
+                  <div className="feedback-form-label">Höflich</div>
+                  <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
+                  <div className="feedback-form-label">Einfach</div>
+                  <RubyText text={plainAnswerDisplay} showFurigana={showFurigana} />
+                </>
+              ) : (
+                <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
+              )}
             </div>
             <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}><RubyText text={feedback.explanationDe} className="jp-prose" showFurigana={showFurigana} /></p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>

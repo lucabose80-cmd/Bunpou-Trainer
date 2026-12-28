@@ -590,7 +590,7 @@ export const N4_EXERCISES_EXTRA: Exercise[] = [
   {
     id: 'ex-n4-kamo-1', grammarId: 'n4-kamoshirenai', type: 'cloze',
     promptDe: '„Morgen regnet es vielleicht.“', sentenceBefore: '明日[あした]は雨[あめ]', sentenceAfter: '。',
-    cue: 'vielleicht (höflich)', acceptedAnswers: ['かもしれません', 'かもしれない'], acceptedKana: ['かもしれません', 'かもしれない'],
+    cue: 'vielleicht', acceptedAnswers: ['かもしれません', 'かもしれない'], acceptedKana: ['かもしれません', 'かもしれない'],
     displayAnswer: 'かもしれません', hint: 'Ohne だ nach Nomen.', explanationDe: '雨[あめ]かもしれません = vielleicht Regen.',
   },
   {

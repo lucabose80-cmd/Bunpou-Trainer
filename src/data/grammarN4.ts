@@ -1232,7 +1232,7 @@ export const N4_EXERCISES: Exercise[] = [
     promptDe: 'Ergänze: „Mein Freund hat mir netterweise geholfen.“',
     sentenceBefore: '友達[ともだち]が手伝[てつだ]って',
     sentenceAfter: '。',
-    cue: 'für mich getan (höflich, Vergangenheit)',
+    cue: 'für mich getan (Vergangenheit)',
     acceptedAnswers: ['くれました', 'くれた'],
     acceptedKana: ['くれました', 'くれた'],
     displayAnswer: 'くれました',

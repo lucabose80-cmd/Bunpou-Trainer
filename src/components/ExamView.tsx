@@ -60,7 +60,9 @@ export function ExamView({
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
 
   // Result and menu start at the top, even if the last button was far down.
-  useEffect(() => window.scrollTo(0, 0), [screen.name]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
 
   if (screen.name === 'practice') {
     return (

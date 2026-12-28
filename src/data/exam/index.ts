@@ -1,7 +1,12 @@
 import { JlptLevel } from '../../types/grammar';
 import { EXAM_N4 } from './examN4';
+import { EXAM_N4_MORE } from './examN4More';
 import { EXAM_N5 } from './examN5';
+import { EXAM_N5_MORE } from './examN5More';
 import { ExamPart, ExamQuestion, ExamSection } from './examTypes';
+import { generatedLanguage } from './generatedLanguage';
+import { generatedListening } from './generatedListening';
+import { generatedTexts } from './generatedTexts';
 
 export type { AudioLine, ExamNotice, ExamPart, ExamQuestion, ExamSection } from './examTypes';
 
@@ -50,4 +55,18 @@ export const EXAM_SECTIONS: ExamSectionInfo[] = [
   { id: 'listening', labelJp: '聴解[ちょうかい]', labelDe: 'Hören', minutes: { N5: 30, N4: 35 } },
 ];
 
-export const EXAM_QUESTIONS: ExamQuestion[] = [...EXAM_N5, ...EXAM_N4];
+let pool: ExamQuestion[] | null = null;
+
+/** All written and generated questions; the generated ones are built on first use. */
+export function examPool(): ExamQuestion[] {
+  pool ??= [
+    ...EXAM_N5,
+    ...EXAM_N5_MORE,
+    ...EXAM_N4,
+    ...EXAM_N4_MORE,
+    ...generatedLanguage(),
+    ...generatedListening(),
+    ...generatedTexts(),
+  ];
+  return pool;
+}

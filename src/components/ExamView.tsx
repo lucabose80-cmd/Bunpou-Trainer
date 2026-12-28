@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Play } from 'lucide-react';
-import { EXAM_PARTS, EXAM_QUESTIONS, EXAM_SECTIONS, ExamPart, ExamSection } from '../data/exam';
+import { EXAM_PARTS, EXAM_SECTIONS, ExamPart, examPool, ExamSection } from '../data/exam';
 import { JlptLevel, ReadingPassageProgress } from '../types/grammar';
 import {
-  buildExam,
   buildPractice,
+  examItems,
   examPartInfo,
   ExamItem,
   loadSavedExam,
+  loadSeenQuestions,
+  markSeen,
+  newExamsLeft,
+  pickExam,
   SavedExam,
   scoreExam,
   storeExam,
@@ -78,7 +82,9 @@ export function ExamView({
         onPause={() => setScreen({ name: 'menu' })}
         onFinish={(exam) => {
           storeExam(null);
-          const built = buildExam(exam.level, exam.seed);
+          const built = examItems(exam);
+          // The result shows every solution, also of questions left open.
+          markSeen(exam.questionIds);
           for (const item of Object.values(built).flat()) {
             if (exam.answers[item.id] !== undefined) onRecordAnswer(exam.answers[item.id] === item.correct);
           }
@@ -95,11 +101,14 @@ export function ExamView({
 
   const saved = loadSavedExam();
   const best = readingProgress[`exam:${level}`];
+  const newExams = newExamsLeft(level, loadSeenQuestions());
   const start = () => {
     if (saved && !window.confirm(`Die angefangene ${saved.level}-Prüfung verwerfen und neu beginnen?`)) return;
+    const seed = newSeed();
     const exam: SavedExam = {
       level,
-      seed: newSeed(),
+      questionIds: pickExam(level, seed, loadSeenQuestions()),
+      seed,
       section: 'vocab',
       remainingSeconds: EXAM_SECTIONS[0].minutes[level] * 60,
       answers: {},
@@ -140,6 +149,11 @@ export function ExamView({
             );
           })}
         </ul>
+        <span className="muted" style={{ fontSize: '0.82rem' }}>
+          {newExams > 0
+            ? `Jede Prüfung wird neu zusammengestellt. Noch ${newExams === 1 ? 'eine Prüfung' : `${newExams} Prüfungen`} ganz ohne bekannte Fragen.`
+            : 'Jede Prüfung wird neu zusammengestellt. Neue Fragen kommen zuerst, dann die, die am längsten her sind.'}
+        </span>
         {best && <span className="muted" style={{ fontSize: '0.82rem' }}>Bestes Ergebnis: etwa {best.bestScore} von 180 Punkten</span>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {saved && (
@@ -159,7 +173,7 @@ export function ExamView({
           <div className="exam-part-list">
             {EXAM_PARTS.filter((p) => p.section === s.id && p.count[level] > 0).map((p) => {
               const progress = readingProgress[`exam:${level}:${p.id}`];
-              const available = EXAM_QUESTIONS.filter((q) => q.level === level && q.part === p.id).length;
+              const available = examPool().filter((q) => q.level === level && q.part === p.id).length;
               return (
                 <button
                   key={p.id}
@@ -208,7 +222,7 @@ function ExamPractice({
   onRestart: () => void;
   onClose: () => void;
 }) {
-  const items = useMemo(() => buildPractice(level, part, seed), [level, part, seed]);
+  const items = useMemo(() => buildPractice(level, part, seed, loadSeenQuestions()), [level, part, seed]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [index, setIndex] = useState(0);
   const item = items[index];
@@ -218,6 +232,7 @@ function ExamPractice({
     if (answers[item.id] !== undefined) return;
     const correct = choice === item.correct;
     setAnswers({ ...answers, [item.id]: choice });
+    markSeen([item.id]);
     triggerHaptic(correct ? 'success' : 'error', hapticsEnabled);
     onRecordAnswer(correct);
     if (index === items.length - 1) onComplete(`exam:${level}:${part}`, score + (correct ? 1 : 0), items.length);
@@ -281,7 +296,7 @@ function ExamRun({
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(initial.remainingSeconds);
   const deadlineRef = useRef(Date.now() + initial.remainingSeconds * 1000);
-  const built = useMemo(() => buildExam(initial.level, initial.seed), [initial.level, initial.seed]);
+  const built = useMemo(() => examItems(initial), [initial]);
 
   const items: ExamItem[] = built[exam.section];
   const item = items[index];
@@ -352,7 +367,10 @@ function ExamRun({
           picked={exam.answers[item.id]}
           revealed={false}
           showFurigana={showFurigana}
-          onPick={(choice) => update({ answers: { ...exam.answers, [item.id]: choice } })}
+          onPick={(choice) => {
+            markSeen([item.id]);
+            update({ answers: { ...exam.answers, [item.id]: choice } });
+          }}
           playOnce={{
             played: exam.played.includes(item.id),
             onPlayed: () => setExam((prev) => ({ ...prev, played: [...prev.played, item.id] })),
@@ -397,7 +415,7 @@ function ExamRun({
 }
 
 function ExamResult({ exam, showFurigana, onClose }: { exam: SavedExam; showFurigana: boolean; onClose: () => void }) {
-  const built = useMemo(() => buildExam(exam.level, exam.seed), [exam.level, exam.seed]);
+  const built = useMemo(() => examItems(exam), [exam]);
   const score = scoreExam(exam.level, built, exam.answers);
   const [openId, setOpenId] = useState<string | null>(null);
   const wrong = (section: ExamSection) => built[section].filter((q) => exam.answers[q.id] !== q.correct);

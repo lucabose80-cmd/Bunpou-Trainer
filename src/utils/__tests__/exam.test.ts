@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { EXAM_PARTS, EXAM_QUESTIONS } from '../../data/exam';
-import { audioScript, buildExam, buildPractice, scoreExam } from '../examEngine';
+import { EXAM_PARTS, examPool } from '../../data/exam';
+import {
+  audioScript,
+  buildPractice,
+  examItems,
+  newExamsLeft,
+  pickExam,
+  scoreExam,
+  SeenQuestions,
+} from '../examEngine';
 import { extractVocabKeysFromJapaneseText } from '../vocabKnowledge';
 import { stripRuby } from '../rubyParser';
 
 const LEVELS = ['N5', 'N4'] as const;
+const EXAM_QUESTIONS = examPool();
+const buildExam = (level: (typeof LEVELS)[number], seed: number, seen: SeenQuestions = {}) =>
+  examItems({ questionIds: pickExam(level, seed, seen), seed });
 const withoutRuby = (s: string) => s.replace(/[\u4e00-\u9faf々]+\[[^\]]+\]/g, '');
 
 describe('exam questions', () => {
@@ -39,12 +50,42 @@ describe('exam engine', () => {
           expect(items.filter((q) => q.part === part.id).length, `${level} ${part.id}`).toBe(part.count[level]);
         }
         expect(items.every((q) => q.level === level && q.shown[q.correct] === q.choices[0])).toBe(true);
-        const kanji = items.filter((q) => q.part === 'kanjiReading' || q.part === 'orthography');
-        expect(new Set(kanji.map((q) => q.explanationDe)).size).toBe(kanji.length);
+        // No word, sentence or template twice in one exam.
+        const topics = new Map<string, string>();
+        for (const q of items) {
+          for (const topic of q.topics ?? []) {
+            expect(topics.get(topic) ?? q.groupId, `${level} ${seed} ${topic}`).toBe(q.groupId);
+            topics.set(topic, q.groupId);
+          }
+        }
       }
       expect(buildExam(level, 7)).toEqual(buildExam(level, 7));
       expect(buildExam(level, 7)).not.toEqual(buildExam(level, 8));
     }
+  });
+
+  it('repeats no question for at least five exams, then brings the oldest first', () => {
+    for (const level of LEVELS) {
+      const seen: SeenQuestions = {};
+      expect(newExamsLeft(level, seen)).toBeGreaterThanOrEqual(5);
+      for (let exam = 1; exam <= 5; exam += 1) {
+        const ids = pickExam(level, exam * 31, seen);
+        expect(ids.filter((id) => seen[id]), `${level} ${exam}`).toEqual([]);
+        for (const id of ids) seen[id] = exam;
+      }
+      for (const q of EXAM_QUESTIONS) seen[q.id] ??= 9;
+      expect(newExamsLeft(level, seen)).toBe(0);
+      const again = pickExam(level, 1, seen);
+      const context = again.filter((id) => id.includes('-context-'));
+      expect(context.every((id) => seen[id] < 9)).toBe(true);
+    }
+  });
+
+  it('restores an exam from its ids', () => {
+    const questionIds = pickExam('N4', 5, {});
+    const items = Object.values(examItems({ questionIds, seed: 5 })).flat();
+    expect(items.map((q) => q.id)).toEqual(questionIds);
+    expect(examItems({ questionIds, seed: 5 })).toEqual(examItems({ questionIds, seed: 5 }));
   });
 
   it('moves the right answer around', () => {
@@ -53,7 +94,7 @@ describe('exam engine', () => {
   });
 
   it('reads choices aloud that are not printed', () => {
-    const [item] = buildPractice('N5', 'listenResponse', 1);
+    const [item] = buildPractice('N5', 'listenResponse', 1, {});
     const spoken = audioScript(item).map((l) => l.jp);
     expect(spoken[0]).toBe(item.prompt);
     for (const choice of item.shown) expect(spoken).toContain(choice);

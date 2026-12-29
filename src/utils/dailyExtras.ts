@@ -12,7 +12,8 @@ import {
 import { AdjForm, VerbForm } from './japaneseConjugator';
 import { assessJapaneseTextFit, getRecommendedJlptLevel } from './comprehensibleInput';
 import { getGrammarProgress } from './sessionEngine';
-import { extractVocabKeysFromJapaneseText, getVocabProgress, isVocabKnown } from './vocabKnowledge';
+import { extractReadVocabKeys } from './vocabHints';
+import { getVocabProgress, isVocabKnown } from './vocabKnowledge';
 
 export type DailyExtraKind = 'vocab' | 'conjugation' | 'listening' | 'reading';
 
@@ -205,7 +206,7 @@ function buildListeningExtra(input: DailyExtraInput): DailyExtra | null {
       },
     ],
     progressKey: `listen:${item.id}`,
-    textVocabKeys: extractVocabKeysFromJapaneseText(item.transcriptRuby),
+    textVocabKeys: extractReadVocabKeys(item.transcriptRuby),
   };
 }
 
@@ -228,7 +229,7 @@ function buildReadingExtra(input: DailyExtraInput): DailyExtra | null {
       explanationDe: q.explanationDe,
     })),
     progressKey: passage.id,
-    textVocabKeys: extractVocabKeysFromJapaneseText(passage.textJp),
+    textVocabKeys: extractReadVocabKeys(passage.textJp),
   };
 }
 

@@ -10,6 +10,7 @@ import {
   seenKey,
   SeenQuestions,
 } from '../examEngine';
+import { extractReadVocabKeys } from '../vocabHints';
 import { extractVocabKeysFromJapaneseText } from '../vocabKnowledge';
 import { stripRuby } from '../rubyParser';
 
@@ -160,5 +161,11 @@ describe('read words', () => {
     expect(keys('はい、そうです。')).toContain('はい');
     expect(keys('電車[でんしゃ]に乗[の]ります。')).toContain('電車');
     expect(keys('電車[でんしゃ]に乗[の]ります。')).not.toContain('車');
+  });
+
+  it('counts conjugated words under their dictionary form', () => {
+    const keys = extractReadVocabKeys('毎朝[まいあさ]六時[ろくじ]に起[お]きます。電車[でんしゃ]に乗[の]ります。');
+    expect(keys).toEqual(expect.arrayContaining(['毎朝', '起きる', '電車', '乗る']));
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

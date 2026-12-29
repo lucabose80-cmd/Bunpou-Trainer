@@ -1,5 +1,6 @@
 import { FULL_VOCAB_LIST } from '../data/vocabBank';
 import { VocabHelpMode, VocabHint, VocabProgress } from '../types/grammar';
+import { countUnassisted, KNOWN_AFTER, mergeVocabEntry, restartAfterLookup, restartManually } from './sharedVocabCount';
 
 export function normalizeVocabKey(jpOrHint: string): string {
   return jpOrHint.replace(/\(.*?\)|（.*?）|\s+/g, '').trim();
@@ -26,10 +27,10 @@ export function isVocabKnown(
 ): boolean {
   const entry = map[normalizeVocabKey(key)];
   if (!entry) return false;
-  return entry.known || entry.exposures >= 3;
+  return entry.known || entry.exposures >= KNOWN_AFTER;
 }
 
-/** The later action wins, so a word that was looked up or marked as unknown again stays unknown. */
+/** Adds up what both apps counted; looking a word up or marking it restarts the count in both. */
 export function mergeVocabKnowledge(
   local: Record<string, VocabProgress>,
   remote: Record<string, VocabProgress>,
@@ -40,27 +41,8 @@ export function mergeVocabKnowledge(
     const key = normalizeVocabKey(raw);
     if (!key || !r || typeof r !== 'object') continue;
     const l = next[key];
-    const lTime = l?.lastSeenAt ?? '';
-    const rTime = r.lastSeenAt ?? '';
-    if (l && lTime > rTime) continue;
-    const merged: VocabProgress =
-      l && lTime === rTime
-        ? {
-            exposures: Math.max(l.exposures ?? 0, r.exposures ?? 0),
-            lookups: Math.max(l.lookups ?? 0, r.lookups ?? 0),
-            known: Boolean(l.known || r.known),
-            lastSeenAt: l.lastSeenAt,
-          }
-        : r;
-    if (
-      l &&
-      l.exposures === merged.exposures &&
-      l.lookups === merged.lookups &&
-      l.known === merged.known &&
-      l.lastSeenAt === merged.lastSeenAt
-    ) {
-      continue;
-    }
+    const merged = l ? mergeVocabEntry(l, r) : r;
+    if (merged === l) continue;
     next[key] = merged;
     changed = true;
   }
@@ -102,44 +84,23 @@ export function recordVocabLookup(
   map: Record<string, VocabProgress>,
   key: string,
 ): Record<string, VocabProgress> {
-  const norm = normalizeVocabKey(key);
-  if (!norm) return map;
-  const prev = getVocabProgress(map, norm);
-  return {
-    ...map,
-    [norm]: {
-      exposures: 0,
-      lookups: prev.lookups + 1,
-      known: false,
-      lastSeenAt: new Date().toISOString(),
-    },
-  };
+  const clean = normalizeVocabKey(key);
+  return clean ? { ...map, [clean]: restartAfterLookup(map[clean]) } : map;
 }
 
 export function recordVocabUnassistedExposure(
   map: Record<string, VocabProgress>,
   keys: string[],
 ): Record<string, VocabProgress> {
-  if (keys.length === 0) return map;
-  const now = new Date().toISOString();
   const next = { ...map };
-
-  for (const raw of keys) {
-    const norm = normalizeVocabKey(raw);
-    if (!norm) continue;
-    const prev = getVocabProgress(next, norm);
-    const exposures = prev.exposures + 1;
-    const promoted = prev.known || exposures >= 3;
-    next[norm] = {
-      ...prev,
-      exposures,
-      lookups: promoted ? 0 : prev.lookups,
-      known: promoted,
-      lastSeenAt: now,
-    };
+  let changed = false;
+  for (const key of keys) {
+    const clean = normalizeVocabKey(key);
+    if (!clean) continue;
+    next[clean] = countUnassisted(next[clean]);
+    changed = true;
   }
-
-  return next;
+  return changed ? next : map;
 }
 
 export function setVocabKnownManual(
@@ -147,19 +108,8 @@ export function setVocabKnownManual(
   key: string,
   known: boolean,
 ): Record<string, VocabProgress> {
-  const norm = normalizeVocabKey(key);
-  if (!norm) return map;
-  const prev = getVocabProgress(map, norm);
-  return {
-    ...map,
-    [norm]: {
-      ...prev,
-      known,
-      lookups: known ? 0 : prev.lookups,
-      exposures: known ? Math.max(prev.exposures, 3) : 0,
-      lastSeenAt: new Date().toISOString(),
-    },
-  };
+  const clean = normalizeVocabKey(key);
+  return clean ? { ...map, [clean]: restartManually(map[clean], known) } : map;
 }
 
 export function partitionVocabHints(

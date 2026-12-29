@@ -1,7 +1,8 @@
 import { GENERATOR_EXTRA_VOCAB } from '../data/generatorVocab';
-import { VOCAB_DICTIONARY } from '../data/vocabBank';
+import { FULL_VOCAB_LIST, VOCAB_DICTIONARY } from '../data/vocabBank';
 import { VocabHint } from '../types/grammar';
 import { parseRuby, rubyToKana, stripRuby } from './rubyParser';
+import { extractVocabKeysFromJapaneseText, normalizeVocabKey } from './vocabKnowledge';
 
 const KANJI = /[\u4e00-\u9faf々]/;
 /** Grammar patterns that also stand in the word lists; as a hint they would give the answer away. */
@@ -48,6 +49,17 @@ export function findVocabHints(ruby: string): VocabHint[] {
     hints.push({ jp: KANJI.test(word.jp) ? `${word.jp} (${word.reading})` : word.jp, de: word.de });
   }
   return hints;
+}
+
+const LISTED_WORDS = new Set(FULL_VOCAB_LIST.map((v) => normalizeVocabKey(v.jp)));
+
+/**
+ * Words that count as read when nobody looked them up. Includes conjugated words like 起きます (起きる):
+ * a tap on them looks up 起きる, so leaving them alone has to count for 起きる as well.
+ */
+export function extractReadVocabKeys(ruby: string): string[] {
+  const tapped = findWords(ruby).map(({ word }) => normalizeVocabKey(word.jp));
+  return [...new Set([...extractVocabKeysFromJapaneseText(ruby), ...tapped.filter((key) => LISTED_WORDS.has(key))])];
 }
 
 const wordsBySegment = new Map<string, Map<number, WordMeaning>>();

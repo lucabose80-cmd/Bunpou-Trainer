@@ -14,7 +14,7 @@ import { getGrammarProgress } from '../utils/sessionEngine';
 import { stripRuby } from '../utils/rubyParser';
 import { acceptedPuzzleSentences } from '../utils/puzzleOrder';
 import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
-import { partitionVocabHints } from '../utils/vocabKnowledge';
+import { getProvenVocab, partitionVocabHints } from '../utils/vocabKnowledge';
 import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { JapaneseInput } from './JapaneseInput';
@@ -262,9 +262,7 @@ export function SessionView({
     }
     const hints =
       current.type === 'translate' || current.type === 'dialogue' ? current.vocabHints ?? [] : [];
-    const unassisted = hints
-      .map((h) => h.jp)
-      .filter((jp) => !lookedUpThisCard.has(jp));
+    const unassisted = getProvenVocab(hints, vocabKnowledge, vocabHelpMode, isCorrect, lookedUpThisCard);
     if (unassisted.length > 0) {
       onVocabUnassisted(unassisted);
     }

@@ -2,6 +2,7 @@ import { EXERCISES, GRAMMAR_POINTS } from '../data';
 import {
   Exercise,
   ExerciseType,
+  GrammarPoint,
   GrammarProgress,
   SessionConfig,
   UserState,
@@ -52,6 +53,21 @@ export function isGrammarDue(p: GrammarProgress, now = Date.now()): boolean {
 
 export function isGrammarWeak(p: GrammarProgress): boolean {
   return p.wrongCount > 0 && p.mastery <= 2;
+}
+
+function toTime(iso: string | null): number {
+  return iso ? new Date(iso).getTime() : 0;
+}
+
+/** Due topics first, the longest overdue one in front; then whatever was not practiced for longest. */
+export function compareReviewAge(a: GrammarProgress, b: GrammarProgress, now = Date.now()): number {
+  const aDue = isGrammarDue(a, now);
+  if (aDue !== isGrammarDue(b, now)) return aDue ? -1 : 1;
+  return (
+    (aDue ? toTime(a.nextDueAt) - toTime(b.nextDueAt) : 0) ||
+    toTime(a.lastPracticedAt) - toTime(b.lastPracticedAt) ||
+    a.mastery - b.mastery
+  );
 }
 
 /**
@@ -199,39 +215,32 @@ export function buildSession(
     return arrangeAntiRepetition(chosenTopic);
   }
 
+  const byAge = (a: GrammarPoint, b: GrammarPoint) =>
+    compareReviewAge(getGrammarProgress(progressMap, a.id), getGrammarProgress(progressMap, b.id), now);
+  // Practiced today and not due again counts as done: after leaving a session early,
+  // the next one goes on with the other topics instead of repeating the same ones.
+  const today = getTodayKey(new Date(now));
+  const isDoneToday = (p: GrammarProgress) =>
+    !isGrammarDue(p, now) && !!p.lastPracticedAt && getTodayKey(new Date(p.lastPracticedAt)) === today;
+
   const weakOrDue = matchingGrammar
     .filter((gp) => {
       const p = getGrammarProgress(progressMap, gp.id);
+      if (config.mode !== 'weak' && isDoneToday(p)) return false;
       return isGrammarDue(p, now) || isGrammarWeak(p);
     })
-    .sort((a, b) => {
-      const pa = getGrammarProgress(progressMap, a.id);
-      const pb = getGrammarProgress(progressMap, b.id);
-      const aDue = isGrammarDue(pa, now) ? 0 : 1;
-      const bDue = isGrammarDue(pb, now) ? 0 : 1;
-      if (aDue !== bDue) return aDue - bDue;
-      if (pa.mastery !== pb.mastery) return pa.mastery - pb.mastery;
-      const ta = pa.nextDueAt ? new Date(pa.nextDueAt).getTime() : 0;
-      const tb = pb.nextDueAt ? new Date(pb.nextDueAt).getTime() : 0;
-      return ta - tb;
-    });
+    .sort(byAge);
   const fresh = matchingGrammar.filter((gp) => {
     const p = getGrammarProgress(progressMap, gp.id);
     return p.correctCount === 0 && p.wrongCount === 0;
   });
   const masteredOrSeen = matchingGrammar
     .filter((gp) => {
+      if (weakOrDue.includes(gp)) return false;
       const p = getGrammarProgress(progressMap, gp.id);
-      return !isGrammarWeak(p) && !isGrammarDue(p, now) && (p.correctCount > 0 || p.wrongCount > 0);
+      return p.correctCount > 0 || p.wrongCount > 0;
     })
-    .sort((a, b) => {
-      const pa = getGrammarProgress(progressMap, a.id);
-      const pb = getGrammarProgress(progressMap, b.id);
-      const ta = pa.lastPracticedAt ? new Date(pa.lastPracticedAt).getTime() : 0;
-      const tb = pb.lastPracticedAt ? new Date(pb.lastPracticedAt).getTime() : 0;
-      if (ta !== tb) return ta - tb;
-      return pa.mastery - pb.mastery;
-    });
+    .sort(byAge);
 
   const usedIds = new Set<string>();
   const pickFromBucket = (bucket: typeof matchingGrammar, limit: number, blendGenerated: boolean): Exercise[] => {
@@ -266,8 +275,9 @@ export function buildSession(
   );
 
   const combined = [
-    ...arrangeAntiRepetition(dueChosen),
-    ...arrangeAntiRepetition(weakChosen),
+    // Reviews keep their order, oldest first; the picker already varies the exercise types.
+    ...dueChosen,
+    ...weakChosen,
     ...arrangeAntiRepetition(freshChosen),
     ...arrangeAntiRepetition(restChosen),
   ];

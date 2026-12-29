@@ -54,10 +54,16 @@ export function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | VocabLevel
   const pool = rows.filter((r) => r.level !== 'SYNC' && (levelFilter === 'all' || r.level === levelFilter));
   if (pool.length < 4) return [];
   const rank = (s: VocabRow['status']) => (s === 'learning' ? 0 : s === 'new' ? 1 : 2);
-  // Shuffle inside each status, otherwise every quiz asks the same first words.
+  // Inside each status the words not seen for longest come first. Ties are shuffled,
+  // otherwise every quiz asks the same first new words.
   const sorted = pool
     .map((row) => ({ row, order: Math.random() }))
-    .sort((a, b) => rank(a.row.status) - rank(b.row.status) || a.order - b.order)
+    .sort(
+      (a, b) =>
+        rank(a.row.status) - rank(b.row.status) ||
+        (a.row.progress.lastSeenAt ?? '').localeCompare(b.row.progress.lastSeenAt ?? '') ||
+        a.order - b.order,
+    )
     .map((entry) => entry.row);
   const picked = sorted.slice(0, Math.min(10, sorted.length));
   return picked.map((item, qi) => {

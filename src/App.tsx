@@ -264,8 +264,8 @@ export function App() {
 
   // Debounced sync of vocabKnowledge to users/{uid}/shared/knownVocab
   useEffect(() => {
-    scheduleKnownVocabSync(user?.uid ?? null, state.vocabKnowledge);
-  }, [user?.uid, state.vocabKnowledge]);
+    scheduleKnownVocabSync(cloudReadyUid, state.vocabKnowledge);
+  }, [cloudReadyUid, state.vocabKnowledge]);
   // Debounced push of today's progress to dailySync/{syncCode} for Aufgabenliste
   useEffect(() => {
     scheduleDailySyncPush(cloudReadyUid, dailySyncCode, 'bunpou', {

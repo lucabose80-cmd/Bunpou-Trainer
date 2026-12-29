@@ -1,4 +1,4 @@
-import { VOCAB_DICTIONARY } from '../data/vocabBank';
+import { FULL_VOCAB_LIST } from '../data/vocabBank';
 import { VocabHelpMode, VocabHint, VocabProgress } from '../types/grammar';
 
 export function normalizeVocabKey(jpOrHint: string): string {
@@ -29,6 +29,44 @@ export function isVocabKnown(
   return entry.known || entry.exposures >= 3;
 }
 
+/** The later action wins, so a word that was looked up or marked as unknown again stays unknown. */
+export function mergeVocabKnowledge(
+  local: Record<string, VocabProgress>,
+  remote: Record<string, VocabProgress>,
+): Record<string, VocabProgress> {
+  const next = { ...local };
+  let changed = false;
+  for (const [raw, r] of Object.entries(remote)) {
+    const key = normalizeVocabKey(raw);
+    if (!key || !r || typeof r !== 'object') continue;
+    const l = next[key];
+    const lTime = l?.lastSeenAt ?? '';
+    const rTime = r.lastSeenAt ?? '';
+    if (l && lTime > rTime) continue;
+    const merged: VocabProgress =
+      l && lTime === rTime
+        ? {
+            exposures: Math.max(l.exposures ?? 0, r.exposures ?? 0),
+            lookups: Math.max(l.lookups ?? 0, r.lookups ?? 0),
+            known: Boolean(l.known || r.known),
+            lastSeenAt: l.lastSeenAt,
+          }
+        : r;
+    if (
+      l &&
+      l.exposures === merged.exposures &&
+      l.lookups === merged.lookups &&
+      l.known === merged.known &&
+      l.lastSeenAt === merged.lastSeenAt
+    ) {
+      continue;
+    }
+    next[key] = merged;
+    changed = true;
+  }
+  return changed ? next : local;
+}
+
 export function countKnownVocab(map: Record<string, VocabProgress>): number {
   return Object.keys(map).filter((k) => isVocabKnown(map, k)).length;
 }
@@ -46,7 +84,7 @@ function isWholeWord(key: string, before: string, after: string): boolean {
 export function extractVocabKeysFromJapaneseText(textWithOrWithoutRuby: string): string[] {
   const plain = textWithOrWithoutRuby.replace(/\[[^\]]*\]/g, '');
   const found = new Set<string>();
-  for (const item of VOCAB_DICTIONARY) {
+  for (const item of FULL_VOCAB_LIST) {
     const key = normalizeVocabKey(item.jp);
     if (!key) continue;
     if (key.length < 2 && !KANJI.test(key)) continue;

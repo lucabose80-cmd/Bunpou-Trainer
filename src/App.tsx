@@ -12,7 +12,7 @@ import { GrammarDetailDialog } from './components/GrammarDetailDialog';
 import { HomeView } from './components/HomeView';
 import { KnownKanjiContext } from './components/JapaneseText';
 import { LibraryView } from './components/LibraryView';
-import { PracticeHubView } from './components/PracticeHubView';
+import { PracticeHubView, PracticeTab } from './components/PracticeHubView';
 import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -111,6 +111,7 @@ type Tab = 'home' | 'practice' | 'library' | 'vocab';
 export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
   const [tab, setTab] = useState<Tab>('home');
+  const [practiceTab, setPracticeTab] = useState<PracticeTab>('listening');
   const [activeSession, setActiveSession] = useState<{ id: number; config: SessionConfig; exercises: Exercise[] } | null>(null);
   const [selectedGrammar, setSelectedGrammar] = useState<GrammarPoint | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -118,12 +119,17 @@ export function App() {
   const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('local');
+  const [cloudReadyUid, setCloudReadyUid] = useState<string | null>(null);
   const [dailySyncCode, setDailySyncCode] = useState<string | null>(() => loadCachedSyncCode());
   const [resetHour, setResetHour] = useState<number>(() => loadDailyResetHour());
   const stateRef = useRef<UserState>(state);
   const userRef = useRef<User | null>(user);
+  const dailySyncCodeRef = useRef<string | null>(dailySyncCode);
+  const cloudReadyUidRef = useRef<string | null>(cloudReadyUid);
   stateRef.current = state;
   userRef.current = user;
+  dailySyncCodeRef.current = dailySyncCode;
+  cloudReadyUidRef.current = cloudReadyUid;
 
   // A new view starts at its top, not at the scroll position of the previous one.
   useEffect(() => {
@@ -161,6 +167,15 @@ export function App() {
       const uid = userRef.current?.uid ?? null;
       if (uid) {
         flushCloudStatePush(uid, stateRef.current, setCloudStatus);
+        if (dailySyncCodeRef.current && cloudReadyUidRef.current === uid) {
+          void pushDailySyncNow(uid, dailySyncCodeRef.current, 'bunpou', {
+            date: stateRef.current.todayStats.date,
+            answered: stateRef.current.todayStats.answered,
+            correct: stateRef.current.todayStats.correct,
+            goal: stateRef.current.settings.dailyGoal,
+            streakDays: stateRef.current.streakDays,
+          }).catch(() => undefined);
+        }
       }
     };
     const onVis = () => {
@@ -171,6 +186,19 @@ export function App() {
     return () => {
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pagehide', flushAll);
+    };
+  }, []);
+
+  // Take over a new day while the app stays open or comes back to the front.
+  useEffect(() => {
+    const rollover = () => {
+      if (document.visibilityState === 'visible') setState((prev) => normalizeRollover(prev));
+    };
+    document.addEventListener('visibilitychange', rollover);
+    const timer = window.setInterval(rollover, 60_000);
+    return () => {
+      document.removeEventListener('visibilitychange', rollover);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -187,6 +215,7 @@ export function App() {
     let unsubCloud: (() => void) | null = null;
     const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
+      setCloudReadyUid(null);
       if (unsubKanji) {
         unsubKanji();
         unsubKanji = null;
@@ -213,6 +242,7 @@ export function App() {
             });
           },
           setCloudStatus,
+          () => setCloudReadyUid(nextUser.uid),
         );
         unsubKanji = subscribeKnownKanji(nextUser.uid, (cache) => {
           setKnownKanjiCache(cache);
@@ -248,11 +278,11 @@ export function App() {
 
   // Debounced sync of vocabKnowledge to users/{uid}/shared/knownVocab
   useEffect(() => {
-    scheduleKnownVocabSync(user?.uid ?? null, state.vocabKnowledge);
-  }, [user?.uid, state.vocabKnowledge]);
+    scheduleKnownVocabSync(cloudReadyUid, state.vocabKnowledge);
+  }, [cloudReadyUid, state.vocabKnowledge]);
   // Debounced push of today's progress to dailySync/{syncCode} for Aufgabenliste
   useEffect(() => {
-    scheduleDailySyncPush(user?.uid ?? null, dailySyncCode, 'bunpou', {
+    scheduleDailySyncPush(cloudReadyUid, dailySyncCode, 'bunpou', {
       date: state.todayStats.date,
       answered: state.todayStats.answered,
       correct: state.todayStats.correct,
@@ -260,7 +290,7 @@ export function App() {
       streakDays: state.streakDays,
     });
   }, [
-    user?.uid,
+    cloudReadyUid,
     dailySyncCode,
     state.todayStats.date,
     state.todayStats.answered,
@@ -301,15 +331,6 @@ export function App() {
     });
 
     const listenerPromise = CapApp.addListener('appStateChange', ({ isActive }) => {
-      if (user?.uid && dailySyncCode) {
-        void pushDailySyncNow(user.uid, dailySyncCode, 'bunpou', {
-          date: state.todayStats.date,
-          answered: state.todayStats.answered,
-          correct: state.todayStats.correct,
-          goal: state.settings.dailyGoal,
-          streakDays: state.streakDays,
-        }).catch(() => undefined);
-      }
       if (!isActive) return;
       void notifyNativeAppResumed();
       const now = Date.now();
@@ -328,25 +349,11 @@ export function App() {
       }
     });
 
-    const onVisibility = () => {
-      if (document.visibilityState === 'hidden' && user?.uid && dailySyncCode) {
-        void pushDailySyncNow(user.uid, dailySyncCode, 'bunpou', {
-          date: state.todayStats.date,
-          answered: state.todayStats.answered,
-          correct: state.todayStats.correct,
-          goal: state.settings.dailyGoal,
-          streakDays: state.streakDays,
-        }).catch(() => undefined);
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-
     return () => {
       active = false;
-      document.removeEventListener('visibilitychange', onVisibility);
       void listenerPromise.then((l) => l.remove());
     };
-  }, [user?.uid, dailySyncCode, state.todayStats, state.settings.dailyGoal, state.streakDays]);
+  }, []);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setState((prev) => ({
@@ -509,6 +516,7 @@ export function App() {
               className={`nav-item ${!activeSession && tab === 'practice' ? 'active' : ''}`}
               onClick={() => {
                 setActiveSession(null);
+                setPracticeTab('listening');
                 setTab('practice');
               }}
             >
@@ -610,6 +618,11 @@ export function App() {
           ) : tab === 'home' ? (
             <HomeView
               state={state}
+              knownKanji={knownKanjiSet}
+              onOpenExam={() => {
+                setPracticeTab('exam');
+                setTab('practice');
+              }}
               onChangeLevel={(lvl) => updateSettings({ levelFilter: lvl })}
               onStartDaily={() =>
                 startSession({
@@ -658,8 +671,10 @@ export function App() {
             />
           ) : tab === 'practice' ? (
             <PracticeHubView
+              initialTab={practiceTab}
               defaultLevel={state.settings.levelFilter}
               readingProgress={state.readingProgress ?? {}}
+              knownKanji={knownKanjiSet}
               vocabKnowledge={state.vocabKnowledge}
               grammarProgress={state.progress}
               hapticsEnabled={state.settings.hapticsEnabled}
@@ -729,7 +744,10 @@ export function App() {
             <button
               type="button"
               className={`nav-item ${tab === 'practice' ? 'active' : ''}`}
-              onClick={() => setTab('practice')}
+              onClick={() => {
+                setPracticeTab('listening');
+                setTab('practice');
+              }}
             >
               <BookText size={20} />
               <span>Üben</span>

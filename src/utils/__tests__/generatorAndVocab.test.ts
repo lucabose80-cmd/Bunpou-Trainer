@@ -5,6 +5,7 @@ import { evaluateJapaneseAnswer } from '../japaneseEvaluator';
 import { generateExerciseForGrammar } from '../sentenceGenerator';
 import {
   isVocabKnown,
+  getProvenVocab,
   partitionVocabHints,
   recordVocabLookup,
   recordVocabUnassistedExposure,
@@ -76,6 +77,16 @@ describe('vocabKnowledge', () => {
     expect(partitionVocabHints(hints, map, 'dynamic').hiddenKnown).toHaveLength(1);
     expect(partitionVocabHints(hints, map, 'always').visible).toHaveLength(2);
     expect(partitionVocabHints(hints, map, 'off').visible).toHaveLength(0);
+  });
+
+  it('counts a word only when it was answered correctly without its meaning on screen', () => {
+    const hints = [{ jp: '電車', de: 'Zug' }, { jp: '駅', de: 'Bahnhof' }];
+    const none = new Set<string>();
+    expect(getProvenVocab(hints, {}, 'dynamic', true, none)).toEqual([]);
+    expect(getProvenVocab(hints, {}, 'always', true, none)).toEqual([]);
+    expect(getProvenVocab(hints, {}, 'off', true, none)).toEqual(['電車', '駅']);
+    expect(getProvenVocab(hints, {}, 'off', false, none)).toEqual([]);
+    expect(getProvenVocab(hints, {}, 'off', true, new Set(['駅']))).toEqual(['電車']);
   });
 });
 

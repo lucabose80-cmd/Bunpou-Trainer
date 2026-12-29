@@ -21,7 +21,6 @@ import { JapaneseText } from './JapaneseText';
 
 interface ExamViewProps {
   defaultLevel: 'all' | JlptLevel;
-  showFurigana: boolean;
   readingProgress: Record<string, ReadingPassageProgress>;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
@@ -50,7 +49,6 @@ function formatTime(seconds: number): string {
 
 export function ExamView({
   defaultLevel,
-  showFurigana,
   readingProgress,
   hapticsEnabled,
   onRecordAnswer,
@@ -71,7 +69,6 @@ export function ExamView({
         level={level}
         part={screen.part}
         seed={screen.seed}
-        showFurigana={showFurigana}
         hapticsEnabled={hapticsEnabled}
         onRecordAnswer={onRecordAnswer}
         onComplete={onComplete}
@@ -85,7 +82,6 @@ export function ExamView({
     return (
       <ExamRun
         initial={screen.exam}
-        showFurigana={showFurigana}
         onCancel={() => {
           storeExam(null);
           setScreen({ name: 'menu' });
@@ -112,7 +108,7 @@ export function ExamView({
   }
 
   if (screen.name === 'result') {
-    return <ExamResult exam={screen.exam} showFurigana={showFurigana} onClose={() => setScreen({ name: 'menu' })} />;
+    return <ExamResult exam={screen.exam} onClose={() => setScreen({ name: 'menu' })} />;
   }
 
   const saved = loadSavedExam();
@@ -209,7 +205,7 @@ export function ExamView({
                   <span>
                     <strong>{p.labelDe}</strong>
                     <small className="muted">
-                      <JapaneseText text={p.labelJp} showFurigana={false} interactive={false} />
+                      <JapaneseText text={p.labelJp} interactive={false} />
                     </small>
                   </span>
                   <span className="muted">
@@ -230,7 +226,6 @@ function ExamPractice({
   level,
   part,
   seed,
-  showFurigana,
   hapticsEnabled,
   onRecordAnswer,
   onComplete,
@@ -240,7 +235,6 @@ function ExamPractice({
   level: JlptLevel;
   part: ExamPart;
   seed: number;
-  showFurigana: boolean;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onComplete: (key: string, score: number, total: number) => void;
@@ -281,7 +275,6 @@ function ExamPractice({
               item={item}
               picked={answers[item.id]}
               revealed={answers[item.id] !== undefined}
-              showFurigana={showFurigana}
               onPick={pick}
             />
             {answers[item.id] !== undefined && (
@@ -306,13 +299,11 @@ function ExamPractice({
 
 function ExamRun({
   initial,
-  showFurigana,
   onCancel,
   onPause,
   onFinish,
 }: {
   initial: SavedExam;
-  showFurigana: boolean;
   onCancel: () => void;
   onPause: () => void;
   onFinish: (exam: SavedExam) => void;
@@ -391,7 +382,6 @@ function ExamRun({
           item={item}
           picked={exam.answers[item.id]}
           revealed={false}
-          showFurigana={showFurigana}
           onPick={(choice) => {
             markSeen([item]);
             update({ answers: { ...exam.answers, [item.id]: choice } });
@@ -439,7 +429,7 @@ function ExamRun({
   );
 }
 
-function ExamResult({ exam, showFurigana, onClose }: { exam: SavedExam; showFurigana: boolean; onClose: () => void }) {
+function ExamResult({ exam, onClose }: { exam: SavedExam; onClose: () => void }) {
   const built = useMemo(() => examItems(exam), [exam]);
   const score = scoreExam(exam.level, built, exam.answers);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -499,14 +489,14 @@ function ExamResult({ exam, showFurigana, onClose }: { exam: SavedExam; showFuri
                   <span>
                     <strong>{examPartInfo(q.part).labelDe}</strong>
                     <small className="muted">
-                      <JapaneseText text={q.prompt.replace(/[{}]/g, '')} showFurigana={false} interactive={false} />
+                      <JapaneseText text={q.prompt.replace(/[{}]/g, '')} interactive={false} />
                     </small>
                   </span>
                   <ChevronRight size={16} style={{ transform: openId === q.id ? 'rotate(90deg)' : undefined }} />
                 </button>
                 {openId === q.id && (
                   <div style={{ padding: '4px 16px 16px' }}>
-                    <ExamQuestionCard item={q} picked={exam.answers[q.id]} revealed showFurigana={showFurigana} />
+                    <ExamQuestionCard item={q} picked={exam.answers[q.id]} revealed />
                   </div>
                 )}
               </article>

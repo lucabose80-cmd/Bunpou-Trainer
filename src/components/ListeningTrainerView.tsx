@@ -20,7 +20,6 @@ import { JapaneseText, KnownKanjiContext } from './JapaneseText';
 
 interface ListeningTrainerViewProps {
   defaultLevel: 'all' | JlptLevel;
-  showFurigana: boolean;
   readingProgress: Record<string, ReadingPassageProgress>;
   vocabKnowledge: Record<string, VocabProgress>;
   grammarProgress: Record<string, GrammarProgress>;
@@ -34,7 +33,6 @@ const FIT_ORDER: Record<TextFitTier, number> = { fit: 0, stretch: 1, hard: 2 };
 
 export function ListeningTrainerView({
   defaultLevel,
-  showFurigana,
   readingProgress,
   vocabKnowledge,
   grammarProgress,
@@ -265,7 +263,7 @@ export function ListeningTrainerView({
           {showTranscript && (
             <div style={{ fontSize: '1.05rem', lineHeight: 2.0, paddingTop: 6, borderTop: '1px solid var(--border, rgba(128,128,128,0.18))' }}>
               <KnownKanjiContext.Provider value={trackedCtx}>
-                <JapaneseText text={item.transcriptRuby} showFurigana={showFurigana} />
+                <JapaneseText text={item.transcriptRuby} />
               </KnownKanjiContext.Provider>
             </div>
           )}
@@ -312,7 +310,7 @@ export function ListeningTrainerView({
               <strong style={{ color: isCorrect ? 'var(--matcha, #16a34a)' : 'var(--accent)' }}>
                 {isCorrect ? '✓ Richtig! ' : `✗ Richtig wäre: ${item.answer}. `}
               </strong>
-              <span className="muted"><JapaneseText text={item.explanationDe} className="jp-prose" showFurigana={showFurigana} /></span>
+              <span className="muted"><JapaneseText text={item.explanationDe} className="jp-prose" /></span>
             </div>
             <button type="button" className="btn-primary" onClick={handleNext}>
               Nächste <ChevronRight size={16} />

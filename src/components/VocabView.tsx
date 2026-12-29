@@ -5,6 +5,7 @@ import { VocabProgress, TtsSpeed } from '../types/grammar';
 import { triggerHaptic } from '../utils/haptics';
 import { getVocabProgress, isVocabKnown } from '../utils/vocabKnowledge';
 import { KanaCheatSheetModal } from './KanaCheatSheetModal';
+import { rubyToKana } from '../utils/rubyParser';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
 
@@ -12,7 +13,6 @@ type StatusFilter = 'all' | 'known' | 'learning' | 'new';
 
 interface VocabViewProps {
   vocabKnowledge: Record<string, VocabProgress>;
-  showFurigana: boolean;
   ttsSpeed: TtsSpeed;
   onToggleKnown: (key: string, known: boolean) => void;
   synced: boolean;
@@ -65,7 +65,8 @@ function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | 'N5' | 'N4', seed
     let guard = 0;
     while (distractors.length < 3 && guard < pool.length * 2) {
       const cand = pool[cursor % pool.length];
-      if (cand && !getGlossParts(cand.de).some((part) => taken.has(part))) {
+      // 暑い and 厚い look the same in hiragana, so both meanings would be right.
+      if (cand && rubyToKana(cand.ruby) !== rubyToKana(item.ruby) && !getGlossParts(cand.de).some((part) => taken.has(part))) {
         getGlossParts(cand.de).forEach((part) => taken.add(part));
         distractors.push(cand.de);
       }
@@ -79,7 +80,6 @@ function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | 'N5' | 'N4', seed
 
 export function VocabView({
   vocabKnowledge,
-  showFurigana,
   ttsSpeed,
   onToggleKnown,
   synced,
@@ -158,7 +158,7 @@ export function VocabView({
       if (levelFilter !== 'all' && r.level !== levelFilter) return false;
       if (filter !== 'all' && r.status !== filter) return false;
       if (!q) return true;
-      return r.key.toLowerCase().includes(q) || r.de.toLowerCase().includes(q);
+      return r.key.toLowerCase().includes(q) || rubyToKana(r.ruby).includes(q) || r.de.toLowerCase().includes(q);
     });
   }, [rows, filter, levelFilter, query]);
 
@@ -252,7 +252,7 @@ export function VocabView({
                 <SpeakButton text={currentQuizQ.ruby} speed={ttsSpeed} compact />
               </div>
               <div style={{ fontSize: '1.5rem', fontWeight: 700, textAlign: 'center', padding: '8px 0' }}>
-                <RubyText text={currentQuizQ.ruby} showFurigana={showFurigana} interactive={false} />
+                <RubyText text={currentQuizQ.ruby} interactive={false} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
                 {currentQuizQ.choices.map((c) => {
@@ -362,7 +362,7 @@ export function VocabView({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span className={`badge ${row.level === 'N4' ? 'badge-n4' : 'badge-n5'}`}>{row.level}</span>
                 <span className="grammar-pattern">
-                  <RubyText text={row.ruby} showFurigana={showFurigana} interactive={false} />
+                  <RubyText text={row.ruby} interactive={false} />
                 </span>
               </div>
               <span className="muted" style={{ fontSize: '0.84rem' }}>

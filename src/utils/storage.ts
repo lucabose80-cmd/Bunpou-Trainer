@@ -47,8 +47,6 @@ export function createDefaultState(): UserState {
     readingProgress: {},
     updatedAt: new Date().toISOString(),
     settings: {
-      furiganaEnabled: true,
-      unknownKanjiMode: 'furigana',
       vocabHelpMode: 'dynamic',
       romajiConverterEnabled: true,
       dailyGoal: 8,

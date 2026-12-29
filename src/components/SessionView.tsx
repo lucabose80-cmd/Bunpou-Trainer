@@ -11,7 +11,7 @@ import {
 } from '../types/grammar';
 import { evaluateExerciseAnswer, getPoliteness } from '../utils/politeness';
 import { getGrammarProgress } from '../utils/sessionEngine';
-import { stripRuby } from '../utils/rubyParser';
+import { hintToRuby, stripRuby } from '../utils/rubyParser';
 import { acceptedPuzzleSentences } from '../utils/puzzleOrder';
 import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
 import { partitionVocabHints } from '../utils/vocabKnowledge';
@@ -52,7 +52,6 @@ interface SessionViewProps {
   progressMap: Record<string, GrammarProgress>;
   seenIntroIds: string[];
   onMarkIntroSeen: (grammarId: string) => void;
-  showFurigana: boolean;
   romajiEnabled: boolean;
   vocabHelpMode: VocabHelpMode;
   vocabKnowledge: Record<string, VocabProgress>;
@@ -96,7 +95,6 @@ export function SessionView({
   progressMap,
   seenIntroIds,
   onMarkIntroSeen,
-  showFurigana,
   romajiEnabled,
   vocabHelpMode,
   vocabKnowledge,
@@ -281,7 +279,7 @@ export function SessionView({
       <div className="hint-chips">
         {visible.map((vh) => (
           <span key={vh.jp} className="vocab-chip">
-            <strong><RubyText text={vh.jp} showFurigana={showFurigana} /></strong> {vh.de}
+            <strong><RubyText text={hintToRuby(vh.jp)} /></strong> {vh.de}
           </span>
         ))}
         {hiddenKnown.length > 0 && !showHiddenVocab && (
@@ -305,7 +303,7 @@ export function SessionView({
         {showHiddenVocab &&
           hiddenKnown.map((vh) => (
             <span key={vh.jp} className="vocab-chip">
-              <strong><RubyText text={vh.jp} showFurigana={showFurigana} /></strong> {vh.de}
+              <strong><RubyText text={hintToRuby(vh.jp)} /></strong> {vh.de}
             </span>
           ))}
       </div>
@@ -441,19 +439,19 @@ export function SessionView({
             <span className="badge badge-type">Neu lernen · Erklärung</span>
           </div>
           <div>
-            <h1 style={{ marginBottom: 4 }}><RubyText text={grammar.pattern} className="jp-pattern" showFurigana={showFurigana} /></h1>
+            <h1 style={{ marginBottom: 4 }}><RubyText text={grammar.pattern} className="jp-pattern" /></h1>
             <p className="muted" style={{ fontSize: '0.95rem', fontWeight: 600 }}>{grammar.titleDe}</p>
           </div>
-          <p style={{ lineHeight: 1.55 }}><RubyText text={grammar.summaryDe} className="jp-prose" showFurigana={showFurigana} /></p>
+          <p style={{ lineHeight: 1.55 }}><RubyText text={grammar.summaryDe} className="jp-prose" /></p>
           <div style={{ background: 'var(--surface-2)', padding: '10px 12px', borderRadius: 10 }}>
             <div className="eyebrow" style={{ marginBottom: 4 }}>Bildung / Struktur</div>
             <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
-              <RubyText text={grammar.formation} showFurigana={showFurigana} />
+              <RubyText text={grammar.formation} />
             </div>
           </div>
           {grammar.tipDe && (
             <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
-              <strong>Merkhilfe:</strong> <RubyText text={grammar.tipDe} className="jp-prose" showFurigana={showFurigana} />
+              <strong>Merkhilfe:</strong> <RubyText text={grammar.tipDe} className="jp-prose" />
             </div>
           )}
           <div className="stack" style={{ gap: 8 }}>
@@ -473,7 +471,7 @@ export function SessionView({
               >
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '1.08rem', fontWeight: 600 }}>
-                    <RubyText text={ex.jp} showFurigana={showFurigana} />
+                    <RubyText text={ex.jp} />
                   </div>
                   <div className="muted" style={{ fontSize: '0.85rem' }}>{ex.de}</div>
                 </div>
@@ -554,14 +552,14 @@ export function SessionView({
         {/* Exercise Body */}
         {current.type === 'cloze' && (
           <>
-            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" /></h2>
             <div className="sentence-box">
               <div className="jp-large">
-                <RubyText text={current.sentenceBefore} showFurigana={showFurigana} />
+                <RubyText text={current.sentenceBefore} />
                 <span className="blank-slot">{textInput || '＿＿＿'}</span>
-                <RubyText text={current.sentenceAfter} showFurigana={showFurigana} />
+                <RubyText text={current.sentenceAfter} />
               </div>
-              <div className="cue-line"><RubyText text={current.cue} showFurigana={showFurigana} /></div>
+              <div className="cue-line"><RubyText text={current.cue} /></div>
             </div>
             <JapaneseInput
               id={`input-${current.id}`}
@@ -577,7 +575,7 @@ export function SessionView({
 
         {current.type === 'translate' && (
           <>
-            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" /></h2>
             {renderVocabHints(current.vocabHints)}
             <JapaneseInput
               id={`input-${current.id}`}
@@ -597,7 +595,7 @@ export function SessionView({
             <div className="dialogue-bubble">
               <div className="dialogue-speaker">{current.speakerA.name}</div>
               <div className="jp-large">
-                <RubyText text={current.speakerA.jp} showFurigana={showFurigana} />
+                <RubyText text={current.speakerA.jp} />
               </div>
               <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>{current.speakerA.de}</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
@@ -621,7 +619,7 @@ export function SessionView({
 
         {current.type === 'puzzle' && (
           <>
-            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" /></h2>
             <div className="puzzle-zone" aria-label="Zusammengesetzter Satz">
               {selectedTokens.length === 0 ? (
                 <span className="muted" style={{ fontSize: '0.86rem' }}>Tippe die Bausteine in der richtigen Reihenfolge an …</span>
@@ -634,7 +632,7 @@ export function SessionView({
                     disabled={!!feedback}
                     onClick={() => setSelectedTokens((prev) => prev.filter((x) => x !== bankIdx))}
                   >
-                    <RubyText text={puzzleBank[bankIdx]} showFurigana={showFurigana} interactive={false} />
+                    <RubyText text={puzzleBank[bankIdx]} interactive={false} />
                   </button>
                 ))
               )}
@@ -653,7 +651,7 @@ export function SessionView({
                       setSelectedTokens((prev) => [...prev, bankIdx]);
                     }}
                   >
-                    <RubyText text={tok} showFurigana={showFurigana} interactive={false} />
+                    <RubyText text={tok} interactive={false} />
                   </button>
                 );
               })}
@@ -673,7 +671,7 @@ export function SessionView({
 
         {current.type === 'fix' && (
           <>
-            <h2><RubyText text={current.promptDe} className="jp-prose" showFurigana={showFurigana} /></h2>
+            <h2><RubyText text={current.promptDe} className="jp-prose" /></h2>
             <p className="muted">1. Tippe den falschen Teil an · 2. Schreibe die Korrektur</p>
             <div className="fix-segments">
               {current.segments.map((seg, i) => (
@@ -684,7 +682,7 @@ export function SessionView({
                   disabled={!!feedback}
                   onClick={() => setPickedSegment(i)}
                 >
-                  <RubyText text={seg} showFurigana={showFurigana} interactive={false} />
+                  <RubyText text={seg} interactive={false} />
                 </button>
               ))}
             </div>
@@ -714,7 +712,7 @@ export function SessionView({
 
         {showHint && !feedback && (
           <div className="formation-box" style={{ fontFamily: 'var(--font-sans)' }}>
-            <strong>Tipp:</strong> <RubyText text={current.hint} className="jp-prose" showFurigana={showFurigana} />
+            <strong>Tipp:</strong> <RubyText text={current.hint} className="jp-prose" />
           </div>
         )}
 
@@ -732,15 +730,15 @@ export function SessionView({
               {politeness?.asked === 'both' ? (
                 <>
                   <div className="feedback-form-label">Höflich</div>
-                  <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
+                  <RubyText text={feedback.answerDisplay} />
                   <div className="feedback-form-label">Einfach</div>
-                  <RubyText text={plainAnswerDisplay} showFurigana={showFurigana} />
+                  <RubyText text={plainAnswerDisplay} />
                 </>
               ) : (
-                <RubyText text={feedback.answerDisplay} showFurigana={showFurigana} />
+                <RubyText text={feedback.answerDisplay} />
               )}
             </div>
-            <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}><RubyText text={feedback.explanationDe} className="jp-prose" showFurigana={showFurigana} /></p>
+            <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}><RubyText text={feedback.explanationDe} className="jp-prose" /></p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
               <SpeakButton text={feedbackSpeakText} speed="normal" label="Anhören" />
               <SpeakButton text={feedbackSpeakText} speed="slow" label="Langsam" />

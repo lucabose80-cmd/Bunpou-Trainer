@@ -230,10 +230,6 @@ select {
   padding: 0;
 }
 
-.pill-toggle-label {
-  display: none;
-}
-
 .header-sync-label {
   display: none;
   font-size: 0.72rem;
@@ -254,7 +250,6 @@ select {
   .sync-pill.header-sync {
     width: 100px;
   }
-  .pill-toggle-label,
   .header-sync-label {
     display: inline;
   }
@@ -1444,6 +1439,13 @@ button.exam-choice {
 .exam-part-list {
   display: grid;
   gap: 8px;
+}
+
+/* Words are printed with spaces; lines break only there. */
+.exam-spaced .jp-text:not(.jp-prose) {
+  word-spacing: 0.25em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .exam-part {

@@ -144,7 +144,6 @@ export function App() {
   const dismissedApkSessionRef = useRef<string | null>(null);
   const lastResumeCheckRef = useRef<number>(0);
   const [knownKanjiCache, setKnownKanjiCache] = useState<KnownKanjiCache>(() => loadCachedKnownKanji());
-  const [forceRevealAll, setForceRevealAll] = useState(false);
 
   const knownKanjiSet = useMemo(() => new Set(knownKanjiCache.kanji), [knownKanjiCache.kanji]);
 
@@ -449,16 +448,13 @@ export function App() {
   const kanjiCtx = useMemo(
     () => ({
       knownKanjiSet,
-      unknownKanjiMode: state.settings.unknownKanjiMode,
-      forceRevealAll,
+      unknownKanjiMode: 'hiragana' as const,
       vocabKnowledge: state.vocabKnowledge,
       onVocabLookup: handleVocabLookup,
       onToggleVocabKnown: handleToggleVocabKnown,
     }),
     [
       knownKanjiSet,
-      state.settings.unknownKanjiMode,
-      forceRevealAll,
       state.vocabKnowledge,
       handleVocabLookup,
       handleToggleVocabKnown,
@@ -540,17 +536,6 @@ export function App() {
             </button>
             <button
               type="button"
-              className="pill-toggle"
-              aria-pressed={forceRevealAll}
-              onClick={() => setForceRevealAll((v) => !v)}
-              title="Alle Furigana kurz einblenden"
-              aria-label="Alle Furigana einblenden"
-            >
-              <span aria-hidden="true">あ</span>
-              <span className="pill-toggle-label">Furigana</span>
-            </button>
-            <button
-              type="button"
               className="icon-btn"
               onClick={() => setSettingsOpen(true)}
               aria-label="Einstellungen öffnen"
@@ -584,7 +569,6 @@ export function App() {
                     : { ...prev, seenIntroIds: [...prev.seenIntroIds, grammarId] },
                 )
               }
-              showFurigana={state.settings.furiganaEnabled}
               romajiEnabled={state.settings.romajiConverterEnabled}
               vocabHelpMode={state.settings.vocabHelpMode}
               vocabKnowledge={state.vocabKnowledge}
@@ -661,9 +645,6 @@ export function App() {
           ) : tab === 'practice' ? (
             <PracticeHubView
               defaultLevel={state.settings.levelFilter}
-              knownKanji={knownKanjiSet}
-              furiganaEnabled={state.settings.furiganaEnabled}
-              unknownKanjiMode={state.settings.unknownKanjiMode}
               readingProgress={state.readingProgress ?? {}}
               vocabKnowledge={state.vocabKnowledge}
               grammarProgress={state.progress}
@@ -706,11 +687,10 @@ export function App() {
               onVocabLookup={handleVocabLookup}
             />
           ) : tab === 'library' ? (
-            <LibraryView state={state} showFurigana={state.settings.furiganaEnabled} onSelectGrammar={setSelectedGrammar} />
+            <LibraryView state={state} onSelectGrammar={setSelectedGrammar} />
           ) : (
             <VocabView
               vocabKnowledge={state.vocabKnowledge}
-              showFurigana={state.settings.furiganaEnabled}
               ttsSpeed={state.settings.ttsSpeed}
               onToggleKnown={handleToggleVocabKnown}
               synced={!!user}
@@ -761,7 +741,6 @@ export function App() {
 
         <GrammarDetailDialog
           grammar={selectedGrammar}
-          showFurigana={state.settings.furiganaEnabled}
           ttsSpeed={state.settings.ttsSpeed}
           onClose={() => setSelectedGrammar(null)}
           onPracticeTopic={(topicId) =>

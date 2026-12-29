@@ -7,7 +7,6 @@ import { SpeakButton } from './SpeakButton';
 
 interface GrammarDetailDialogProps {
   grammar: GrammarPoint | null;
-  showFurigana: boolean;
   ttsSpeed: TtsSpeed;
   onClose: () => void;
   onPracticeTopic: (grammarId: string) => void;
@@ -15,7 +14,6 @@ interface GrammarDetailDialogProps {
 
 export function GrammarDetailDialog({
   grammar,
-  showFurigana,
   ttsSpeed,
   onClose,
   onPracticeTopic,
@@ -32,18 +30,18 @@ export function GrammarDetailDialog({
   };
 
   return (
-    <ModalDialog open={!!grammar} onClose={handleClose} title={grammar ? <RubyText text={grammar.pattern} className="jp-pattern" showFurigana={showFurigana} interactive={false} /> : ''}>
+    <ModalDialog open={!!grammar} onClose={handleClose} title={grammar ? <RubyText text={grammar.pattern} className="jp-pattern" interactive={false} /> : ''}>
       {grammar && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className={`badge ${grammar.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{grammar.level}</span>
             <strong>{grammar.titleDe}</strong>
           </div>
-          <p className="muted" style={{ color: 'var(--ink)' }}><RubyText text={grammar.summaryDe} className="jp-prose" showFurigana={showFurigana} /></p>
+          <p className="muted" style={{ color: 'var(--ink)' }}><RubyText text={grammar.summaryDe} className="jp-prose" /></p>
           <div>
             <div className="eyebrow" style={{ marginBottom: 6 }}>Bildung</div>
             <div className="formation-box">
-              <RubyText text={grammar.formation} showFurigana={showFurigana} />
+              <RubyText text={grammar.formation} />
             </div>
           </div>
           <div className="stack" style={{ gap: 10 }}>
@@ -56,7 +54,7 @@ export function GrammarDetailDialog({
               >
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '1.08rem' }}>
-                    <RubyText text={ex.jp} showFurigana={showFurigana} />
+                    <RubyText text={ex.jp} />
                   </div>
                   <div className="muted" style={{ fontSize: '0.86rem' }}>{ex.de}</div>
                 </div>
@@ -65,7 +63,7 @@ export function GrammarDetailDialog({
             ))}
           </div>
           <div className="formation-box" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.86rem' }}>
-            <strong>Merke:</strong> <RubyText text={grammar.tipDe} className="jp-prose" showFurigana={showFurigana} />
+            <strong>Merke:</strong> <RubyText text={grammar.tipDe} className="jp-prose" />
           </div>
           <button
             type="button"

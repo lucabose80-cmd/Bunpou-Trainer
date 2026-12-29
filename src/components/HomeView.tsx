@@ -138,9 +138,9 @@ export function HomeView({
         <div className="cat-grid">
           {GRAMMAR_CATEGORIES.map((cat) => (
             <button key={cat.id} type="button" className="cat-card" onClick={() => onStartCategory(cat.id)}>
-              <span className="cat-jp"><RubyText text={cat.labelJp} showFurigana={state.settings.furiganaEnabled} interactive={false} /></span>
+              <span className="cat-jp"><RubyText text={cat.labelJp} interactive={false} /></span>
               <strong>{cat.labelDe}</strong>
-              <span className="muted" style={{ fontSize: '0.78rem' }}><RubyText text={cat.descriptionDe} className="jp-prose" showFurigana={state.settings.furiganaEnabled} interactive={false} /></span>
+              <span className="muted" style={{ fontSize: '0.78rem' }}><RubyText text={cat.descriptionDe} className="jp-prose" interactive={false} /></span>
             </button>
           ))}
         </div>

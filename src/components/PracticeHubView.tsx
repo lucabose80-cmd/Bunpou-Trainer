@@ -3,7 +3,6 @@ import {
   GrammarProgress,
   JlptLevel,
   ReadingPassageProgress,
-  UnknownKanjiMode,
   VocabProgress,
 } from '../types/grammar';
 import { ConjugationDrillView } from './ConjugationDrillView';
@@ -13,9 +12,6 @@ import { ReadingTrainerView } from './ReadingTrainerView';
 
 interface PracticeHubViewProps {
   defaultLevel: 'all' | JlptLevel;
-  knownKanji: Set<string>;
-  furiganaEnabled: boolean;
-  unknownKanjiMode: UnknownKanjiMode;
   readingProgress: Record<string, ReadingPassageProgress>;
   vocabKnowledge: Record<string, VocabProgress>;
   grammarProgress: Record<string, GrammarProgress>;
@@ -29,9 +25,6 @@ interface PracticeHubViewProps {
 
 export function PracticeHubView({
   defaultLevel,
-  knownKanji,
-  furiganaEnabled,
-  unknownKanjiMode,
   readingProgress,
   vocabKnowledge,
   grammarProgress,
@@ -94,7 +87,6 @@ export function PracticeHubView({
       {subTab === 'listening' ? (
         <ListeningTrainerView
           defaultLevel={defaultLevel}
-          showFurigana={furiganaEnabled}
           readingProgress={readingProgress}
           vocabKnowledge={vocabKnowledge}
           grammarProgress={grammarProgress}
@@ -106,9 +98,6 @@ export function PracticeHubView({
       ) : subTab === 'reading' ? (
         <ReadingTrainerView
           defaultLevel={defaultLevel}
-          knownKanji={knownKanji}
-          furiganaEnabled={furiganaEnabled}
-          unknownKanjiMode={unknownKanjiMode}
           readingProgress={readingProgress}
           vocabKnowledge={vocabKnowledge}
           grammarProgress={grammarProgress}
@@ -120,7 +109,6 @@ export function PracticeHubView({
       ) : subTab === 'exam' ? (
         <ExamView
           defaultLevel={defaultLevel}
-          showFurigana={furiganaEnabled}
           readingProgress={readingProgress}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}

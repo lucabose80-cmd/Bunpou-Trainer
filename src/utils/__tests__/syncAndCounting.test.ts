@@ -16,7 +16,7 @@ vi.mock('firebase/firestore', () => ({
 const { buildBunpouCloudPayload, mergeUserStateWithRemote, scheduleCloudStatePush, subscribeCloudState } =
   await import('../cloudSync');
 const { mergeRemoteKnownVocab, scheduleKnownVocabSync, subscribeKnownVocab } = await import('../knownVocabSync');
-const { getGrammarProgress, overrideResultAsCorrect, recordExerciseResult, recordPracticeAnswer } =
+const { getDueCount, getGrammarProgress, getWeakCount, overrideResultAsCorrect, recordExerciseResult, recordPracticeAnswer } =
   await import('../sessionEngine');
 const { createDefaultState, getTodayKey, getYesterdayKey } = await import('../storage');
 
@@ -96,7 +96,29 @@ describe('sync does not wake itself up', () => {
   });
 });
 
+describe('new device', () => {
+  it('writes nothing before the first cloud state arrived', async () => {
+    const onReady = vi.fn();
+    subscribeCloudState('u2', () => undefined, undefined, onReady);
+    scheduleCloudStatePush('u2', createDefaultState());
+    listener!({ ...snapshot(null), exists: () => false, metadata: { hasPendingWrites: false, fromCache: true } });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(onReady).not.toHaveBeenCalled();
+
+    listener!({ ...snapshot(null), exists: () => false });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(setDoc).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('merging', () => {
+  it('continues the streak over two devices on consecutive days', () => {
+    const today = sampleState({ streakDays: 1, lastActiveDate: '2026-03-11' });
+    expect(mergeUserStateWithRemote(today, { streakDays: 7, lastActiveDate: '2026-03-10' }).streakDays).toBe(8);
+  });
+
   it('does not resurrect an expired streak', () => {
     const local = sampleState({ streakDays: 1, lastActiveDate: '2026-03-10' });
     const merged = mergeUserStateWithRemote(local, { streakDays: 40, lastActiveDate: '2026-02-01' });
@@ -116,6 +138,14 @@ describe('merging', () => {
 });
 
 describe('counting', () => {
+  it('counts shaky topics as weak, but not as due', () => {
+    vi.useRealTimers();
+    const s = recordExerciseResult(createDefaultState(), 'n5-te-form', 'n5-te-form-c1', false);
+    expect(getDueCount(s.progress, 'all')).toBe(0);
+    expect(getWeakCount(s.progress, 'all')).toBe(1);
+    expect(getWeakCount(s.progress, 'N4')).toBe(0);
+  });
+
   it('raises the streak for practice answers and only once a day', () => {
     vi.useRealTimers();
     let s: UserState = { ...createDefaultState(), streakDays: 4, lastActiveDate: getYesterdayKey() };

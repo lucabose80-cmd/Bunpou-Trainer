@@ -15,7 +15,8 @@ import {
 import { triggerHaptic } from '../utils/haptics';
 import { generateJapaneseListening } from '../utils/practiceGenerators';
 import { speakJapanese } from '../utils/tts';
-import { extractVocabKeysFromJapaneseText, normalizeVocabKey } from '../utils/vocabKnowledge';
+import { extractReadVocabKeys } from '../utils/vocabHints';
+import { normalizeVocabKey } from '../utils/vocabKnowledge';
 import { JapaneseText, KnownKanjiContext } from './JapaneseText';
 
 interface ListeningTrainerViewProps {
@@ -137,7 +138,7 @@ export function ListeningTrainerView({
     onRecordAnswer(ok);
     onCompleteListening(progressKey, ok);
     if (ok && !revealedBeforeAnswerRef.current) {
-      const unassisted = extractVocabKeysFromJapaneseText(item.transcriptRuby).filter(
+      const unassisted = extractReadVocabKeys(item.transcriptRuby).filter(
         (k) => !lookedUpRef.current.has(k),
       );
       if (unassisted.length > 0) {

@@ -14,7 +14,8 @@ import {
 } from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
 import { generateJapaneseReading } from '../utils/practiceGenerators';
-import { extractVocabKeysFromJapaneseText, normalizeVocabKey } from '../utils/vocabKnowledge';
+import { extractReadVocabKeys } from '../utils/vocabHints';
+import { normalizeVocabKey } from '../utils/vocabKnowledge';
 import { JapaneseText, KnownKanjiContext } from './JapaneseText';
 import { annotateReading } from '../utils/rubyParser';
 import { SpeakButton } from './SpeakButton';
@@ -152,12 +153,7 @@ export function ReadingTrainerView({
       const score = passage.questions.filter((q) => nextAnswers[q.id] === q.answer).length;
       if (score / Math.max(1, passage.questions.length) >= 0.66) {
         const glossaryKeys = new Set(passage.glossary.map((g) => normalizeVocabKey(g.jp)));
-        const candidates = [
-          ...extractVocabKeysFromJapaneseText(passage.textJp),
-          ...Array.from(glossaryKeys),
-        ];
-        const unassisted = Array.from(new Set(candidates)).filter((k) => {
-          if (!k) return false;
+        const unassisted = extractReadVocabKeys(passage.textJp).filter((k) => {
           if (lookedUpRef.current.has(k)) return false;
           if (usedGlossaryRef.current && glossaryKeys.has(k)) return false;
           return true;

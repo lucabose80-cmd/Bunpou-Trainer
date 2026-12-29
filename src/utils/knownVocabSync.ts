@@ -1,6 +1,7 @@
 import { doc, onSnapshot, setDoc, Unsubscribe } from 'firebase/firestore';
 import { db } from '../firebase';
 import { VocabProgress } from '../types/grammar';
+import { knownFromList } from './sharedVocabCount';
 import { isVocabKnown, normalizeVocabKey } from './vocabKnowledge';
 
 export const KNOWN_VOCAB_CACHE_KEY = 'known_vocab_cache';
@@ -50,29 +51,24 @@ export function saveCachedKnownVocab(payload: KnownVocabPayload): void {
 }
 
 /**
- * Adds words from the shared lists that are missing here. The lists have no timestamps, so for a word
- * with an own entry `mergeVocabKnowledge` decides. Returns the same `local` reference without changes.
+ * Adds known words from the shared lists that are missing here. The lists carry no counts, so words still
+ * being learned come from `subscribeOtherAppVocab`; an own entry is always more exact than the list.
+ * Returns the same `local` reference without changes.
  */
 export function mergeRemoteKnownVocab(
   local: Record<string, VocabProgress>,
   remote: KnownVocabPayload,
 ): Record<string, VocabProgress> {
+  const missing = remote.known.map((raw) => normalizeVocabKey(raw)).filter((key) => key && !local[key]);
+  if (missing.length === 0) return local;
   const next = { ...local };
-  let changed = false;
-  const add = (raw: string, known: boolean) => {
-    const key = normalizeVocabKey(raw);
-    if (!key || next[key]) return;
-    changed = true;
-    next[key] = { exposures: known ? 3 : 1, lookups: 0, known, lastSeenAt: null };
-  };
-  remote.known.forEach((key) => add(key, true));
-  remote.learning.forEach((key) => add(key, false));
-  return changed ? next : local;
+  for (const key of missing) next[key] = knownFromList();
+  return next;
 }
 
 /**
  * Follows the vocabulary in the backup of the Kanji-Trainer app. Unlike the plain lists in `shared/knownVocab`
- * it carries timestamps, so forgetting a word there counts here as well.
+ * it carries the counts, so reading or looking up a word there counts here as well.
  */
 export function subscribeOtherAppVocab(
   uid: string,

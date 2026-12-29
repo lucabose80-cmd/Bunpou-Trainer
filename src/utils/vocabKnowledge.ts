@@ -147,3 +147,20 @@ export function partitionVocabHints(
   }
   return { visible, hiddenKnown };
 }
+
+/**
+ * Words an answer proves the learner knows: only from a correct answer, and only
+ * words whose German meaning was not on screen (shown hint chip or lookup).
+ */
+export function getProvenVocab(
+  hints: VocabHint[],
+  vocabKnowledge: Record<string, VocabProgress>,
+  mode: VocabHelpMode,
+  isCorrect: boolean,
+  lookedUp: ReadonlySet<string>,
+): string[] {
+  if (!isCorrect) return [];
+  return partitionVocabHints(hints, vocabKnowledge, mode)
+    .hiddenKnown.map((h) => h.jp)
+    .filter((jp) => !lookedUp.has(jp));
+}

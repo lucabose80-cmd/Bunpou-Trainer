@@ -12,7 +12,7 @@ import { GrammarDetailDialog } from './components/GrammarDetailDialog';
 import { HomeView } from './components/HomeView';
 import { KnownKanjiContext } from './components/JapaneseText';
 import { LibraryView } from './components/LibraryView';
-import { PracticeHubView } from './components/PracticeHubView';
+import { PracticeHubView, PracticeTab } from './components/PracticeHubView';
 import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -111,6 +111,7 @@ type Tab = 'home' | 'practice' | 'library' | 'vocab';
 export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
   const [tab, setTab] = useState<Tab>('home');
+  const [practiceTab, setPracticeTab] = useState<PracticeTab>('listening');
   const [activeSession, setActiveSession] = useState<{ id: number; config: SessionConfig; exercises: Exercise[] } | null>(null);
   const [selectedGrammar, setSelectedGrammar] = useState<GrammarPoint | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -519,6 +520,7 @@ export function App() {
               className={`nav-item ${!activeSession && tab === 'practice' ? 'active' : ''}`}
               onClick={() => {
                 setActiveSession(null);
+                setPracticeTab('listening');
                 setTab('practice');
               }}
             >
@@ -632,6 +634,11 @@ export function App() {
           ) : tab === 'home' ? (
             <HomeView
               state={state}
+              knownKanji={knownKanjiSet}
+              onOpenExam={() => {
+                setPracticeTab('exam');
+                setTab('practice');
+              }}
               onChangeLevel={(lvl) => updateSettings({ levelFilter: lvl })}
               onStartDaily={() =>
                 startSession({
@@ -680,6 +687,7 @@ export function App() {
             />
           ) : tab === 'practice' ? (
             <PracticeHubView
+              initialTab={practiceTab}
               defaultLevel={state.settings.levelFilter}
               knownKanji={knownKanjiSet}
               furiganaEnabled={state.settings.furiganaEnabled}
@@ -755,7 +763,10 @@ export function App() {
             <button
               type="button"
               className={`nav-item ${tab === 'practice' ? 'active' : ''}`}
-              onClick={() => setTab('practice')}
+              onClick={() => {
+                setPracticeTab('listening');
+                setTab('practice');
+              }}
             >
               <BookText size={20} />
               <span>Üben</span>

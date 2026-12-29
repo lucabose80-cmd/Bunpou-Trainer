@@ -11,7 +11,10 @@ import { ExamView } from './ExamView';
 import { ListeningTrainerView } from './ListeningTrainerView';
 import { ReadingTrainerView } from './ReadingTrainerView';
 
+export type PracticeTab = 'listening' | 'reading' | 'conjugation' | 'exam';
+
 interface PracticeHubViewProps {
+  initialTab: PracticeTab;
   defaultLevel: 'all' | JlptLevel;
   knownKanji: Set<string>;
   furiganaEnabled: boolean;
@@ -28,6 +31,7 @@ interface PracticeHubViewProps {
 }
 
 export function PracticeHubView({
+  initialTab,
   defaultLevel,
   knownKanji,
   furiganaEnabled,
@@ -42,7 +46,7 @@ export function PracticeHubView({
   onVocabUnassisted,
   onVocabLookup,
 }: PracticeHubViewProps) {
-  const [subTab, setSubTab] = useState<'listening' | 'reading' | 'conjugation' | 'exam'>('listening');
+  const [subTab, setSubTab] = useState<PracticeTab>(initialTab);
 
   return (
     <div className="stack">
@@ -122,6 +126,9 @@ export function PracticeHubView({
           defaultLevel={defaultLevel}
           showFurigana={furiganaEnabled}
           readingProgress={readingProgress}
+          knownKanji={knownKanji}
+          vocabKnowledge={vocabKnowledge}
+          grammarProgress={grammarProgress}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}
           onComplete={onCompletePassage}

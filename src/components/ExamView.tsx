@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Play } from 'lucide-react';
 import { EXAM_PARTS, EXAM_SECTIONS, ExamPart, ExamSection } from '../data/exam';
-import { JlptLevel, ReadingPassageProgress } from '../types/grammar';
+import { GrammarProgress, JlptLevel, ReadingPassageProgress, VocabProgress } from '../types/grammar';
 import {
   buildPractice,
   examItems,
@@ -15,14 +15,19 @@ import {
   scoreExam,
   storeExam,
 } from '../utils/examEngine';
+import { examReadiness, examSectionKey as sectionKey } from '../utils/examReadiness';
 import { triggerHaptic } from '../utils/haptics';
 import { ExamQuestionCard } from './ExamQuestionCard';
+import { ExamReadinessCard } from './ExamReadinessCard';
 import { JapaneseText } from './JapaneseText';
 
 interface ExamViewProps {
   defaultLevel: 'all' | JlptLevel;
   showFurigana: boolean;
   readingProgress: Record<string, ReadingPassageProgress>;
+  knownKanji: Set<string>;
+  vocabKnowledge: Record<string, VocabProgress>;
+  grammarProgress: Record<string, GrammarProgress>;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onComplete: (key: string, score: number, total: number) => void;
@@ -38,7 +43,6 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const sectionInfo = (id: ExamSection) => EXAM_SECTIONS.find((s) => s.id === id)!;
 const sectionSize = (level: JlptLevel, id: ExamSection) =>
   EXAM_PARTS.filter((p) => p.section === id).reduce((sum, p) => sum + p.count[level], 0);
-const sectionKey = (level: JlptLevel, id: ExamSection) => `exam:${level}:section:${id}`;
 const isWholeExam = (exam: SavedExam) => exam.sections.length === EXAM_SECTIONS.length;
 const examTitle = (exam: SavedExam) =>
   isWholeExam(exam) ? `${exam.level}-Prüfung` : `${exam.level}-Teil „${sectionInfo(exam.sections[0]).labelDe}“`;
@@ -52,12 +56,20 @@ export function ExamView({
   defaultLevel,
   showFurigana,
   readingProgress,
+  knownKanji,
+  vocabKnowledge,
+  grammarProgress,
   hapticsEnabled,
   onRecordAnswer,
   onComplete,
 }: ExamViewProps) {
   const [level, setLevel] = useState<JlptLevel>(defaultLevel === 'N4' ? 'N4' : 'N5');
   const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+
+  const readiness = useMemo(
+    () => examReadiness(level, { knownKanji, vocabKnowledge, grammarProgress, readingProgress }),
+    [level, knownKanji, vocabKnowledge, grammarProgress, readingProgress],
+  );
 
   // Result and menu start at the top, even if the last button was far down.
   useEffect(() => {
@@ -102,9 +114,7 @@ export function ExamView({
           }
           const score = scoreExam(exam.level, built, exam.answers);
           if (isWholeExam(exam)) onComplete(`exam:${exam.level}`, score.totalPoints, 180);
-          else {
-            for (const id of exam.sections) onComplete(sectionKey(exam.level, id), score.sections[id].correct, score.sections[id].total);
-          }
+          for (const id of exam.sections) onComplete(sectionKey(exam.level, id), score.sections[id].correct, score.sections[id].total);
           setScreen({ name: 'result', exam });
         }}
       />
@@ -151,6 +161,8 @@ export function ExamView({
           ))}
         </div>
       </div>
+
+      <ExamReadinessCard level={level} readiness={readiness} hasKanjiData={knownKanji.size > 0} />
 
       <article className="card stack" style={{ gap: 12 }}>
         <div>

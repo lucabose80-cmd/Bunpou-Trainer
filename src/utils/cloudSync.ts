@@ -7,6 +7,7 @@ import {
   ReadingPassageProgress,
   UserState,
 } from '../types/grammar';
+import { grammarAppShares } from './examReadiness';
 import { mergeVocabKnowledge } from './vocabKnowledge';
 
 export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
@@ -68,6 +69,8 @@ export function buildBunpouCloudPayload(state: UserState) {
     totalCorrect: state.totalCorrect ?? 0,
     passedChecks: state.passedChecks ?? [],
     readingProgress: state.readingProgress ?? {},
+    /** Derived, never merged back; shown in the Kanji-Trainer. */
+    examReadiness: grammarAppShares(state.progress ?? {}, state.readingProgress ?? {}),
     settings: state.settings,
     updatedAt: state.updatedAt ?? new Date().toISOString(),
   };

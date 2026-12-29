@@ -49,41 +49,43 @@ export function saveCachedKnownVocab(payload: KnownVocabPayload): void {
   }
 }
 
-/** Returns the same `local` reference when the remote lists add nothing new. */
+/**
+ * Adds words from the shared lists that are missing here. The lists have no timestamps, so for a word
+ * with an own entry `mergeVocabKnowledge` decides. Returns the same `local` reference without changes.
+ */
 export function mergeRemoteKnownVocab(
   local: Record<string, VocabProgress>,
   remote: KnownVocabPayload,
 ): Record<string, VocabProgress> {
   const next = { ...local };
   let changed = false;
-  const now = remote.updatedAt || new Date().toISOString();
-
-  for (const raw of remote.known) {
+  const add = (raw: string, known: boolean) => {
     const key = normalizeVocabKey(raw);
-    if (!key || isVocabKnown(next, key)) continue;
-    const prev = next[key];
+    if (!key || next[key]) return;
     changed = true;
-    next[key] = {
-      exposures: Math.max(prev?.exposures ?? 0, 3),
-      lookups: 0,
-      known: true,
-      lastSeenAt: prev?.lastSeenAt ?? now,
-    };
-  }
-
-  for (const raw of remote.learning) {
-    const key = normalizeVocabKey(raw);
-    if (!key || next[key]) continue;
-    changed = true;
-    next[key] = {
-      exposures: 1,
-      lookups: 0,
-      known: false,
-      lastSeenAt: now,
-    };
-  }
-
+    next[key] = { exposures: known ? 3 : 1, lookups: 0, known, lastSeenAt: null };
+  };
+  remote.known.forEach((key) => add(key, true));
+  remote.learning.forEach((key) => add(key, false));
   return changed ? next : local;
+}
+
+/**
+ * Follows the vocabulary in the backup of the Kanji-Trainer app. Unlike the plain lists in `shared/knownVocab`
+ * it carries timestamps, so forgetting a word there counts here as well.
+ */
+export function subscribeOtherAppVocab(
+  uid: string,
+  onChange: (vocab: Record<string, VocabProgress>) => void,
+): Unsubscribe {
+  return onSnapshot(
+    doc(db, 'users', uid, 'apps', 'kanji-trainer'),
+    (snap) => {
+      const vocab: unknown = snap.exists() ? snap.data().vocabKnowledge : null;
+      if (vocab && typeof vocab === 'object') onChange(vocab as Record<string, VocabProgress>);
+    },
+    (err) => console.warn('Vocab listener paused/offline:', err),
+  );
 }
 
 export function subscribeKnownVocab(

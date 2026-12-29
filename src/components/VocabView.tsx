@@ -1,6 +1,6 @@
 import { CheckCircle2, HelpCircle, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { VOCAB_DICTIONARY } from '../data/vocabBank';
+import { FULL_VOCAB_LIST, VocabLevel } from '../data/vocabBank';
 import { VocabProgress, TtsSpeed } from '../types/grammar';
 import { triggerHaptic } from '../utils/haptics';
 import { getVocabProgress, isVocabKnown } from '../utils/vocabKnowledge';
@@ -38,6 +38,8 @@ interface VocabQuizQuestion {
   choices: string[];
 }
 
+const levelLabel = (level: string) => (level === 'Extra' ? 'Zusatz' : level);
+
 /** Single meanings without remarks: „Essen (höflich)“ and „Reis / Essen“ share „essen“. */
 function getGlossParts(de: string): string[] {
   return de
@@ -48,7 +50,7 @@ function getGlossParts(de: string): string[] {
     .filter(Boolean);
 }
 
-function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | 'N5' | 'N4', seed: number): VocabQuizQuestion[] {
+function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | VocabLevel, seed: number): VocabQuizQuestion[] {
   const pool = rows.filter((r) => r.level !== 'SYNC' && (levelFilter === 'all' || r.level === levelFilter));
   if (pool.length < 4) return [];
   const rank = (s: VocabRow['status']) => (s === 'learning' ? 0 : s === 'new' ? 1 : 2);
@@ -89,7 +91,7 @@ export function VocabView({
   onRecordAnswer,
 }: VocabViewProps) {
   const [filter, setFilter] = useState<StatusFilter>('all');
-  const [levelFilter, setLevelFilter] = useState<'all' | 'N5' | 'N4'>('all');
+  const [levelFilter, setLevelFilter] = useState<'all' | VocabLevel>('all');
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(60);
   const [kanaOpen, setKanaOpen] = useState(false);
@@ -103,7 +105,7 @@ export function VocabView({
   const rows = useMemo<VocabRow[]>(() => {
     const byKey = new Map<string, VocabRow>();
 
-    for (const item of VOCAB_DICTIONARY) {
+    for (const item of FULL_VOCAB_LIST) {
       const progress = getVocabProgress(vocabKnowledge, item.jp);
       const known = isVocabKnown(vocabKnowledge, item.jp);
       const status = known
@@ -321,14 +323,14 @@ export function VocabView({
           aria-label="Vokabeln durchsuchen"
         />
         <div className="segmented" role="group" aria-label="Level filtern">
-          {(['all', 'N5', 'N4'] as const).map((lvl) => (
+          {(['all', 'N5', 'N4', 'Extra'] as const).map((lvl) => (
             <button
               key={lvl}
               type="button"
               className={levelFilter === lvl ? 'active' : ''}
               onClick={() => { setLevelFilter(lvl); setVisibleCount(60); }}
             >
-              {lvl === 'all' ? 'Alle' : lvl}
+              {lvl === 'all' ? 'Alle' : levelLabel(lvl)}
             </button>
           ))}
         </div>
@@ -360,7 +362,7 @@ export function VocabView({
           <div key={row.key} className="grammar-row" style={{ cursor: 'default' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span className={`badge ${row.level === 'N4' ? 'badge-n4' : 'badge-n5'}`}>{row.level}</span>
+                <span className={`badge ${row.level === 'N4' ? 'badge-n4' : row.level === 'Extra' ? 'badge-type' : 'badge-n5'}`}>{levelLabel(row.level)}</span>
                 <span className="grammar-pattern">
                   <RubyText text={row.ruby} interactive={false} />
                 </span>

@@ -6,8 +6,8 @@ import {
   JlptLevel,
   ReadingPassageProgress,
   UserState,
-  VocabProgress,
 } from '../types/grammar';
+import { mergeVocabKnowledge } from './vocabKnowledge';
 
 export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
 
@@ -108,29 +108,10 @@ export function mergeUserStateWithRemote(
     }
   }
 
-  const mergedVocab: Record<string, VocabProgress> = { ...local.vocabKnowledge };
-  if (remote.vocabKnowledge && typeof remote.vocabKnowledge === 'object') {
-    for (const [id, r] of Object.entries(remote.vocabKnowledge)) {
-      const l = mergedVocab[id];
-      if (!l) {
-        mergedVocab[id] = r;
-        continue;
-      }
-      const lTime = l.lastSeenAt ?? '';
-      const rTime = r.lastSeenAt ?? '';
-      if (rTime !== lTime) {
-        // The later action wins, so a word marked as unknown again stays unknown.
-        mergedVocab[id] = rTime > lTime ? r : l;
-        continue;
-      }
-      mergedVocab[id] = {
-        exposures: Math.max(l.exposures ?? 0, r.exposures ?? 0),
-        lookups: Math.max(l.lookups ?? 0, r.lookups ?? 0),
-        known: Boolean(l.known || r.known),
-        lastSeenAt: l.lastSeenAt,
-      };
-    }
-  }
+  const mergedVocab =
+    remote.vocabKnowledge && typeof remote.vocabKnowledge === 'object'
+      ? mergeVocabKnowledge(local.vocabKnowledge, remote.vocabKnowledge)
+      : local.vocabKnowledge;
 
   const mergedHistory: Record<string, HistoryDayStats> = { ...(local.history ?? {}) };
   if (remote.history && typeof remote.history === 'object') {

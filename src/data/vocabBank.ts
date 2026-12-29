@@ -2,6 +2,10 @@ import { JlptLevel } from '../types/grammar';
 import { CORE_VOCAB_LIST } from './coreVocab';
 import { CORE_VOCAB_EXTRA } from './coreVocabExtra';
 import { JLPT_VOCAB } from './jlptVocab';
+import { KANJI_CARD_VOCAB, toRuby } from './kanjiCardVocab';
+
+/** „Extra“ marks words above N4, as in the Kanji-Trainer. */
+export type VocabLevel = JlptLevel | 'Extra';
 
 export interface VocabItem {
   id: string;
@@ -120,3 +124,20 @@ export const VOCAB_DICTIONARY: VocabItem[] = (() => {
   }
   return Array.from(byJp.values());
 })();
+
+export interface VocabListItem {
+  jp: string;
+  ruby: string;
+  reading: string;
+  de: string;
+  level: VocabLevel;
+}
+
+/**
+ * Every word counted in the vocabulary view. Must match `SHARED_VOCAB_LIST` in the Kanji-Trainer word
+ * for word, otherwise the apps show different numbers; `vocabList.test.ts` checks this in both apps.
+ */
+export const FULL_VOCAB_LIST: VocabListItem[] = [
+  ...VOCAB_DICTIONARY,
+  ...KANJI_CARD_VOCAB.map(([jp, reading, de, level]) => ({ jp, ruby: toRuby(jp, reading), reading, de, level })),
+];

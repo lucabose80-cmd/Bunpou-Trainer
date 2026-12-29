@@ -14,6 +14,8 @@ export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
 
 let cloudTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPayload: { uid: string; state: UserState } | null = null;
+/** Nothing is written before the first cloud state arrived: an empty new device would overwrite it. */
+let readyUid: string | null = null;
 /** Content last seen on the server; pushing it again would only echo back through the listener. */
 let lastRemoteContent: { uid: string; key: string } | null = null;
 
@@ -83,9 +85,13 @@ function mergeStreak(
   const r = { streakDays: remote.streakDays ?? 0, lastActiveDate: remote.lastActiveDate ?? null };
   const lDate = l.lastActiveDate ?? '';
   const rDate = r.lastActiveDate ?? '';
-  if (rDate > lDate) return r;
-  if (rDate < lDate) return l;
-  return { ...l, streakDays: Math.max(l.streakDays, r.streakDays) };
+  if (rDate === lDate) return { ...l, streakDays: Math.max(l.streakDays, r.streakDays) };
+  const [older, newer] = rDate > lDate ? [l, r] : [r, l];
+  // Practised yesterday on one device and today on the other: the streak goes on.
+  const isNextDay = Date.parse(newer.lastActiveDate ?? '') - Date.parse(older.lastActiveDate ?? '') === 86_400_000;
+  return isNextDay
+    ? { ...newer, streakDays: Math.max(newer.streakDays, older.streakDays + 1) }
+    : newer;
 }
 
 /** Returns the same `local` reference when the remote state adds nothing new. */
@@ -214,16 +220,27 @@ export function subscribeCloudState(
   uid: string,
   onRemote: (remote: Partial<UserState>) => void,
   onStatus?: (status: CloudSyncStatus) => void,
+  onReady?: () => void,
 ): Unsubscribe {
+  readyUid = null;
   const ref = doc(db, 'users', uid, 'apps', 'bunpou-trainer');
   return onSnapshot(
     ref,
     (snap) => {
+      if (!snap.exists() && snap.metadata.fromCache) {
+        onStatus?.('offline');
+        return;
+      }
       if (!snap.metadata.hasPendingWrites) onStatus?.('synced');
       if (snap.exists()) {
         const remote = snap.data() as Partial<UserState>;
         lastRemoteContent = { uid, key: cloudContentKey(remote) };
         onRemote(remote);
+      }
+      if (readyUid !== uid) {
+        readyUid = uid;
+        onReady?.();
+        if (pendingPayload?.uid === uid) scheduleCloudStatePush(uid, pendingPayload.state, onStatus);
       }
     },
     (err) => {
@@ -274,6 +291,7 @@ export function scheduleCloudStatePush(
   }
   pendingPayload = { uid, state };
   onStatus?.('syncing');
+  if (readyUid !== uid) return;
   cloudTimer = setTimeout(() => {
     const job = pendingPayload;
     pendingPayload = null;
@@ -289,7 +307,7 @@ export function flushCloudStatePush(
   state: UserState,
   onStatus?: (status: CloudSyncStatus) => void,
 ): void {
-  if (!uid) return;
+  if (!uid || readyUid !== uid) return;
   if (cloudTimer) {
     clearTimeout(cloudTimer);
     cloudTimer = null;

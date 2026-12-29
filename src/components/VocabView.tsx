@@ -22,7 +22,7 @@ interface VocabViewProps {
   onRecordAnswer?: (correct: boolean) => void;
 }
 
-interface VocabRow {
+export interface VocabRow {
   key: string;
   ruby: string;
   de: string;
@@ -50,7 +50,7 @@ function getGlossParts(de: string): string[] {
     .filter(Boolean);
 }
 
-function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | VocabLevel, seed: number): VocabQuizQuestion[] {
+export function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | VocabLevel, seed: number): VocabQuizQuestion[] {
   const pool = rows.filter((r) => r.level !== 'SYNC' && (levelFilter === 'all' || r.level === levelFilter));
   if (pool.length < 4) return [];
   const rank = (s: VocabRow['status']) => (s === 'learning' ? 0 : s === 'new' ? 1 : 2);

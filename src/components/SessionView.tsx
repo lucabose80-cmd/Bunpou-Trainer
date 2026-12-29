@@ -10,6 +10,7 @@ import {
   VocabProgress,
 } from '../types/grammar';
 import { evaluateExerciseAnswer, getPoliteness } from '../utils/politeness';
+import { DailyExtra } from '../utils/dailyExtras';
 import { getGrammarProgress } from '../utils/sessionEngine';
 import { hintToRuby, stripRuby } from '../utils/rubyParser';
 import { acceptedPuzzleSentences } from '../utils/puzzleOrder';
@@ -17,6 +18,7 @@ import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
 import { getProvenVocab, partitionVocabHints } from '../utils/vocabKnowledge';
 import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { DailyExtraCard } from './DailyExtraCard';
 import { JapaneseInput } from './JapaneseInput';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
@@ -49,6 +51,10 @@ function getExerciseAppearSpeakText(ex: Exercise): string | null {
 
 interface SessionViewProps {
   exercises: Exercise[];
+  /** Practice tasks after the grammar cards, only in the daily session. */
+  extras: DailyExtra[];
+  onPracticeAnswer: (correct: boolean) => void;
+  onCompletePractice: (key: string, score: number, total: number) => void;
   progressMap: Record<string, GrammarProgress>;
   seenIntroIds: string[];
   onMarkIntroSeen: (grammarId: string) => void;
@@ -92,6 +98,9 @@ function deterministicShuffle(items: string[], seedStr: string): string[] {
 
 export function SessionView({
   exercises,
+  extras,
+  onPracticeAnswer,
+  onCompletePractice,
   progressMap,
   seenIntroIds,
   onMarkIntroSeen,
@@ -128,7 +137,9 @@ export function SessionView({
 
   const current = queue[index];
   const grammar = current ? getGrammarById(current.grammarId) : undefined;
-  const isFinished = index >= queue.length;
+  const total = queue.length + extras.length;
+  const extra = index >= queue.length ? extras[index - queue.length] : undefined;
+  const isFinished = index >= total;
   const gpProgress = grammar ? progressMap[grammar.id] : undefined;
   const needsLessonIntro =
     !levelCheckLevel &&
@@ -204,6 +215,41 @@ export function SessionView({
     stopSpeaking();
     onRestart();
   };
+
+  if (extra) {
+    return (
+      <div className="stack">
+        <div className="session-top">
+          <button type="button" className="icon-btn" onClick={handleExit} aria-label="Session beenden">
+            <ArrowLeft size={18} />
+          </button>
+          <div className="progress-track" style={{ flex: 1 }}>
+            <div className="progress-fill" style={{ width: `${Math.round((index / total) * 100)}%` }} />
+          </div>
+          <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
+            {index + 1} / {total}
+          </span>
+        </div>
+        <DailyExtraCard
+          key={extra.id}
+          extra={extra}
+          nextLabel={index + 1 >= total ? 'Ergebnis ansehen' : 'Weiter'}
+          onAnswer={(ok) => {
+            setSessionAnswered((c) => c + 1);
+            if (ok) setSessionCorrect((c) => c + 1);
+            onPracticeAnswer(ok);
+          }}
+          onVocabLookup={onVocabLookup}
+          onVocabUnassisted={onVocabUnassisted}
+          onComplete={onCompletePractice}
+          onNext={() => {
+            setIndex((i) => i + 1);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </div>
+    );
+  }
 
   if (!current && !isFinished) {
     return (
@@ -376,7 +422,7 @@ export function SessionView({
     });
   };
 
-  const progressPct = Math.round(((index + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100);
+  const progressPct = Math.round(((index + (feedback ? 1 : 0)) / Math.max(1, total)) * 100);
   const feedbackSpeakText = getFeedbackSpeakText(current);
   const plainAnswerDisplay = !politeness
     ? ''
@@ -427,7 +473,7 @@ export function SessionView({
             <div className="progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
           <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
-            {index + 1} / {queue.length}
+            {index + 1} / {total}
           </span>
         </div>
 
@@ -510,7 +556,7 @@ export function SessionView({
           <div className="progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
         <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
-          {index + 1} / {queue.length}
+          {index + 1} / {total}
         </span>
       </div>
 

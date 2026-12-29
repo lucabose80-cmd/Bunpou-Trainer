@@ -140,6 +140,19 @@ export function buildSession(
       (ex) => !usedExerciseIds.has(ex.id) && !completedSet.has(ex.id),
     );
 
+    // Fix and dialogue tasks only exist hand-written. Without repeats they would vanish for good once solved.
+    if (config.mode === 'daily' && mastery >= 2 && Math.random() < 0.34) {
+      const repeatable = (exercisesByGrammar.get(grammarId) ?? []).filter(
+        (ex) =>
+          (ex.type === 'fix' || ex.type === 'dialogue') &&
+          ex.type !== avoidType &&
+          completedSet.has(ex.id) &&
+          !usedExerciseIds.has(ex.id) &&
+          !recentSet.has(ex.id),
+      );
+      if (repeatable.length > 0) return shuffle(repeatable)[0];
+    }
+
     const shouldGenerate = !isFresh && (uncompletedStatic.length === 0 || preferGenerated);
     // 100% generator takeover once all curated static cards for this grammar point are completed
     if (shouldGenerate) {

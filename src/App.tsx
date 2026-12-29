@@ -70,6 +70,7 @@ import {
   notifyNativeAppResumed,
   OtaCheckResult,
 } from './utils/nativeUpdater';
+import { buildDailyExtras, DailyExtra } from './utils/dailyExtras';
 import {
   buildSession,
   overrideResultAsCorrect,
@@ -112,7 +113,7 @@ export function App() {
   const [state, setState] = useState<UserState>(() => loadUserState());
   const [tab, setTab] = useState<Tab>('home');
   const [practiceTab, setPracticeTab] = useState<PracticeTab>('listening');
-  const [activeSession, setActiveSession] = useState<{ id: number; config: SessionConfig; exercises: Exercise[] } | null>(null);
+  const [activeSession, setActiveSession] = useState<{ id: number; config: SessionConfig; exercises: Exercise[]; extras: DailyExtra[] } | null>(null);
   const [selectedGrammar, setSelectedGrammar] = useState<GrammarPoint | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [otaUpdate, setOtaUpdate] = useState<OtaCheckResult | null>(null);
@@ -371,9 +372,24 @@ export function App() {
         state.recentExerciseIds,
         state.completedStaticIds,
       );
-      setActiveSession({ id: Date.now(), config, exercises });
+      const extras =
+        config.mode === 'daily' && !config.checkLevel
+          ? buildDailyExtras({
+              levelFilter: config.levelFilter,
+              grammarProgress: state.progress,
+              vocabKnowledge: state.vocabKnowledge,
+              readingProgress: state.readingProgress ?? {},
+            })
+          : [];
+      setActiveSession({ id: Date.now(), config, exercises, extras });
     },
-    [state.progress, state.recentExerciseIds, state.completedStaticIds],
+    [
+      state.progress,
+      state.recentExerciseIds,
+      state.completedStaticIds,
+      state.vocabKnowledge,
+      state.readingProgress,
+    ],
   );
 
   const handleExerciseResult = useCallback(
@@ -459,6 +475,24 @@ export function App() {
 
   const handlePracticeAnswer = useCallback((ok: boolean) => {
     setState((prev) => recordPracticeAnswer(prev, ok));
+  }, []);
+
+  const handleCompletePractice = useCallback((key: string, score: number, total: number) => {
+    // Generated texts have a one-time id; storing each would grow the synced state forever.
+    if (/^(listen:)?gen-/.test(key)) return;
+    setState((prev) => {
+      const existing = prev.readingProgress?.[key];
+      const bestScore = Math.max(existing?.bestScore ?? 0, score);
+      const passed = Boolean(existing?.passed || score / Math.max(1, total) >= 0.66);
+      return {
+        ...prev,
+        readingProgress: {
+          ...(prev.readingProgress ?? {}),
+          [key]: { bestScore, total, passed, completedAt: new Date().toISOString() },
+        },
+        updatedAt: new Date().toISOString(),
+      };
+    });
   }, []);
 
   const knownVocabCount = useMemo(
@@ -582,6 +616,12 @@ export function App() {
             <SessionView
               key={activeSession.id}
               exercises={activeSession.exercises}
+              extras={activeSession.extras}
+              onPracticeAnswer={(ok) => {
+                triggerHaptic(ok ? 'success' : 'error', state.settings.hapticsEnabled);
+                handlePracticeAnswer(ok);
+              }}
+              onCompletePractice={handleCompletePractice}
               progressMap={state.progress}
               seenIntroIds={state.seenIntroIds}
               onMarkIntroSeen={(grammarId) =>
@@ -679,39 +719,8 @@ export function App() {
               grammarProgress={state.progress}
               hapticsEnabled={state.settings.hapticsEnabled}
               onRecordAnswer={handlePracticeAnswer}
-              onCompletePassage={(passageId, score, total) => {
-                // Generated texts have a one-time id; storing each would grow the synced state forever.
-                if (passageId.startsWith('gen-')) return;
-                setState((prev) => {
-                  const existing = prev.readingProgress?.[passageId];
-                  const bestScore = Math.max(existing?.bestScore ?? 0, score);
-                  const passed = Boolean(existing?.passed || score / Math.max(1, total) >= 0.66);
-                  return {
-                    ...prev,
-                    readingProgress: {
-                      ...(prev.readingProgress ?? {}),
-                      [passageId]: { bestScore, total, passed, completedAt: new Date().toISOString() },
-                    },
-                    updatedAt: new Date().toISOString(),
-                  };
-                });
-              }}
-              onCompleteListening={(key, ok) => {
-                if (key.startsWith('listen:gen-')) return;
-                setState((prev) => {
-                  const existing = prev.readingProgress?.[key];
-                  const bestScore = Math.max(existing?.bestScore ?? 0, ok ? 1 : 0);
-                  const passed = Boolean(existing?.passed || ok);
-                  return {
-                    ...prev,
-                    readingProgress: {
-                      ...(prev.readingProgress ?? {}),
-                      [key]: { bestScore, total: 1, passed, completedAt: new Date().toISOString() },
-                    },
-                    updatedAt: new Date().toISOString(),
-                  };
-                });
-              }}
+              onCompletePassage={handleCompletePractice}
+              onCompleteListening={(key, ok) => handleCompletePractice(key, ok ? 1 : 0, 1)}
               onVocabUnassisted={handleVocabUnassisted}
               onVocabLookup={handleVocabLookup}
             />

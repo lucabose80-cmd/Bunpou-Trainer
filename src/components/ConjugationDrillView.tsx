@@ -26,12 +26,14 @@ interface ConjugationDrillViewProps {
 interface DrillQuestion {
   baseDict: string;
   baseKana: string;
+  baseRuby: string;
   meaningDe: string;
   kindLabel: string;
+  form: string;
   targetLabel: string;
   answerDict: string;
   answerKana: string;
-  choices: { dict: string; kana: string }[];
+  choices: { dict: string; kana: string; ruby: string }[];
   level: JlptLevel;
 }
 
@@ -75,12 +77,14 @@ export function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQues
     return {
       baseDict: v.dict,
       baseKana: v.kana,
+      baseRuby: v.ruby,
       meaningDe: v.meaningDe,
       kindLabel: v.verbClass === 'ichidan' ? 'ru-Verb' : v.verbClass === 'godan' ? 'u-Verb' : 'unregelmäßig',
+      form: f.form,
       targetLabel: f.labelDe,
       answerDict: correct.dict,
       answerKana: correct.kana,
-      choices: options.map((o) => ({ dict: o.dict, kana: o.kana })),
+      choices: options,
       level: v.level,
     };
   }
@@ -98,12 +102,14 @@ export function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQues
   return {
     baseDict: a.dict,
     baseKana: a.kana,
+    baseRuby: a.ruby,
     meaningDe: a.meaningDe,
     kindLabel: a.adjClass === 'i' ? 'い-Adjektiv' : 'な-Adjektiv',
+    form: f.form,
     targetLabel: f.labelDe,
     answerDict: correct.dict,
     answerKana: correct.kana,
-    choices: options.map((o) => ({ dict: o.dict, kana: o.kana })),
+    choices: options,
     level: a.level,
   };
 }

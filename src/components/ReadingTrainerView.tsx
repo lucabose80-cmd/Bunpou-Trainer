@@ -5,7 +5,6 @@ import {
   GrammarProgress,
   JlptLevel,
   ReadingPassageProgress,
-  UnknownKanjiMode,
   VocabProgress,
 } from '../types/grammar';
 import {
@@ -17,13 +16,11 @@ import { triggerHaptic } from '../utils/haptics';
 import { generateJapaneseReading } from '../utils/practiceGenerators';
 import { extractVocabKeysFromJapaneseText, normalizeVocabKey } from '../utils/vocabKnowledge';
 import { JapaneseText, KnownKanjiContext } from './JapaneseText';
+import { annotateReading } from '../utils/rubyParser';
 import { SpeakButton } from './SpeakButton';
 
 interface ReadingTrainerViewProps {
   defaultLevel: 'all' | JlptLevel;
-  knownKanji: Set<string>;
-  furiganaEnabled: boolean;
-  unknownKanjiMode: UnknownKanjiMode;
   readingProgress: Record<string, ReadingPassageProgress>;
   vocabKnowledge: Record<string, VocabProgress>;
   grammarProgress: Record<string, GrammarProgress>;
@@ -43,9 +40,6 @@ function stripFurigana(raw: string): string {
 
 export function ReadingTrainerView({
   defaultLevel,
-  knownKanji: _knownKanji,
-  furiganaEnabled,
-  unknownKanjiMode: _unknownKanjiMode,
   readingProgress,
   vocabKnowledge,
   grammarProgress,
@@ -98,12 +92,13 @@ export function ReadingTrainerView({
   const trackedCtx = useMemo(
     () => ({
       ...parentCtx,
+      unknownKanjiMode: showAllFurigana ? ('all_furigana' as const) : ('furigana' as const),
       onVocabLookup: (key: string) => {
         lookedUpRef.current.add(normalizeVocabKey(key));
         parentCtx.onVocabLookup?.(key);
       },
     }),
-    [parentCtx],
+    [parentCtx, showAllFurigana],
   );
 
   const resetForPassage = (id: string) => {
@@ -191,7 +186,7 @@ export function ReadingTrainerView({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="muted" style={{ fontSize: '0.82rem' }}>
-            Gelernte Kanji erscheinen ohne Furigana.
+            Nur ungelernte Kanji haben Furigana.
           </span>
           <button type="button" className="btn-secondary" style={{ padding: '5px 10px', fontSize: '0.78rem' }} onClick={generateFresh}>
             <Sparkles size={13} /> Neu generieren
@@ -269,7 +264,6 @@ export function ReadingTrainerView({
             <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
               <JapaneseText
                 text={passage.title}
-                showFurigana={furiganaEnabled || showAllFurigana}
               />
             </h2>
             <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.84rem' }}>{passage.summaryDe}</p>
@@ -292,7 +286,6 @@ export function ReadingTrainerView({
             >
               <JapaneseText
                 text={passage.textJp}
-                showFurigana={furiganaEnabled || showAllFurigana}
               />
             </div>
 
@@ -305,7 +298,7 @@ export function ReadingTrainerView({
                 onClick={() => setShowAllFurigana((v) => !v)}
               >
                 {showAllFurigana ? <EyeOff size={15} /> : <Eye size={15} />}
-                <span>{showAllFurigana ? 'Kanji-Sync aktiv' : 'Alle Lesungen zeigen'}</span>
+                <span>{showAllFurigana ? 'Nur ungelernte Lesungen' : 'Alle Lesungen zeigen'}</span>
               </button>
               <button
                 type="button"
@@ -334,7 +327,9 @@ export function ReadingTrainerView({
                       fontSize: '0.82rem',
                     }}
                   >
-                    <strong>{g.jp}</strong> ({g.reading}) = {g.de}
+                    <KnownKanjiContext.Provider value={parentCtx}>
+                      <strong><JapaneseText text={annotateReading(g.jp, g.reading)} interactive={false} /></strong> = {g.de}
+                    </KnownKanjiContext.Provider>
                   </span>
                 ))}
               </div>
@@ -378,7 +373,6 @@ export function ReadingTrainerView({
               >
                   <JapaneseText
                     text={passage.textJp}
-                    showFurigana={furiganaEnabled || showAllFurigana}
                   />
               </div>
             )}
@@ -438,11 +432,9 @@ export function ReadingTrainerView({
                     {picked && (
                       <div className="muted" style={{ fontSize: '0.82rem' }}>
                         {isCorrect ? '✓ Richtig! ' : `✗ Richtig wäre: ${q.answer}. `}
-                        <JapaneseText
-                          text={q.explanationDe}
-                          className="jp-prose"
-                          showFurigana={furiganaEnabled || showAllFurigana}
-                        />
+                        <KnownKanjiContext.Provider value={parentCtx}>
+                          <JapaneseText text={q.explanationDe} className="jp-prose" />
+                        </KnownKanjiContext.Provider>
                       </div>
                     )}
                   </div>

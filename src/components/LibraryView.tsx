@@ -7,11 +7,10 @@ import { RubyText } from './RubyText';
 
 interface LibraryViewProps {
   state: UserState;
-  showFurigana: boolean;
   onSelectGrammar: (gp: GrammarPoint) => void;
 }
 
-export function LibraryView({ state, showFurigana, onSelectGrammar }: LibraryViewProps) {
+export function LibraryView({ state, onSelectGrammar }: LibraryViewProps) {
   const [level, setLevel] = useState<'all' | JlptLevel>('all');
   const [query, setQuery] = useState('');
 
@@ -61,7 +60,7 @@ export function LibraryView({ state, showFurigana, onSelectGrammar }: LibraryVie
           <section key={cat.id} className="stack" style={{ gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <h2>{cat.labelDe}</h2>
-              <span className="cat-jp"><RubyText text={cat.labelJp} showFurigana={showFurigana} interactive={false} /></span>
+              <span className="cat-jp"><RubyText text={cat.labelJp} interactive={false} /></span>
             </div>
             <div className="grammar-list">
               {items.map((gp) => {
@@ -71,7 +70,7 @@ export function LibraryView({ state, showFurigana, onSelectGrammar }: LibraryVie
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span className={`badge ${gp.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{gp.level}</span>
-                        <span className="grammar-pattern"><RubyText text={gp.pattern} className="jp-pattern" showFurigana={showFurigana} interactive={false} /></span>
+                        <span className="grammar-pattern"><RubyText text={gp.pattern} className="jp-pattern" interactive={false} /></span>
                       </div>
                       <span className="muted" style={{ fontSize: '0.84rem' }}>{gp.titleDe}</span>
                     </div>

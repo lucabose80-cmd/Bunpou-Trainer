@@ -10,6 +10,8 @@ import { GrammarProgress, JlptLevel } from '../types/grammar';
 import { getRecommendedJlptLevel } from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
 import { ConjugatedSurface, conjugateAdj, conjugateVerb } from '../utils/japaneseConjugator';
+import { annotateReading } from '../utils/rubyParser';
+import { JapaneseText } from './JapaneseText';
 import { SpeakButton } from './SpeakButton';
 
 interface ConjugationDrillViewProps {
@@ -106,6 +108,8 @@ export function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQues
   };
 }
 
+const word = (dict: string, kana: string) => <JapaneseText text={annotateReading(dict, kana)} interactive={false} />;
+
 export function ConjugationDrillView({
   defaultLevel,
   grammarProgress,
@@ -193,9 +197,9 @@ export function ConjugationDrillView({
             Bilde die <strong>{q.targetLabel}</strong> von:
           </span>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-            <strong style={{ fontSize: '1.65rem' }}>{q.baseDict}</strong>
+            <strong style={{ fontSize: '1.65rem' }}>{word(q.baseDict, q.baseKana)}</strong>
             <span className="muted" style={{ fontSize: '0.95rem' }}>
-              ({q.baseKana} · {q.meaningDe})
+              ({q.meaningDe})
             </span>
           </div>
         </div>
@@ -232,8 +236,7 @@ export function ConjugationDrillView({
                 }}
                 onClick={() => handlePick(c.dict)}
               >
-                <strong style={{ fontSize: '1.05rem' }}>{c.dict}</strong>
-                <span className="muted" style={{ fontSize: '0.78rem' }}>{c.kana}</span>
+                <strong style={{ fontSize: '1.05rem' }}>{word(c.dict, c.kana)}</strong>
               </button>
             );
           })}
@@ -243,7 +246,7 @@ export function ConjugationDrillView({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span style={{ fontWeight: 700, color: isCorrect ? 'var(--matcha, #16a34a)' : 'var(--accent)' }}>
-                {isCorrect ? '✓ Richtig!' : `✗ Richtig: ${q.answerDict} (${q.answerKana})`}
+                {isCorrect ? '✓ Richtig!' : <>✗ Richtig: {word(q.answerDict, q.answerKana)}</>}
               </span>
               <SpeakButton text={q.answerKana} speed="normal" label="Anhören" compact />
             </div>

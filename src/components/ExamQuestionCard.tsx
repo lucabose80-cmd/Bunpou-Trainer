@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Square, Volume2 } from 'lucide-react';
 import { TtsSpeed } from '../types/grammar';
 import { audioScript, examPartInfo, ExamItem } from '../utils/examEngine';
+import { examText, examWordDisplay, hasWordSpaces } from '../utils/examScript';
 import { getTtsBackend, isTtsSupported, speakConversation } from '../utils/tts';
-import { JapaneseText } from './JapaneseText';
+import { JapaneseText, KnownKanjiContext } from './JapaneseText';
 
 interface ExamQuestionCardProps {
   item: ExamItem;
   picked: number | undefined;
   /** Shows the solution, the explanation and the text of recordings. */
   revealed: boolean;
-  showFurigana: boolean;
   onPick?: (index: number) => void;
   /** Exam mode: the recording plays once at normal speed. */
   playOnce?: { played: boolean; onPlayed: () => void };
@@ -19,14 +19,14 @@ interface ExamQuestionCardProps {
 const SPEAKER = { N: '', F: '女：', M: '男：' };
 
 /** `{…}` in a prompt marks the underlined word. */
-function Prompt({ text, showFurigana, interactive }: { text: string; showFurigana: boolean; interactive: boolean }) {
+function Prompt({ text, interactive }: { text: string; interactive: boolean }) {
   return (
     <>
       {text.split(/(\{.+?\})/).map((part, i) => {
         if (!part) return null;
         const marked = part.startsWith('{');
         const content = (
-          <JapaneseText text={marked ? part.slice(1, -1) : part} showFurigana={showFurigana} interactive={interactive} />
+          <JapaneseText text={marked ? part.slice(1, -1) : part} interactive={interactive} />
         );
         return marked ? (
           <span key={i} className="exam-underline">{content}</span>
@@ -103,17 +103,27 @@ function AudioControls({ item, playOnce }: Pick<ExamQuestionCardProps, 'item' | 
   );
 }
 
-export function ExamQuestionCard({ item, picked, revealed, showFurigana, onPick, playOnce }: ExamQuestionCardProps) {
+export function ExamQuestionCard({ item, picked, revealed, onPick, playOnce }: ExamQuestionCardProps) {
   const info = examPartInfo(item.part);
+  const learnedCtx = useContext(KnownKanjiContext);
+  const printedCtx = useMemo(
+    () => ({ ...learnedCtx, printedAs: examWordDisplay(item.level, item.part) }),
+    [learnedCtx, item.level, item.part],
+  );
+  // The solution of a question about kanji has to show the kanji and its reading.
+  const asksKanji = item.part === 'kanjiReading' || item.part === 'orthography';
+  const solutionCtx = asksKanji ? { ...learnedCtx, unknownKanjiMode: 'all_furigana' as const } : learnedCtx;
+  const spaced = (value: string) => examText(value, item.level, item.part);
   // The word popover would give answers away before the solution is shown.
-  const text = (value: string) => <JapaneseText text={value} showFurigana={showFurigana} interactive={revealed} />;
+  const text = (value: string) => <JapaneseText text={spaced(value)} interactive={revealed} />;
   const hideChoices = item.choicesHidden && !revealed;
 
   return (
-    <div className="stack" style={{ gap: 14 }}>
+    <KnownKanjiContext.Provider value={printedCtx}>
+    <div className={`stack ${hasWordSpaces(item.level, item.part) ? 'exam-spaced' : ''}`} style={{ gap: 14 }}>
       <div>
         <div className="exam-task">
-          <JapaneseText text={info.taskJp} showFurigana={showFurigana} interactive={false} />
+          <JapaneseText text={spaced(info.taskJp)} interactive={false} />
         </div>
         <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.8rem' }}>{info.taskDe}</p>
       </div>
@@ -142,7 +152,7 @@ export function ExamQuestionCard({ item, picked, revealed, showFurigana, onPick,
       {/* A quick response is only heard; every other question is also printed. */}
       {(item.part !== 'listenResponse' || revealed) && (
         <div className="exam-prompt">
-          <Prompt text={item.prompt} showFurigana={showFurigana} interactive={revealed} />
+          <Prompt text={spaced(item.prompt)} interactive={revealed} />
         </div>
       )}
 
@@ -179,7 +189,9 @@ export function ExamQuestionCard({ item, picked, revealed, showFurigana, onPick,
       {revealed && (
         <div className={`feedback-box ${picked === item.correct ? 'feedback-correct' : 'feedback-wrong'}`}>
           <strong>{picked === item.correct ? 'Richtig!' : picked === undefined ? 'Nicht beantwortet' : 'Leider falsch'}</strong>
-          <JapaneseText text={item.explanationDe} className="jp-prose" showFurigana={showFurigana} />
+          <KnownKanjiContext.Provider value={solutionCtx}>
+            <JapaneseText text={item.explanationDe} className="jp-prose" />
+          </KnownKanjiContext.Provider>
           {item.audio && item.audio.length > 1 && (
             <div className="exam-transcript">
               {item.audio.map((line, i) => (
@@ -190,5 +202,6 @@ export function ExamQuestionCard({ item, picked, revealed, showFurigana, onPick,
         </div>
       )}
     </div>
+    </KnownKanjiContext.Provider>
   );
 }

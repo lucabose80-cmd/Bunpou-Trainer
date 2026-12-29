@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { User } from 'firebase/auth';
 import { useState } from 'react';
 import { APP_VERSION } from '../data/appMeta';
-import { AppSettings, ColorSchemePreference, UnknownKanjiMode } from '../types/grammar';
+import { AppSettings, ColorSchemePreference } from '../types/grammar';
 import { getSystemPrefersDark } from '../utils/theme';
 import { testJapaneseTts } from '../utils/tts';
 import { ModalDialog } from './ModalDialog';
@@ -154,29 +154,11 @@ export function SettingsDialog({
 
         <div className="setting-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <div>
-            <strong>Unbekannte Kanji</strong>
+            <strong>Kanji-Anzeige</strong>
             <div className="muted" style={{ fontSize: '0.8rem' }}>
-              Gelernte Kanji aus dem Kanji-Trainer erscheinen ohne Furigana (antippen für Lesung).
+              Kanji erscheinen erst, wenn du sie im Kanji-Trainer gelernt hast ({knownKanjiCount} gelernt), sonst steht
+              Hiragana. In Lesetexten haben ungelernte Kanji Furigana.
             </div>
-          </div>
-          <div className="segmented" style={{ width: '100%' }}>
-            {(
-              [
-                { id: 'furigana', label: 'Furigana' },
-                { id: 'hiragana', label: 'Nur Hiragana' },
-                { id: 'all_furigana', label: 'Alle Furigana' },
-              ] as { id: UnknownKanjiMode; label: string }[]
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                style={{ flex: 1 }}
-                className={settings.unknownKanjiMode === opt.id ? 'active' : ''}
-                onClick={() => onUpdateSettings({ unknownKanjiMode: opt.id })}
-              >
-                {opt.label}
-              </button>
-            ))}
           </div>
         </div>
 

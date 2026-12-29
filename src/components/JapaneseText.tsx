@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { UnknownKanjiMode, VocabProgress } from '../types/grammar';
-import { resolveKanjiToken } from '../utils/knownKanjiSync';
+import { resolveKanjiToken, WordDisplay } from '../utils/knownKanjiSync';
 import { parseRuby } from '../utils/rubyParser';
 import { WordMeaning, wordMeaningsBySegment } from '../utils/vocabHints';
 import { isVocabKnown } from '../utils/vocabKnowledge';
@@ -8,7 +8,8 @@ import { isVocabKnown } from '../utils/vocabKnowledge';
 export interface KnownKanjiContextValue {
   knownKanjiSet: Set<string>;
   unknownKanjiMode: UnknownKanjiMode;
-  forceRevealAll: boolean;
+  /** Overrides the rule for learned kanji: exams print words the same way for everyone. */
+  printedAs?: (word: string) => WordDisplay;
   vocabKnowledge?: Record<string, VocabProgress>;
   onVocabLookup?: (key: string) => void;
   onToggleVocabKnown?: (key: string, known: boolean) => void;
@@ -16,13 +17,11 @@ export interface KnownKanjiContextValue {
 
 export const KnownKanjiContext = createContext<KnownKanjiContextValue>({
   knownKanjiSet: new Set<string>(),
-  unknownKanjiMode: 'furigana',
-  forceRevealAll: false,
+  unknownKanjiMode: 'hiragana',
 });
 
 interface JapaneseTextProps {
   text: string;
-  showFurigana?: boolean;
   className?: string;
   interactive?: boolean;
 }
@@ -35,7 +34,7 @@ function InteractiveKanjiToken({
 }: {
   base: string;
   reading: string;
-  displayMode: 'known_kanji' | 'ruby';
+  displayMode: 'known_kanji' | 'ruby' | 'hiragana';
   meaning?: WordMeaning;
 }) {
   const ctx = useContext(KnownKanjiContext);
@@ -55,12 +54,12 @@ function InteractiveKanjiToken({
     <span className="kanji-known-wrap">
       <button
         type="button"
-        className={`kanji-known-btn ${displayMode === 'ruby' ? 'kanji-ruby-btn' : ''}`}
+        className={`kanji-known-btn ${displayMode === 'known_kanji' ? '' : 'kanji-ruby-btn'}`}
         onClick={handleTap}
         onBlur={() => {
           setTimeout(() => setPeekOpen(false), 120);
         }}
-        aria-label={`${base} – Lesung & Bedeutung anzeigen`}
+        aria-label={displayMode === 'hiragana' ? `${reading} – Bedeutung anzeigen` : `${base} – Lesung & Bedeutung anzeigen`}
         aria-expanded={peekOpen}
       >
         {displayMode === 'ruby' ? (
@@ -70,14 +69,16 @@ function InteractiveKanjiToken({
             <rt>{reading}</rt>
             <rp>)</rp>
           </ruby>
+        ) : displayMode === 'hiragana' ? (
+          reading
         ) : (
           base
         )}
       </button>
       {peekOpen && (
         <span className="kanji-peek-popover" role="tooltip" ref={keepInViewport}>
-          <span>{reading}</span>
-          {meaning && <span className="peek-de"> · {meaning.de}</span>}
+          {displayMode !== 'hiragana' && <span>{reading}</span>}
+          {meaning && <span className="peek-de">{displayMode !== 'hiragana' && ' · '}{meaning.de}</span>}
           {ctx.onToggleVocabKnown && (
             <span
               role="button"
@@ -109,24 +110,19 @@ function keepInViewport(el: HTMLElement | null) {
 }
 
 /**
- * Renders Japanese text with inline `漢字[かんじ]` notation using both:
- * - Shared knownKanjiSet (hide Furigana on learned Kanji)
+ * Renders Japanese text with inline `漢字[かんじ]` notation:
+ * - Kanji learned in the Kanji-Trainer appear as they are, other words in hiragana.
+ *   Reading texts set `unknownKanjiMode` in the context to show them with furigana instead.
  * - Interactive Tap-Glossar popover (reading + German meaning + known toggle)
  */
 export function JapaneseText({
   text,
-  showFurigana,
   className,
   interactive = true,
 }: JapaneseTextProps) {
   const ctx = useContext(KnownKanjiContext);
   const segments = parseRuby(text);
   const meanings = interactive ? wordMeaningsBySegment(text) : undefined;
-  const effectiveForceReveal = showFurigana === false ? false : ctx.forceRevealAll;
-  const effectiveMode: UnknownKanjiMode =
-    showFurigana === false && ctx.unknownKanjiMode === 'all_furigana'
-      ? 'furigana'
-      : ctx.unknownKanjiMode;
 
   return (
     <span className={className ? `jp-text ${className}` : 'jp-text'}>
@@ -134,27 +130,18 @@ export function JapaneseText({
         if (seg.type === 'text') {
           return <span key={idx}>{seg.value}</span>;
         }
-        const resolved = resolveKanjiToken(
-          seg.base,
-          seg.rt,
-          ctx.knownKanjiSet,
-          effectiveMode,
-          effectiveForceReveal,
-        );
+        const resolved = ctx.printedAs
+          ? { display: ctx.printedAs(seg.base), base: seg.base, reading: seg.rt }
+          : resolveKanjiToken(seg.base, seg.rt, ctx.knownKanjiSet, ctx.unknownKanjiMode);
         if (resolved.display === 'plain') {
           return <span key={idx}>{resolved.text}</span>;
         }
-        if (resolved.display === 'hiragana') {
+        const meaning = meanings?.get(idx);
+        // Without a meaning a tap on a word in hiragana would show nothing new.
+        if (!interactive || (resolved.display === 'hiragana' && !meaning)) {
+          if (resolved.display === 'hiragana') return <span key={idx}>{resolved.reading}</span>;
+          if (resolved.display === 'known_kanji') return <span key={idx}>{resolved.base}</span>;
           return (
-            <span key={idx} title={resolved.originalKanji} className="kanji-hiragana-fallback">
-              {resolved.text}
-            </span>
-          );
-        }
-        if (!interactive) {
-          return resolved.display === 'known_kanji' ? (
-            <span key={idx}>{resolved.base}</span>
-          ) : (
             <ruby key={idx}>
               {resolved.base}
               <rp>(</rp>
@@ -169,7 +156,7 @@ export function JapaneseText({
             base={resolved.base}
             reading={resolved.reading}
             displayMode={resolved.display}
-            meaning={meanings?.get(idx)}
+            meaning={meaning}
           />
         );
       })}

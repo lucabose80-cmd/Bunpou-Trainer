@@ -3,7 +3,6 @@ import {
   GrammarProgress,
   JlptLevel,
   ReadingPassageProgress,
-  UnknownKanjiMode,
   VocabProgress,
 } from '../types/grammar';
 import { ConjugationDrillView } from './ConjugationDrillView';
@@ -16,10 +15,8 @@ export type PracticeTab = 'listening' | 'reading' | 'conjugation' | 'exam';
 interface PracticeHubViewProps {
   initialTab: PracticeTab;
   defaultLevel: 'all' | JlptLevel;
-  knownKanji: Set<string>;
-  furiganaEnabled: boolean;
-  unknownKanjiMode: UnknownKanjiMode;
   readingProgress: Record<string, ReadingPassageProgress>;
+  knownKanji: Set<string>;
   vocabKnowledge: Record<string, VocabProgress>;
   grammarProgress: Record<string, GrammarProgress>;
   hapticsEnabled: boolean;
@@ -33,10 +30,8 @@ interface PracticeHubViewProps {
 export function PracticeHubView({
   initialTab,
   defaultLevel,
-  knownKanji,
-  furiganaEnabled,
-  unknownKanjiMode,
   readingProgress,
+  knownKanji,
   vocabKnowledge,
   grammarProgress,
   hapticsEnabled,
@@ -98,7 +93,6 @@ export function PracticeHubView({
       {subTab === 'listening' ? (
         <ListeningTrainerView
           defaultLevel={defaultLevel}
-          showFurigana={furiganaEnabled}
           readingProgress={readingProgress}
           vocabKnowledge={vocabKnowledge}
           grammarProgress={grammarProgress}
@@ -110,9 +104,6 @@ export function PracticeHubView({
       ) : subTab === 'reading' ? (
         <ReadingTrainerView
           defaultLevel={defaultLevel}
-          knownKanji={knownKanji}
-          furiganaEnabled={furiganaEnabled}
-          unknownKanjiMode={unknownKanjiMode}
           readingProgress={readingProgress}
           vocabKnowledge={vocabKnowledge}
           grammarProgress={grammarProgress}
@@ -124,7 +115,6 @@ export function PracticeHubView({
       ) : subTab === 'exam' ? (
         <ExamView
           defaultLevel={defaultLevel}
-          showFurigana={furiganaEnabled}
           readingProgress={readingProgress}
           knownKanji={knownKanji}
           vocabKnowledge={vocabKnowledge}

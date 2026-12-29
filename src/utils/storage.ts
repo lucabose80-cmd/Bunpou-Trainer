@@ -87,6 +87,7 @@ export function normalizeRollover(state: UserState): UserState {
     nextStreak = 0;
   }
 
+  if (nextToday === state.todayStats && nextStreak === state.streakDays) return state;
   return {
     ...state,
     todayStats: nextToday,

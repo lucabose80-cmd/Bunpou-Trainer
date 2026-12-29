@@ -379,7 +379,19 @@ export function getDueCount(
   return GRAMMAR_POINTS.filter((gp) => {
     if (levelFilter !== 'all' && gp.level !== levelFilter) return false;
     const p = progressMap[gp.id];
-    if (!p) return false;
-    return isGrammarWeak(p) || isGrammarDue(p, now);
+    return Boolean(p && isGrammarDue(p, now));
+  }).length;
+}
+
+/** Everything the "Schwächen" session starts with: due or still shaky. */
+export function getWeakCount(
+  progressMap: Record<string, GrammarProgress>,
+  levelFilter: 'all' | 'N5' | 'N4',
+): number {
+  const now = Date.now();
+  return GRAMMAR_POINTS.filter((gp) => {
+    if (levelFilter !== 'all' && gp.level !== levelFilter) return false;
+    const p = progressMap[gp.id];
+    return Boolean(p && (isGrammarDue(p, now) || isGrammarWeak(p)));
   }).length;
 }

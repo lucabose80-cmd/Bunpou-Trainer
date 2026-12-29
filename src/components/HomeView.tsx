@@ -1,6 +1,6 @@
 import { GRAMMAR_CATEGORIES, GRAMMAR_POINTS } from '../data';
 import { GrammarCategoryId, JlptLevel, UserState } from '../types/grammar';
-import { getDueCount, isGrammarWeak } from '../utils/sessionEngine';
+import { getDueCount, getWeakCount } from '../utils/sessionEngine';
 import { getTodayKey } from '../utils/storage';
 import { CheckCircle2, Flame, Play, Sparkles, Target, Zap } from 'lucide-react';
 import { RubyText } from './RubyText';
@@ -29,13 +29,9 @@ export function HomeView({
 }: HomeViewProps) {
   const { levelFilter, dailyGoal } = state.settings;
   const dueCount = getDueCount(state.progress, levelFilter);
-  const weakCount = GRAMMAR_POINTS.filter(
-    (gp) =>
-      (levelFilter === 'all' || gp.level === levelFilter) &&
-      state.progress[gp.id] &&
-      isGrammarWeak(state.progress[gp.id]),
-  ).length;
-  const masteredCount = GRAMMAR_POINTS.filter(
+  const weakCount = getWeakCount(state.progress, levelFilter);
+  const levelGrammar = GRAMMAR_POINTS.filter((gp) => levelFilter === 'all' || gp.level === levelFilter);
+  const masteredCount = levelGrammar.filter(
     (gp) => (state.progress[gp.id]?.mastery ?? 0) >= 4,
   ).length;
   const goalPct = Math.min(100, Math.round((state.todayStats.answered / Math.max(1, dailyGoal)) * 100));
@@ -84,14 +80,14 @@ export function HomeView({
           </div>
           <div className="stat-tile">
             <div className="stat-value">
-              {masteredCount}/{GRAMMAR_POINTS.length}
+              {masteredCount}/{levelGrammar.length}
             </div>
-            <div className="stat-label">Gemeistert</div>
+            <div className="stat-label">Gemeistert{levelFilter === 'all' ? '' : ` (${levelFilter})`}</div>
           </div>
         </div>
 
         <div className="progress-track" aria-label={`Tagesziel ${goalPct}% erreicht`}>
-          <div className="progress-fill" style={{ width: `${goalPct}%` }} />
+          <div className={state.todayStats.answered >= dailyGoal ? 'progress-fill done' : 'progress-fill'} style={{ width: `${goalPct}%` }} />
         </div>
 
         <button type="button" className="btn-primary" onClick={onStartDaily}>

@@ -71,11 +71,13 @@ export function subscribeKnownKanji(
   );
 }
 
+export type WordDisplay = 'known_kanji' | 'ruby' | 'hiragana';
+
 export type ResolvedKanjiToken =
   | { display: 'plain'; text: string }
   | { display: 'known_kanji'; base: string; reading: string }
   | { display: 'ruby'; base: string; reading: string }
-  | { display: 'hiragana'; text: string; originalKanji: string };
+  | { display: 'hiragana'; base: string; reading: string };
 
 /**
  * Applies the shared Kanji-Sync display rule to a single `base[reading]` token.
@@ -85,14 +87,13 @@ export function resolveKanjiToken(
   reading: string,
   knownKanjiSet: Set<string>,
   mode: UnknownKanjiMode,
-  forceRevealAll: boolean,
 ): ResolvedKanjiToken {
   const kanjiChars = base.match(KANJI_REGEX);
   if (!kanjiChars || kanjiChars.length === 0) {
     return { display: 'plain', text: base };
   }
 
-  if (forceRevealAll || mode === 'all_furigana') {
+  if (mode === 'all_furigana') {
     return { display: 'ruby', base, reading };
   }
 
@@ -102,7 +103,7 @@ export function resolveKanjiToken(
   }
 
   if (mode === 'hiragana') {
-    return { display: 'hiragana', text: reading, originalKanji: base };
+    return { display: 'hiragana', base, reading };
   }
 
   return { display: 'ruby', base, reading };

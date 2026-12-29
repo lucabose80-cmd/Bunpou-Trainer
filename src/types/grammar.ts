@@ -129,7 +129,8 @@ export interface DailyStats {
 
 export type ColorSchemePreference = 'system' | 'light' | 'dark';
 
-export type UnknownKanjiMode = 'furigana' | 'hiragana' | 'all_furigana';
+/** How a word is shown whose kanji are not all learned in the Kanji-Trainer; `all_furigana` adds readings to learned ones too. */
+export type UnknownKanjiMode = 'hiragana' | 'furigana' | 'all_furigana';
 
 export type VocabHelpMode = 'dynamic' | 'always' | 'off';
 
@@ -155,8 +156,6 @@ export interface ReadingPassageProgress {
 }
 
 export interface AppSettings {
-  furiganaEnabled: boolean;
-  unknownKanjiMode: UnknownKanjiMode;
   vocabHelpMode: VocabHelpMode;
   romajiConverterEnabled: boolean;
   dailyGoal: number;

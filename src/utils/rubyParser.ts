@@ -41,3 +41,25 @@ export function stripRuby(input: string): string {
 export function rubyToKana(input: string): string {
   return input.replace(RUBY_PATTERN, '$2');
 }
+
+const KANJI_RUN = /([\u4e00-\u9faf\u3400-\u4dbf々ヶ〆]+)/;
+
+/**
+ * Puts the reading of a word above its kanji: ("好き", "すき") -> "好[す]き".
+ * Returns the reading alone if it does not fit the word.
+ */
+export function annotateReading(word: string, reading: string): string {
+  if (!KANJI_RUN.test(word)) return word;
+  // Splitting at a group leaves the kanji at the odd positions.
+  const parts = word.split(KANJI_RUN);
+  const kana = parts.map((part, i) => (i % 2 ? '(.+?)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('〜', '〜?')));
+  const match = reading.match(new RegExp(`^${kana.join('')}$`, 'u'));
+  if (!match) return reading;
+  return parts.map((part, i) => (i % 2 ? `${part}[${match[(i + 1) / 2]}]` : part)).join('');
+}
+
+/** Word hints are written as "好き (すき)"; this gives them the notation of all other texts. */
+export function hintToRuby(hint: string): string {
+  const match = hint.match(/^(.+?)\s*[(（](.+?)[)）]$/);
+  return match ? annotateReading(match[1], match[2]) : hint;
+}

@@ -94,7 +94,7 @@ describe('resolveKanjiToken', () => {
   const learned = new Set(['日', '本', '語', '私']);
 
   it('hides furigana when all kanji in token are learned', () => {
-    expect(resolveKanjiToken('日本語', 'にほんご', learned, 'furigana', false)).toEqual({
+    expect(resolveKanjiToken('日本語', 'にほんご', learned, 'furigana')).toEqual({
       display: 'known_kanji',
       base: '日本語',
       reading: 'にほんご',
@@ -102,22 +102,17 @@ describe('resolveKanjiToken', () => {
   });
 
   it('shows furigana or hiragana when at least one kanji is unknown', () => {
-    expect(resolveKanjiToken('勉強', 'べんきょう', learned, 'furigana', false)).toEqual({
+    expect(resolveKanjiToken('勉強', 'べんきょう', learned, 'furigana')).toEqual({
       display: 'ruby',
       base: '勉強',
       reading: 'べんきょう',
     });
-    expect(resolveKanjiToken('勉強', 'べんきょう', learned, 'hiragana', false)).toEqual({
+    expect(resolveKanjiToken('勉強', 'べんきょう', learned, 'hiragana')).toEqual({
       display: 'hiragana',
-      text: 'べんきょう',
-      originalKanji: '勉強',
+      base: '勉強',
+      reading: 'べんきょう',
     });
-    expect(resolveKanjiToken('日本語', 'にほんご', learned, 'all_furigana', false)).toEqual({
-      display: 'ruby',
-      base: '日本語',
-      reading: 'にほんご',
-    });
-    expect(resolveKanjiToken('日本語', 'にほんご', learned, 'furigana', true)).toEqual({
+    expect(resolveKanjiToken('日本語', 'にほんご', learned, 'all_furigana')).toEqual({
       display: 'ruby',
       base: '日本語',
       reading: 'にほんご',

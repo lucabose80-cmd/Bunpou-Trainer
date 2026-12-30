@@ -3,7 +3,7 @@ import { EXERCISES, GRAMMAR_BY_ID, GRAMMAR_POINTS } from '../../data';
 import { evaluateJapaneseAnswer } from '../japaneseEvaluator';
 import { convertRomajiToHiragana, finalizeRomaji } from '../romajiToKana';
 import { parseRuby, rubyToKana, stripRuby } from '../rubyParser';
-import { buildSession, isGrammarDue } from '../sessionEngine';
+import { buildSession, isGrammarDue, recordExerciseResult } from '../sessionEngine';
 
 describe('romajiToKana', () => {
   it('converts Hepburn & Kunrei syllables, digraphs, small tsu, and n', () => {
@@ -232,12 +232,48 @@ describe('Tages-Session: Fälliges zuerst', () => {
     const weak = ids.slice(4, 8);
     const progress = Object.fromEntries([
       ...due.map((id) => [id, entry(yesterday, yesterday)]),
-      ...weak.map((id) => [id, entry(new Date(), new Date(2026, 11, 29, 12), { mastery: 1, wrongCount: 2 })]),
+      ...weak.map((id) => [id, entry(yesterday, new Date(2026, 11, 29, 12), { mastery: 1, wrongCount: 2 })]),
     ]);
     for (let i = 0; i < 20; i += 1) {
       const order = buildSession({ mode: 'daily', levelFilter: 'N5', count: 10 }, progress).map((ex) => ex.grammarId);
       expect(order.slice(0, 4).sort()).toEqual([...due].sort());
       expect(order.slice(4, 8).sort()).toEqual([...weak].sort());
     }
+  });
+
+  it('fragt am längsten Fälliges zuerst ab, egal wie gut es sitzt', () => {
+    const ids = GRAMMAR_POINTS.filter((g) => g.level === 'N5').slice(0, 6).map((g) => g.id);
+    const progress = Object.fromEntries(
+      ids.map((id, i) => [id, entry(new Date(2026, 11, 1), new Date(2026, 11, 20 + i), { mastery: 5 - i })]),
+    );
+    for (let i = 0; i < 20; i += 1) {
+      const order = buildSession({ mode: 'daily', levelFilter: 'N5', count: 4 }, progress).map((ex) => ex.grammarId);
+      expect(order).toEqual(ids.slice(0, 4));
+    }
+  });
+
+  it('macht nach einem Abbruch mit den übrigen Themen weiter', () => {
+    const shaky = GRAMMAR_POINTS.filter((g) => g.level === 'N5').slice(0, 10).map((g) => g.id);
+    let state = createDefaultState();
+    state.progress = Object.fromEntries(
+      shaky.map((id) => [id, entry(new Date(2026, 11, 26), new Date(2026, 11, 30), { mastery: 0, wrongCount: 1 })]),
+    );
+    const config = { mode: 'daily', levelFilter: 'N5', count: 10 } as const;
+    const answered = buildSession(config, state.progress).slice(0, 5);
+    answered.forEach((ex, i) => {
+      state = recordExerciseResult(state, ex.grammarId, ex.id, i % 2 === 0);
+    });
+    expect(state.todayStats.answered).toBe(5);
+    const done = answered.map((ex) => ex.grammarId);
+    const next = buildSession(config, state.progress).map((ex) => ex.grammarId);
+    expect(next.slice(0, 5).sort()).toEqual(shaky.filter((id) => !done.includes(id)).sort());
+    expect(next.some((id) => done.includes(id))).toBe(false);
+  });
+
+  it('nimmt unter „Schwächen“ kein Thema doppelt auf', () => {
+    const now = new Date();
+    const progress = { 'n5-tai': entry(now, new Date(2026, 11, 30), { mastery: 0, wrongCount: 1 }) };
+    const order = buildSession({ mode: 'weak', levelFilter: 'N5', count: 8 }, progress).map((ex) => ex.grammarId);
+    expect(order.filter((id) => id === 'n5-tai')).toHaveLength(1);
   });
 });

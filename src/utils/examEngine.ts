@@ -223,6 +223,16 @@ export function storeExam(exam: SavedExam | null): void {
   }
 }
 
+/** Forgets the unfinished exam and which questions have come up. */
+export function clearExamData(): void {
+  storeExam(null);
+  try {
+    localStorage.removeItem(SEEN_KEY);
+  } catch {
+    // Without storage there is nothing to forget.
+  }
+}
+
 export function loadSeenQuestions(): SeenQuestions {
   try {
     const seen: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}');

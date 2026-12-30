@@ -32,11 +32,12 @@ import { ApkUpdateInfo, checkForApkUpdate } from './utils/apkUpdateCheck';
 import {
   CloudSyncStatus,
   flushCloudStatePush,
-  overwriteCloudState,
+  mergeOtherAppState,
   mergeUserStateWithRemote,
   scheduleCloudStatePush,
   subscribeCloudState,
 } from './utils/cloudSync';
+import { clearExamData } from './utils/examEngine';
 import { triggerHaptic } from './utils/haptics';
 import {
   KnownKanjiCache,
@@ -90,12 +91,12 @@ import {
   importUserStateJson,
   loadUserState,
   resetUserState,
+  restoreBackup,
   saveUserState,
 } from './utils/storage';
 import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY } from './utils/theme';
 import {
   countKnownVocab,
-  mergeVocabKnowledge,
   recordVocabLookup,
   recordVocabUnassistedExposure,
   setVocabKnownManual,
@@ -162,7 +163,20 @@ export function App() {
   const lastResumeCheckRef = useRef<number>(0);
   const [knownKanjiCache, setKnownKanjiCache] = useState<KnownKanjiCache>(() => loadCachedKnownKanji());
 
-  const knownKanjiSet = useMemo(() => new Set(knownKanjiCache.kanji), [knownKanjiCache.kanji]);
+  // After a reset the list counts again once the Kanji-Trainer has written it anew.
+  const knownKanji = useMemo(
+    () => ((knownKanjiCache.updatedAt ?? '') > (state.resetAt ?? '') || !state.resetAt ? knownKanjiCache.kanji : []),
+    [knownKanjiCache, state.resetAt],
+  );
+  const knownKanjiSet = useMemo(() => new Set(knownKanji), [knownKanji]);
+
+  // Reset here, on another device or in the other app: the saved exam belongs to the old progress.
+  const lastResetRef = useRef(state.resetAt);
+  useEffect(() => {
+    if (lastResetRef.current === state.resetAt) return;
+    lastResetRef.current = state.resetAt;
+    clearExamData();
+  }, [state.resetAt]);
 
   useEffect(() => {
     saveUserState(state);
@@ -258,15 +272,14 @@ export function App() {
         });
         unsubVocab = subscribeKnownVocab(nextUser.uid, (payload) => {
           setState((prev) => {
+            // Die Liste kennt keine Zeiten und könnte gelöschte Wörter zurückbringen.
+            if (prev.resetAt) return prev;
             const vocabKnowledge = mergeRemoteKnownVocab(prev.vocabKnowledge, payload);
             return vocabKnowledge === prev.vocabKnowledge ? prev : { ...prev, vocabKnowledge };
           });
         });
-        unsubOtherVocab = subscribeOtherAppVocab(nextUser.uid, (vocab) => {
-          setState((prev) => {
-            const vocabKnowledge = mergeVocabKnowledge(prev.vocabKnowledge, vocab);
-            return vocabKnowledge === prev.vocabKnowledge ? prev : { ...prev, vocabKnowledge };
-          });
+        unsubOtherVocab = subscribeOtherAppVocab(nextUser.uid, (remote) => {
+          setState((prev) => mergeOtherAppState(prev, remote));
         });
         void ensureDailySyncCode(nextUser.uid)
           .then((code) => setDailySyncCode(code))
@@ -446,7 +459,7 @@ export function App() {
 
   const handleImportBackup = (json: string) => {
     const imported = importUserStateJson(json);
-    setState(imported);
+    setState((prev) => restoreBackup(prev, imported));
   };
 
   const handleCheckUpdates = async (): Promise<string> => {
@@ -848,16 +861,14 @@ export function App() {
           onExportBackup={handleExportBackup}
           onImportBackup={handleImportBackup}
           onResetProgress={() => {
-            if (window.confirm('Gesamten Lernfortschritt wirklich zurücksetzen?')) {
-              const fresh = resetUserState();
-              setState(fresh);
-              if (user) void overwriteCloudState(user.uid, fresh, setCloudStatus);
-              setSettingsOpen(false);
-            }
+            setState((prev) => resetUserState(prev));
+            setActiveSession(null);
+            setTab('home');
+            setSettingsOpen(false);
           }}
           onCheckUpdates={handleCheckUpdates}
           user={user}
-          knownKanjiCount={knownKanjiCache.kanji.length}
+          knownKanjiCount={knownKanji.length}
           knownVocabCount={knownVocabCount}
           knownKanjiUpdatedAt={knownKanjiCache.updatedAt}
           dailySyncCode={dailySyncCode}

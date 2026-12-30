@@ -96,7 +96,7 @@ function arrangeAntiRepetition(items: Exercise[]): Exercise[] {
 }
 
 import { FormId } from '../data/formLessons';
-import { buildGeneratedExercise, GENERATOR_BANK, generateExerciseForGrammar } from './sentenceGenerator';
+import { buildGeneratedExercise, GENERATOR_BANK, generateExerciseForGrammar, generateOwnSentenceExercise } from './sentenceGenerator';
 import { formsOfExercise, formsOfSentence } from './verbForms';
 
 const GENERATED_ROTATION: ExerciseType[] = ['cloze', 'puzzle', 'translate'];
@@ -104,6 +104,27 @@ const GENERATED_ROTATION: ExerciseType[] = ['cloze', 'puzzle', 'translate'];
 /** Random generated exercise type that differs from the previous exercise. */
 function nextGeneratedType(previous?: ExerciseType | null): ExerciseType {
   return shuffle(GENERATED_ROTATION.filter((t) => t !== previous))[0];
+}
+
+/** From this mastery on (of 5) a grammar point is asked with a sentence of one's own. */
+export const OWN_SENTENCE_MASTERY = 4;
+
+/** Turns up to a third of the tasks, all of well-known grammar points, into own sentences. */
+function withOwnSentences(
+  exercises: Exercise[],
+  targetCount: number,
+  progressMap: Record<string, GrammarProgress>,
+  generateOwn: (grammarId: string) => Exercise | null,
+): Exercise[] {
+  let left = Math.floor(targetCount / 3);
+  let previous = false;
+  return exercises.map((ex) => {
+    const isReady = getGrammarProgress(progressMap, ex.grammarId).mastery >= OWN_SENTENCE_MASTERY;
+    const own = isReady && left > 0 && !previous ? generateOwn(ex.grammarId) : null;
+    previous = !!own;
+    if (own) left -= 1;
+    return own ?? ex;
+  });
 }
 
 const topicFormsCache = new Map<string, { core: FormId[]; all: FormId[][] }>();
@@ -165,6 +186,13 @@ export function buildSession(
     const isOpen = areFormsOpen(grammarId);
     return generateExerciseForGrammar(grammarId, type, Math.random, (sentence, written) =>
       isOpen(formsOfSentence(grammarId, sentence, written)),
+    );
+  };
+
+  const generateOwn = (grammarId: string) => {
+    const isOpen = areFormsOpen(grammarId);
+    return generateOwnSentenceExercise(grammarId, Math.random, (sentence) =>
+      isOpen(formsOfSentence(grammarId, sentence, sentence)),
     );
   };
 
@@ -278,7 +306,7 @@ export function buildSession(
       if (!gen) break;
       chosenTopic.push(gen);
     }
-    return arrangeAntiRepetition(chosenTopic);
+    return withOwnSentences(arrangeAntiRepetition(chosenTopic), targetCount, progressMap, generateOwn);
   }
 
   const byAge = (a: GrammarPoint, b: GrammarPoint) =>
@@ -363,7 +391,7 @@ export function buildSession(
     }
   }
 
-  return combined;
+  return config.mode === 'level_check' ? combined : withOwnSentences(combined, targetCount, progressMap, generateOwn);
 }
 
 /** Counts one answer towards today, history, totals and the daily streak. */

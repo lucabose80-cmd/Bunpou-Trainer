@@ -1645,5 +1645,11 @@ button.exam-choice {
   border-radius: 12px;
 }
 
+/* Own sentences */
+.own-notice { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-sans); font-weight: 500; line-height: 1.5; }
+.own-issues { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-family: var(--font-sans); font-size: 0.92rem; line-height: 1.5; }
+.own-issues strong { font-family: var(--font-jp); }
+.own-example { font-family: var(--font-sans); font-size: 0.85rem; }
+
 .stage-note { font-size: 0.7rem; font-weight: 700; line-height: 1.3; color: var(--ink-muted); text-align: right; white-space: nowrap; }
 .stage-note.full { color: var(--matcha); }

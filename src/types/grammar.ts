@@ -1,6 +1,6 @@
 export type JlptLevel = 'N5' | 'N4';
 
-export type ExerciseType = 'cloze' | 'translate' | 'puzzle' | 'fix' | 'dialogue';
+export type ExerciseType = 'cloze' | 'translate' | 'puzzle' | 'fix' | 'dialogue' | 'own';
 
 export type GrammarCategoryId =
   | 'particles'
@@ -105,12 +105,24 @@ export interface DialogueExercise extends BaseExercise {
   displayAnswer: string;
 }
 
+/** The learner writes a sentence of their own with the grammar point; there is no fixed solution. */
+export interface OwnSentenceExercise extends BaseExercise {
+  type: 'own';
+  promptDe: string;
+  /** Small helper words; at least one has to be used. */
+  vocabHints: VocabHint[];
+  /** One possible sentence. */
+  displayAnswer: string;
+  exampleDe: string;
+}
+
 export type Exercise =
   | ClozeExercise
   | TranslateExercise
   | PuzzleExercise
   | FixExercise
-  | DialogueExercise;
+  | DialogueExercise
+  | OwnSentenceExercise;
 
 export interface GrammarProgress {
   mastery: number; // 0 (neu) to 5 (gemeistert)

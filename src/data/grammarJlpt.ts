@@ -603,7 +603,7 @@ export const JLPT_EXERCISES: Exercise[] = [
   puzzle('n4-aida', 'Während ich nicht da war, kam ein Freund.', '私[わたし]が/いない/間[あいだ]に、/友達[ともだち]が/来[き]ました。', 'ながら、', {
     hint: 'Zwei verschiedene Personen.', expl: '〜ながら geht nur, wenn dieselbe Person beides tut.',
   }),
-  fix('n4-aida', 'Ich war die ganzen Ferien über in Deutschland.', '休[やす]み/{間[あいだ]>の間[あいだ]}、/ずっと/ドイツに/いました。', {
+  fix('n4-aida', 'Ich war die ganzen Ferien über in Deutschland.', '休[やす]み/{間[あいだ]>の間[あいだ]}/、ずっと/ドイツに/いました。', {
     hint: 'Nomen brauchen eine Partikel davor.', expl: 'Nomen + の + 間[あいだ].',
   }),
   translate('n4-aida', 'Während das Kind schläft, putze ich.', ['子[こ]どもが寝[ね]ている間[あいだ]に掃除[そうじ]をします。', '子[こ]どもが寝[ね]ている間[あいだ]に掃除[そうじ]します。', '子供[こども]が寝[ね]ている間[あいだ]に掃除[そうじ]をします。', '子供[こども]が寝[ね]ている間[あいだ]に掃除[そうじ]します。'], {

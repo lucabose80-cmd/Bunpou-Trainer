@@ -258,7 +258,7 @@ export function evaluateExerciseAnswer(ex: Exercise, input: string): EvaluationR
   const parts =
     ex.type === 'fix'
       ? { answers: ex.acceptedFixes, kana: ex.acceptedFixesKana }
-      : ex.type === 'puzzle'
+      : ex.type === 'puzzle' || ex.type === 'own'
         ? { answers: [], kana: [] }
         : { answers: ex.acceptedAnswers, kana: ex.acceptedKana };
   const result = evaluateJapaneseAnswer(input, parts.answers, parts.kana);

@@ -1,6 +1,6 @@
 import { FULL_VOCAB_LIST } from '../data/vocabBank';
 import { VocabHelpMode, VocabHint, VocabProgress } from '../types/grammar';
-import { countUnassisted, KNOWN_AFTER, mergeVocabEntry, restartAfterLookup, restartManually } from './sharedVocabCount';
+import { countQuizAnswer, countUnassisted, isVocabDue as isEntryDue, KNOWN_AFTER, mergeVocabEntry, restartAfterLookup, restartManually } from './sharedVocabCount';
 
 export function normalizeVocabKey(jpOrHint: string): string {
   return jpOrHint.replace(/\(.*?\)|（.*?）|\s+/g, '').trim();
@@ -28,6 +28,11 @@ export function isVocabKnown(
   const entry = map[normalizeVocabKey(key)];
   if (!entry) return false;
   return entry.known || entry.exposures >= KNOWN_AFTER;
+}
+
+/** Known, but it is time to repeat it. */
+export function isVocabDue(map: Record<string, VocabProgress>, key: string): boolean {
+  return isEntryDue(map[normalizeVocabKey(key)]);
 }
 
 /** Adds up what both apps counted; looking a word up or marking it restarts the count in both. */
@@ -86,6 +91,16 @@ export function recordVocabLookup(
 ): Record<string, VocabProgress> {
   const clean = normalizeVocabKey(key);
   return clean ? { ...map, [clean]: restartAfterLookup(map[clean]) } : map;
+}
+
+export function recordVocabQuiz(
+  map: Record<string, VocabProgress>,
+  key: string,
+  isCorrect: boolean,
+  written = false,
+): Record<string, VocabProgress> {
+  const clean = normalizeVocabKey(key);
+  return clean ? { ...map, [clean]: countQuizAnswer(map[clean], isCorrect, written) } : map;
 }
 
 export function recordVocabUnassistedExposure(

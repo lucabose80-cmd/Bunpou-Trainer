@@ -26,6 +26,7 @@ interface PracticeHubViewProps {
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
+  onReadTime: (passageId: string, sec: number) => void;
   onCompleteListening: (key: string, correct: boolean) => void;
   onVocabUnassisted: (keys: string[]) => void;
   onVocabLookup: (key: string) => void;
@@ -44,6 +45,7 @@ export function PracticeHubView({
   hapticsEnabled,
   onRecordAnswer,
   onCompletePassage,
+  onReadTime,
   onCompleteListening,
   onVocabUnassisted,
   onVocabLookup,
@@ -117,6 +119,7 @@ export function PracticeHubView({
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}
           onCompletePassage={onCompletePassage}
+          onReadTime={onReadTime}
           onVocabUnassisted={onVocabUnassisted}
         />
       ) : subTab === 'exam' ? (

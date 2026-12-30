@@ -116,11 +116,17 @@ export function recordCatchUpGrammar(
   const next = recordExerciseResult(state, grammarId, exerciseId, isCorrect);
   if (isCorrect) return next;
   const entry = getGrammarProgress(next.progress, grammarId);
+  const mastery = Math.min(entry.mastery, KNOWN_MASTERY - 1);
   return {
     ...next,
     progress: {
       ...next.progress,
-      [grammarId]: { ...entry, mastery: Math.min(entry.mastery, KNOWN_MASTERY - 1) },
+      [grammarId]: {
+        ...entry,
+        mastery,
+        // Otherwise practice on the same day would bring back the old level.
+        dayStart: { day: getTodayKey(), stage: mastery, isNew: false },
+      },
     },
   };
 }

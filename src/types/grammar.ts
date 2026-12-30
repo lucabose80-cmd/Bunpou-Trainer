@@ -1,3 +1,6 @@
+import type { DayStart } from '../utils/dailyStage';
+import type { ReadTime } from '../utils/readSpeed';
+
 export type JlptLevel = 'N5' | 'N4';
 
 export type ExerciseType = 'cloze' | 'translate' | 'puzzle' | 'fix' | 'dialogue' | 'own';
@@ -131,6 +134,8 @@ export interface GrammarProgress {
   streak: number;
   lastPracticedAt: string | null;
   nextDueAt: string | null;
+  /** Mastery at the start of the last practice day: it changes by one level per day at most. */
+  dayStart?: DayStart;
 }
 
 export interface DailyStats {
@@ -157,6 +162,15 @@ export interface VocabProgress {
   resetAt?: string | null;
   /** Ohne Hilfe gelesen, je App; die Summe ist `exposures`. */
   seen?: { before: number; kanji: number; bunpou: number };
+  /** Nächste Wiederholung eines gekonnten Worts; fehlt, solange es noch nie wiederholt wurde. */
+  review?: VocabReview | null;
+}
+
+export interface VocabReview {
+  /** So viele Wiederholungen haben hintereinander geklappt. */
+  step: number;
+  dueAt: string;
+  at: string;
 }
 
 export interface HistoryDayStats {
@@ -169,6 +183,8 @@ export interface ReadingPassageProgress {
   total: number;
   passed: boolean;
   completedAt: string;
+  /** Times of reading the text again after it was solved. */
+  readTimes?: ReadTime[];
 }
 
 export interface AppSettings {

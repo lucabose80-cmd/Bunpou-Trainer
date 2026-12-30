@@ -10,6 +10,7 @@ import {
 import { grammarAppShares } from './examReadiness';
 import { OtherAppState } from './knownVocabSync';
 import { dropVocabBefore } from './sharedVocabCount';
+import { mergeReadTimes } from './readSpeed';
 import { mergeVocabKnowledge } from './vocabKnowledge';
 
 export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
@@ -200,11 +201,13 @@ export function mergeUserStateWithRemote(
             (r.completedAt ?? '') > (l?.completedAt ?? '')
               ? r.completedAt
               : l?.completedAt ?? r.completedAt,
+          ...mergeReadTimes(l?.readTimes, r.readTimes),
         };
       } else {
         mergedReading[id] = {
           ...l,
           passed: Boolean(l.passed || r.passed),
+          ...mergeReadTimes(l.readTimes, r.readTimes),
         };
       }
     }

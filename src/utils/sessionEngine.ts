@@ -8,6 +8,7 @@ import {
   UserState,
 } from '../types/grammar';
 import { getMasteredInterval } from './masteredInterval';
+import { getDayStart, getNextStage } from './dailyStage';
 import { getTodayKey, getYesterdayKey } from './storage';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -434,32 +435,36 @@ function getCorrectIntervalMs(prev: GrammarProgress, mastery: number, now: numbe
 
 function nextGrammarProgress(prev: GrammarProgress, isCorrect: boolean): GrammarProgress {
   const now = Date.now();
-  const mastery = isCorrect ? Math.min(5, prev.mastery + 1) : Math.max(0, prev.mastery - 1);
+  const dayStart = getDayStart(prev.dayStart, getTodayKey(new Date(now)), prev.mastery, prev.correctCount + prev.wrongCount === 0);
+  const mastery = getNextStage(prev.mastery, dayStart, isCorrect);
   const intervalMs = isCorrect ? getCorrectIntervalMs(prev, mastery, now) : 2 * HOUR_MS;
+  // More practice on the same day neither raises the level again nor moves the date.
+  const keepsDue = isCorrect && mastery === prev.mastery && mastery < 5 && !isGrammarDue(prev, now) && prev.nextDueAt;
   return {
     mastery,
     correctCount: prev.correctCount + (isCorrect ? 1 : 0),
     wrongCount: prev.wrongCount + (isCorrect ? 0 : 1),
     streak: isCorrect ? prev.streak + 1 : 0,
     lastPracticedAt: new Date(now).toISOString(),
-    nextDueAt: new Date(now + intervalMs).toISOString(),
+    nextDueAt: keepsDue || new Date(now + intervalMs).toISOString(),
+    dayStart,
   };
 }
 
 /**
  * Turns the wrong answer that was just counted into a correct one, without counting it twice.
- * `before` is the grammar progress as it was before that answer.
+ * `before` is the grammar progress as it was before that answer, null if the answer did not count for it.
  */
 export function overrideResultAsCorrect(
   state: UserState,
   grammarId: string,
-  before: GrammarProgress,
+  before: GrammarProgress | null,
 ): UserState {
   const day = state.todayStats.date;
   const hist = state.history?.[day];
   return {
     ...state,
-    progress: { ...state.progress, [grammarId]: nextGrammarProgress(before, true) },
+    progress: before ? { ...state.progress, [grammarId]: nextGrammarProgress(before, true) } : state.progress,
     todayStats: { ...state.todayStats, correct: state.todayStats.correct + 1 },
     history: hist
       ? { ...state.history, [day]: { ...hist, correct: hist.correct + 1 } }

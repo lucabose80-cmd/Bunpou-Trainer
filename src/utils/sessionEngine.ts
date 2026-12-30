@@ -7,11 +7,16 @@ import {
   SessionConfig,
   UserState,
 } from '../types/grammar';
+import { getMasteredInterval } from './masteredInterval';
 import { getTodayKey, getYesterdayKey } from './storage';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-const INTERVAL_HOURS_BY_MASTERY = [4, 12, 24, 72, 168, 336];
+const DAY_MS = 24 * HOUR_MS;
+
+const INTERVAL_HOURS_BY_MASTERY = [4, 12, 24, 72, 168];
+/** At mastery 5 the gap grows with every correct review; a mistake starts over at the first one. */
+const MASTERED_INTERVAL_DAYS = [14, 30, 60, 120];
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
@@ -393,17 +398,23 @@ export function recordPracticeAnswer(state: UserState, isCorrect: boolean): User
   };
 }
 
+function getCorrectIntervalMs(prev: GrammarProgress, mastery: number, now: number): number {
+  if (mastery < 5) return INTERVAL_HOURS_BY_MASTERY[mastery] * HOUR_MS;
+  const previousMs = prev.mastery >= 5 ? toTime(prev.nextDueAt) - toTime(prev.lastPracticedAt) : 0;
+  return getMasteredInterval(MASTERED_INTERVAL_DAYS, previousMs / DAY_MS, isGrammarDue(prev, now)) * DAY_MS;
+}
+
 function nextGrammarProgress(prev: GrammarProgress, isCorrect: boolean): GrammarProgress {
   const now = Date.now();
   const mastery = isCorrect ? Math.min(5, prev.mastery + 1) : Math.max(0, prev.mastery - 1);
-  const intervalHours = isCorrect ? INTERVAL_HOURS_BY_MASTERY[mastery] ?? 168 : 2;
+  const intervalMs = isCorrect ? getCorrectIntervalMs(prev, mastery, now) : 2 * HOUR_MS;
   return {
     mastery,
     correctCount: prev.correctCount + (isCorrect ? 1 : 0),
     wrongCount: prev.wrongCount + (isCorrect ? 0 : 1),
     streak: isCorrect ? prev.streak + 1 : 0,
     lastPracticedAt: new Date(now).toISOString(),
-    nextDueAt: new Date(now + intervalHours * HOUR_MS).toISOString(),
+    nextDueAt: new Date(now + intervalMs).toISOString(),
   };
 }
 

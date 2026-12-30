@@ -11,6 +11,7 @@ import {
   VocabProgress,
 } from '../types/grammar';
 import { checkOwnSentence, SentenceCheck } from '../utils/ownSentence/check';
+import { buildAiQuestion } from '../utils/ownSentence/aiQuestion';
 import { evaluateExerciseAnswer, getPoliteness } from '../utils/politeness';
 import { DailyExtra } from '../utils/dailyExtras';
 import { getGrammarProgress } from '../utils/sessionEngine';
@@ -21,6 +22,7 @@ import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
 import { getProvenVocab, partitionVocabHints } from '../utils/vocabKnowledge';
 import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AiCheckButton } from './AiCheckButton';
 import { CatchUpSummary } from './CatchUpSummary';
 import { DailyExtraCard } from './DailyExtraCard';
 import { FormLessonCard } from './FormLessonCard';
@@ -413,6 +415,10 @@ export function SessionView({
     );
   };
 
+  /** Erst nach der eigenen Prüfung der App, als zweite Meinung. */
+  const aiQuestion =
+    current?.type === 'own' && ownCheck && grammar && textInput.trim() ? buildAiQuestion(grammar, textInput) : null;
+
   const finishOwnSentence = (isCorrect: boolean, feedbackDe: string, canOverride = false) =>
     commitOutcome(isCorrect, {
       verdict: isCorrect ? 'correct' : 'wrong',
@@ -784,6 +790,7 @@ export function SessionView({
                 onDecide={(ok) => finishOwnSentence(ok, ok ? 'Als richtig gewertet.' : 'Kein Problem, das kommt wieder dran.')}
               />
             )}
+            {!feedback && aiQuestion && <AiCheckButton key={aiQuestion} question={aiQuestion} />}
             {!feedback && (
               <button
                 type="button"
@@ -973,6 +980,7 @@ export function SessionView({
                 Geprüft sind Regel, Formen und Partikeln, nicht ob der Satz inhaltlich passt.
               </p>
             )}
+            {aiQuestion && <AiCheckButton key={aiQuestion} question={aiQuestion} />}
             <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}><RubyText text={feedback.explanationDe} className="jp-prose" /></p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
               <SpeakButton text={feedbackSpeakText} speed="normal" label="Anhören" />

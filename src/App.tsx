@@ -94,6 +94,7 @@ import {
   restoreBackup,
   saveUserState,
 } from './utils/storage';
+import { getLearnedForms } from './utils/verbForms';
 import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY } from './utils/theme';
 import {
   countKnownVocab,
@@ -406,11 +407,13 @@ export function App() {
         setActiveSession({ id: Date.now(), config, ...round });
         return;
       }
+      const learnedForms = getLearnedForms(state.seenIntroIds, state.progress);
       const exercises = buildSession(
         config,
         state.progress,
         state.recentExerciseIds,
         state.completedStaticIds,
+        config.checkLevel ? undefined : learnedForms,
       );
       const extras =
         config.mode === 'daily' && !config.checkLevel
@@ -419,6 +422,7 @@ export function App() {
               grammarProgress: state.progress,
               vocabKnowledge: state.vocabKnowledge,
               readingProgress: state.readingProgress ?? {},
+              learnedForms,
             })
           : [];
       setActiveSession({ id: Date.now(), config, exercises, extras });
@@ -429,6 +433,7 @@ export function App() {
       state.completedStaticIds,
       state.vocabKnowledge,
       state.readingProgress,
+      state.seenIntroIds,
       catchUp.pause,
     ],
   );
@@ -439,6 +444,14 @@ export function App() {
     },
     [],
   );
+
+  const handleMarkIntroSeen = useCallback((introId: string) => {
+    setState((prev) =>
+      prev.seenIntroIds.includes(introId)
+        ? prev
+        : { ...prev, seenIntroIds: [...prev.seenIntroIds, introId] },
+    );
+  }, []);
 
   const handleOverrideCorrect = useCallback(
     (grammarId: string, before: GrammarProgress) => {
@@ -666,13 +679,7 @@ export function App() {
               onCompletePractice={handleCompletePractice}
               progressMap={state.progress}
               seenIntroIds={state.seenIntroIds}
-              onMarkIntroSeen={(grammarId) =>
-                setState((prev) =>
-                  prev.seenIntroIds.includes(grammarId)
-                    ? prev
-                    : { ...prev, seenIntroIds: [...prev.seenIntroIds, grammarId] },
-                )
-              }
+              onMarkIntroSeen={handleMarkIntroSeen}
               romajiEnabled={state.settings.romajiConverterEnabled}
               vocabHelpMode={state.settings.vocabHelpMode}
               vocabKnowledge={state.vocabKnowledge}
@@ -776,6 +783,9 @@ export function App() {
               knownKanji={knownKanjiSet}
               vocabKnowledge={state.vocabKnowledge}
               grammarProgress={state.progress}
+              seenIntroIds={state.seenIntroIds}
+              onMarkIntroSeen={handleMarkIntroSeen}
+              ttsSpeed={state.settings.ttsSpeed}
               hapticsEnabled={state.settings.hapticsEnabled}
               onRecordAnswer={handlePracticeAnswer}
               onCompletePassage={handleCompletePractice}

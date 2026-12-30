@@ -1,22 +1,28 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
 import {
   ADJ_FORM_LABELS,
   CONJUGATION_ADJS,
   CONJUGATION_VERBS,
   VERB_FORM_LABELS,
 } from '../data/conjugationBank';
-import { GrammarProgress, JlptLevel } from '../types/grammar';
+import { FORM_LESSONS, FormId, FormLesson } from '../data/formLessons';
+import { GrammarProgress, JlptLevel, TtsSpeed } from '../types/grammar';
 import { getRecommendedJlptLevel } from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
-import { ConjugatedSurface, conjugateAdj, conjugateVerb } from '../utils/japaneseConjugator';
+import { AdjForm, ConjugatedSurface, conjugateAdj, conjugateVerb, VerbForm } from '../utils/japaneseConjugator';
 import { annotateReading } from '../utils/rubyParser';
+import { formIntroId, getLearnedForms } from '../utils/verbForms';
+import { FormLessonCard } from './FormLessonCard';
 import { JapaneseText } from './JapaneseText';
 import { SpeakButton } from './SpeakButton';
 
 interface ConjugationDrillViewProps {
   defaultLevel: 'all' | JlptLevel;
   grammarProgress: Record<string, GrammarProgress>;
+  seenIntroIds: string[];
+  onMarkIntroSeen: (introId: string) => void;
+  ttsSpeed: TtsSpeed;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onVocabUnassisted: (keys: string[]) => void;
@@ -35,6 +41,22 @@ interface DrillQuestion {
   answerKana: string;
   choices: { dict: string; kana: string; ruby: string }[];
   level: JlptLevel;
+}
+
+export interface DrillForms {
+  verb: VerbForm[];
+  adj: AdjForm[];
+}
+
+/** Lesson that has to be done before an adjective form is asked; verb forms carry the name of their lesson. */
+const ADJ_FORM_LESSON: Partial<Record<AdjForm, FormId>> = { negative: 'adj', past: 'adj', adverb: 'adj', ba: 'ba' };
+
+/** Forms of the drill whose lesson is done. */
+export function getDrillForms(learnedForms: ReadonlySet<FormId>): DrillForms {
+  return {
+    verb: VERB_FORM_LABELS.map((f) => f.form).filter((form) => learnedForms.has(form as FormId)),
+    adj: ADJ_FORM_LABELS.map((f) => f.form).filter((form) => learnedForms.has(ADJ_FORM_LESSON[form]!)),
+  };
 }
 
 function mix(seed: number, salt: number): number {
@@ -60,15 +82,20 @@ function pickDistractors(
     .map(({ c }) => c);
 }
 
-export function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQuestion {
+/** Only asks forms from `drillForms`; null if none of them fits the level. */
+export function buildQuestion(level: 'all' | JlptLevel, seed: number, drillForms: DrillForms): DrillQuestion | null {
+  const atLevel = (f: { level: JlptLevel }) => level !== 'N5' || f.level === 'N5';
+  const verbForms = VERB_FORM_LABELS.filter((f) => atLevel(f) && drillForms.verb.includes(f.form));
+  const adjForms = ADJ_FORM_LABELS.filter((f) => atLevel(f) && drillForms.adj.includes(f.form));
+  if (verbForms.length + adjForms.length === 0) return null;
   // Two verbs, then one adjective. Each kind walks through its own list so no word is left out.
   const round = Math.floor(seed / 3);
   const step = seed % 3;
-  if (step !== 2) {
+  if (adjForms.length === 0 || (step !== 2 && verbForms.length > 0)) {
     const verbs = level === 'all' ? CONJUGATION_VERBS : CONJUGATION_VERBS.filter((v) => v.level === level);
     const forms = level === 'N5' ? VERB_FORM_LABELS.filter((f) => f.level === 'N5') : VERB_FORM_LABELS;
-    const v = verbs[(round * 2 + step) % verbs.length];
-    const f = forms[mix(seed, 1) % forms.length];
+    const v = verbs[(adjForms.length === 0 ? seed : round * 2 + step) % verbs.length];
+    const f = verbForms[mix(seed, 1) % verbForms.length];
     const correct = conjugateVerb(v, f.form);
     const options = [
       correct,
@@ -90,9 +117,8 @@ export function buildQuestion(level: 'all' | JlptLevel, seed: number): DrillQues
   }
 
   const adjs = level === 'all' ? CONJUGATION_ADJS : CONJUGATION_ADJS.filter((a) => a.level === level);
-  const forms = level === 'N5' ? ADJ_FORM_LABELS.filter((f) => f.level === 'N5') : ADJ_FORM_LABELS;
-  const a = adjs[round % adjs.length];
-  const f = forms[mix(seed, 2) % forms.length];
+  const a = adjs[(verbForms.length === 0 ? seed : round) % adjs.length];
+  const f = adjForms[mix(seed, 2) % adjForms.length];
   const correct = conjugateAdj(a, f.form);
   // N5 asks only two adjective forms, so the wrong choices come from all of them.
   const options = [
@@ -119,6 +145,9 @@ const word = (dict: string, kana: string) => <JapaneseText text={annotateReading
 export function ConjugationDrillView({
   defaultLevel,
   grammarProgress,
+  seenIntroIds,
+  onMarkIntroSeen,
+  ttsSpeed,
   hapticsEnabled,
   onRecordAnswer,
   onVocabUnassisted,
@@ -136,11 +165,16 @@ export function ConjugationDrillView({
   const effectiveLevel: 'all' | JlptLevel =
     level === 'all' && recommendedLevel === 'N5' ? 'N5' : level;
 
-  const q = useMemo(() => buildQuestion(effectiveLevel, seed), [effectiveLevel, seed]);
-  const isCorrect = picked === q.answerDict;
+  const [openLesson, setOpenLesson] = useState<FormLesson | null>(null);
+  const learnedForms = useMemo(() => getLearnedForms(seenIntroIds, grammarProgress), [seenIntroIds, grammarProgress]);
+  const q = useMemo(
+    () => buildQuestion(effectiveLevel, seed, getDrillForms(learnedForms)),
+    [effectiveLevel, seed, learnedForms],
+  );
+  const isCorrect = picked === q?.answerDict;
 
   const handlePick = (dict: string) => {
-    if (picked) return;
+    if (picked || !q) return;
     const ok = dict === q.answerDict;
     setPicked(dict);
     setStreak((s) => (ok ? s + 1 : 0));
@@ -153,8 +187,44 @@ export function ConjugationDrillView({
     }
   };
 
+  if (openLesson) {
+    return (
+      <div className="stack">
+        <button type="button" className="btn-ghost" style={{ justifySelf: 'start' }} onClick={() => setOpenLesson(null)}>
+          <ArrowLeft size={16} /> Zurück zu den Formen
+        </button>
+        <FormLessonCard
+          key={openLesson.id}
+          lesson={openLesson}
+          ttsSpeed={ttsSpeed}
+          doneLabel="Fertig"
+          onDone={() => {
+            onMarkIntroSeen(formIntroId(openLesson.id));
+            setOpenLesson(null);
+            setPicked(null);
+            setSeed((s) => s + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="stack">
+      <section className="card stack" style={{ gap: 10 }}>
+        <h2 style={{ margin: 0, fontSize: '1.05rem' }}>Formen lernen</h2>
+        <p className="muted" style={{ margin: 0, fontSize: '0.86rem' }}>
+          Abgefragt wird nur, was du hier oder in der Tages-Session schon gelernt hast.
+        </p>
+        <div className="form-lesson-list">
+          {FORM_LESSONS.map((lesson) => (
+            <button key={lesson.id} type="button" className="vocab-chip" onClick={() => setOpenLesson(lesson)}>
+              {learnedForms.has(lesson.id) && <Check size={14} aria-label="Gelernt" />} {lesson.titleDe}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span className="muted" style={{ fontSize: '0.82rem' }}>
           Kurzes Training für Verb- &amp; Adjektiv-Formen · Serie: {streak}
@@ -177,6 +247,9 @@ export function ConjugationDrillView({
         </div>
       </div>
 
+      {!q ? (
+        <p className="card muted" style={{ margin: 0 }}>Lerne oben zuerst eine Form, dann kannst du sie hier üben.</p>
+      ) : (
       <article className="card stack" style={{ gap: 14 }}>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className={`badge ${q.level === 'N5' ? 'badge-n5' : 'badge-n4'}`}>{q.level}</span>
@@ -269,6 +342,7 @@ export function ConjugationDrillView({
           </div>
         )}
       </article>
+      )}
     </div>
   );
 }

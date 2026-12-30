@@ -6,6 +6,7 @@ import { AppSettings, ColorSchemePreference } from '../types/grammar';
 import { getSystemPrefersDark } from '../utils/theme';
 import { testJapaneseTts } from '../utils/tts';
 import { ModalDialog } from './ModalDialog';
+import { ResetProgressSection } from './ResetProgressSection';
 
 function formatAuthError(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err ?? '');
@@ -491,11 +492,12 @@ export function SettingsDialog({
             Backup importieren
             <input type="file" accept="application/json" className="visually-hidden" onChange={handleImportFile} />
           </label>
-          <button type="button" className="btn-ghost" style={{ color: 'var(--accent)' }} onClick={onResetProgress}>
-            Fortschritt zurücksetzen
-          </button>
         </div>
       </div>
+
+      {open && (
+        <ResetProgressSection signedIn={!!user} onExportBackup={onExportBackup} onReset={onResetProgress} />
+      )}
     </ModalDialog>
   );
 }

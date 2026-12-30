@@ -402,7 +402,7 @@ const JLPT_VOCAB_N4 = hydrate('N4', [
   ['それほど', 'so sehr (mit Verneinung)'],
   ['できるだけ', 'so gut wie möglich'],
   ['一生懸命[いっしょうけんめい]', 'mit aller Kraft'],
-  ['一杯[いっぱい]', 'voll'],
+  ['一杯[いっぱい]', 'voll / ein Glas, eine Tasse'],
   ['なるほど', 'ach so / verstehe'],
   ['うん', 'ja (unter Freunden)'],
   ['こう', 'auf diese Weise'],

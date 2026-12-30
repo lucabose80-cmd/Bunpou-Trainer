@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import { BookOpen, BookText, Cloud, CloudOff, CloudUpload, Home, Languages, Settings } from 'lucide-react';
 import { GrammarDetailDialog } from './components/GrammarDetailDialog';
+import { CatchUpCard } from './components/CatchUpCard';
 import { HomeView } from './components/HomeView';
 import { KnownKanjiContext } from './components/JapaneseText';
 import { LibraryView } from './components/LibraryView';
@@ -70,6 +71,13 @@ import {
   notifyNativeAppResumed,
   OtaCheckResult,
 } from './utils/nativeUpdater';
+import {
+  buildCatchUpRound,
+  describeCatchUpPending,
+  getCatchUpPending,
+  recordCatchUpGrammar,
+} from './utils/catchUp';
+import { countCatchUpAnswer, useCatchUp } from './utils/useCatchUp';
 import { buildDailyExtras, DailyExtra } from './utils/dailyExtras';
 import {
   buildSession,
@@ -364,8 +372,27 @@ export function App() {
     }));
   }, []);
 
+  const catchUp = useCatchUp(state.history, state.lastActiveDate, getTodayKey());
+  const catchUpPending = useMemo(
+    () => getCatchUpPending({ progress: state.progress, vocabKnowledge: state.vocabKnowledge }, catchUp.pause),
+    [state.progress, state.vocabKnowledge, catchUp.pause],
+  );
+  const catchUpCount = catchUpPending.grammar.length + catchUpPending.vocab.length;
+
   const startSession = useCallback(
     (config: SessionConfig) => {
+      if (config.catchUp) {
+        const round = buildCatchUpRound(
+          {
+            progress: state.progress,
+            vocabKnowledge: state.vocabKnowledge,
+            completedStaticIds: state.completedStaticIds,
+          },
+          catchUp.pause,
+        );
+        setActiveSession({ id: Date.now(), config, ...round });
+        return;
+      }
       const exercises = buildSession(
         config,
         state.progress,
@@ -389,6 +416,7 @@ export function App() {
       state.completedStaticIds,
       state.vocabKnowledge,
       state.readingProgress,
+      catchUp.pause,
     ],
   );
 
@@ -620,6 +648,7 @@ export function App() {
               onPracticeAnswer={(ok) => {
                 triggerHaptic(ok ? 'success' : 'error', state.settings.hapticsEnabled);
                 handlePracticeAnswer(ok);
+                if (activeSession.config.catchUp) catchUp.update(countCatchUpAnswer(ok));
               }}
               onCompletePractice={handleCompletePractice}
               progressMap={state.progress}
@@ -640,13 +669,22 @@ export function App() {
               onVocabUnassisted={handleVocabUnassisted}
               onResult={(grammarId, exerciseId, ok) => {
                 triggerHaptic(ok ? 'success' : 'error', state.settings.hapticsEnabled);
-                handleExerciseResult(grammarId, exerciseId, ok);
+                if (activeSession.config.catchUp) {
+                  catchUp.update(countCatchUpAnswer(ok));
+                  setState((prev) => recordCatchUpGrammar(prev, grammarId, exerciseId, ok));
+                } else {
+                  handleExerciseResult(grammarId, exerciseId, ok);
+                }
               }}
-              onOverrideCorrect={handleOverrideCorrect}
+              onOverrideCorrect={(grammarId, before) => {
+                handleOverrideCorrect(grammarId, before);
+                if (activeSession.config.catchUp) catchUp.update((tally) => ({ ...tally, kept: tally.kept + 1 }));
+              }}
               onOpenGrammar={setSelectedGrammar}
               onExit={() => setActiveSession(null)}
               onRestart={() => startSession(activeSession.config)}
               levelCheckLevel={activeSession.config.checkLevel}
+              catchUpPending={activeSession.config.catchUp ? catchUpCount : undefined}
               onPassLevelCheck={(lvl) =>
                 setState((prev) =>
                   (prev.passedChecks ?? []).includes(lvl)
@@ -658,6 +696,14 @@ export function App() {
           ) : tab === 'home' ? (
             <HomeView
               state={state}
+              catchUpCard={
+                <CatchUpCard
+                  catchUp={catchUp}
+                  pendingText={describeCatchUpPending(catchUpPending)}
+                  pendingCount={catchUpCount}
+                  onStart={() => startSession({ mode: 'daily', levelFilter: 'all', catchUp: true })}
+                />
+              }
               knownKanji={knownKanjiSet}
               onOpenExam={() => {
                 setPracticeTab('exam');

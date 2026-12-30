@@ -198,4 +198,6 @@ export interface SessionConfig {
   categoryId?: GrammarCategoryId;
   count?: number;
   checkLevel?: JlptLevel;
+  /** Checks after a long break what is still known. */
+  catchUp?: boolean;
 }

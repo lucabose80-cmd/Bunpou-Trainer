@@ -58,6 +58,9 @@ export const VERB_FORM_LABELS: { form: VerbForm; labelDe: string; level: JlptLev
   { form: 'ta', labelDe: 'た-Form (Vergangenheit)', level: 'N5' },
   { form: 'potential', labelDe: 'Potential (kann …)', level: 'N4' },
   { form: 'ba', labelDe: 'ば-Form (wenn …)', level: 'N4' },
+  { form: 'volitional', labelDe: 'Absichtsform (lass uns …)', level: 'N4' },
+  { form: 'passive', labelDe: 'Passivform (… wird gemacht)', level: 'N4' },
+  { form: 'causative', labelDe: 'Kausativform (… machen lassen)', level: 'N4' },
 ];
 
 export const ADJ_FORM_LABELS: { form: AdjForm; labelDe: string; level: JlptLevel }[] = [

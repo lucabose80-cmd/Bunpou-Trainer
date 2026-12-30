@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES, GRAMMAR_POINTS } from '../../data';
+import { FORM_LESSONS, FormId } from '../../data/formLessons';
 import { VOCAB_DICTIONARY } from '../../data/vocabBank';
 import { GrammarProgress, VocabProgress } from '../../types/grammar';
 import {
-  ADJ_FORM_TOPICS,
   buildDailyExtras,
   DailyExtraInput,
   LISTENING_UNLOCK,
   READING_UNLOCK,
-  VERB_FORM_TOPICS,
 } from '../dailyExtras';
 import { createRandom } from '../random';
 import { buildSession } from '../sessionEngine';
+import { findForms } from '../verbForms';
 
 const practiced = (mastery: number): GrammarProgress => ({
   mastery,
@@ -34,6 +34,7 @@ const input = (patch: Partial<DailyExtraInput>): DailyExtraInput => ({
   grammarProgress: {},
   vocabKnowledge: {},
   readingProgress: {},
+  learnedForms: new Set(FORM_LESSONS.map((l) => l.id)),
   ...patch,
 });
 const sample = (i: DailyExtraInput, count = 2) =>
@@ -42,9 +43,10 @@ const kindsOf = (i: DailyExtraInput) => [...new Set(sample(i).flat().map((e) => 
 
 describe('Übungen am Ende der Tages-Session', () => {
   it('kommen erst dazu, wenn sie zum Lernstand passen', () => {
-    expect(kindsOf(input({}))).toEqual([]);
-    expect(kindsOf(input({ vocabKnowledge: words(10, 1) }))).toEqual(['vocab']);
-    expect(kindsOf(input({ grammarProgress: topics(['n5-te-form']) }))).toEqual(['conjugation']);
+    const none = new Set<FormId>();
+    expect(kindsOf(input({ learnedForms: none }))).toEqual([]);
+    expect(kindsOf(input({ learnedForms: none, vocabKnowledge: words(10, 1) }))).toEqual(['vocab']);
+    expect(kindsOf(input({ learnedForms: new Set(['te']) }))).toEqual(['conjugation']);
     const known = words(400);
     expect(kindsOf(input({ grammarProgress: firstTopics(LISTENING_UNLOCK - 1), vocabKnowledge: known }))).not.toContain('listening');
     expect(kindsOf(input({ grammarProgress: firstTopics(READING_UNLOCK - 1), vocabKnowledge: known }))).not.toContain('reading');
@@ -64,15 +66,23 @@ describe('Übungen am Ende der Tages-Session', () => {
     }
   });
 
-  it('fragen nur Formen ab, deren Thema schon geübt wurde', () => {
-    const extras = sample(input({ grammarProgress: topics(['n5-te-form']) })).flat();
+  it('fragen nur Formen ab, deren Lektion schon dran war', () => {
+    const extras = sample(input({ learnedForms: new Set(['te']) })).flat();
     expect(extras.flatMap((e) => e.questions).every((q) => q.promptDe.includes('て-Form'))).toBe(true);
-    const adj = sample(input({ grammarProgress: topics(['n5-adj-i-na']) })).flat();
+    const adj = sample(input({ learnedForms: new Set(['adj']) })).flat();
     expect(adj.flatMap((e) => e.questions).every((q) => /Verneinung \(nicht|Vergangenheit \(war/.test(q.promptDe))).toBe(true);
-    const ids = new Set(GRAMMAR_POINTS.map((g) => g.id));
-    for (const id of [...Object.values(VERB_FORM_TOPICS), ...Object.values(ADJ_FORM_TOPICS)].flat()) {
-      expect(ids.has(id), id).toBe(true);
+  });
+
+  it('zeigen nur Texte, deren Formen alle schon gelernt sind', () => {
+    const known = { grammarProgress: firstTopics(60), vocabKnowledge: words(400) };
+    const n5: FormId[] = ['masu', 'adj', 'te', 'nai', 'ta'];
+    for (const learned of [[], ['masu', 'te'], n5] as FormId[][]) {
+      const learnedForms = new Set(learned);
+      for (const text of sample(input({ ...known, learnedForms }), 4).flat().map((e) => e.textRuby ?? '')) {
+        expect(findForms(text).filter((form) => !learnedForms.has(form)), text).toEqual([]);
+      }
     }
+    expect(kindsOf(input({ ...known, learnedForms: new Set(n5) }))).toEqual(['conjugation', 'listening', 'reading', 'vocab']);
   });
 
   it('halten sich an die gewählte Stufe und nehmen gelöste Texte zuletzt', () => {

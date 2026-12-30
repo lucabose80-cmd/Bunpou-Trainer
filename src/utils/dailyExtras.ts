@@ -1,7 +1,8 @@
-import { buildQuestion } from '../components/ConjugationDrillView';
+import { buildQuestion, getDrillForms } from '../components/ConjugationDrillView';
 import { buildVocabQuiz, VocabRow } from '../components/VocabView';
 import { LISTENING_BANK } from '../data/listeningBank';
 import { READING_BANK } from '../data/readingBank';
+import { FormId } from '../data/formLessons';
 import { FULL_VOCAB_LIST } from '../data/vocabBank';
 import {
   GrammarProgress,
@@ -9,10 +10,9 @@ import {
   ReadingPassageProgress,
   VocabProgress,
 } from '../types/grammar';
-import { AdjForm, VerbForm } from './japaneseConjugator';
 import { assessJapaneseTextFit, getRecommendedJlptLevel } from './comprehensibleInput';
-import { getGrammarProgress } from './sessionEngine';
 import { extractReadVocabKeys } from './vocabHints';
+import { findForms } from './verbForms';
 import { getVocabProgress, isVocabKnown } from './vocabKnowledge';
 
 export type DailyExtraKind = 'vocab' | 'conjugation' | 'listening' | 'reading';
@@ -52,28 +52,13 @@ export interface DailyExtraInput {
   grammarProgress: Record<string, GrammarProgress>;
   vocabKnowledge: Record<string, VocabProgress>;
   readingProgress: Record<string, ReadingPassageProgress>;
+  learnedForms: ReadonlySet<FormId>;
 }
 
 /** So many grammar topics must have been answered correctly before a kind of text joins in. */
 export const LISTENING_UNLOCK = 5;
 export const READING_UNLOCK = 8;
 const QUIZ_QUESTIONS = 2;
-
-/** A form is only asked once one of the topics that teach it has been answered correctly. */
-export const VERB_FORM_TOPICS = {
-  masu: ['n5-masu-past', 'n5-masu-neg'],
-  te: ['n5-te-form', 'n5-te-kudasai'],
-  nai: ['n5-nai-de-kudasai', 'n4-nakereba-naranai', 'n4-nakute-mo-ii'],
-  ta: ['n5-ta-koto-ga-aru', 'n5-tari-tari', 'n5-hou-ga-ii'],
-  potential: ['n4-potential'],
-  ba: ['n4-ba'],
-} satisfies Partial<Record<VerbForm, string[]>>;
-export const ADJ_FORM_TOPICS = {
-  negative: ['n5-adj-i-na'],
-  past: ['n5-adj-i-na'],
-  adverb: ['n5-naru', 'n4-ku-suru'],
-  ba: ['n4-ba'],
-} satisfies Partial<Record<AdjForm, string[]>>;
 
 function shuffled<T>(items: readonly T[], rng: () => number): T[] {
   return items
@@ -113,26 +98,17 @@ function buildVocabExtra({ levelFilter, vocabKnowledge }: DailyExtraInput, rng: 
 }
 
 function buildConjugationExtra(
-  { levelFilter, grammarProgress }: DailyExtraInput,
+  { levelFilter, grammarProgress, learnedForms }: DailyExtraInput,
   rng: () => number,
 ): DailyExtra | null {
-  const practicedForms = (topicsByForm: Record<string, string[]>) =>
-    Object.keys(topicsByForm).filter((form) =>
-      topicsByForm[form].some((id) => getGrammarProgress(grammarProgress, id).mastery >= 1),
-    );
-  const verbForms = practicedForms(VERB_FORM_TOPICS);
-  const adjForms = practicedForms(ADJ_FORM_TOPICS);
-  if (verbForms.length + adjForms.length === 0) return null;
-
+  const drillForms = getDrillForms(learnedForms);
   const level = levelFilter === 'N5' || getRecommendedJlptLevel(grammarProgress) === 'N5' ? 'N5' : 'all';
   const questions: DailyExtraQuestion[] = [];
   const usedWords = new Set<string>();
   const start = Math.floor(rng() * 10_000);
-  // buildQuestion walks through words and forms by seed, so the next seeds are tried until the form fits.
-  for (let seed = start; seed < start + 400 && questions.length < QUIZ_QUESTIONS; seed += 1) {
-    const q = buildQuestion(level, seed);
-    const allowed = seed % 3 === 2 ? adjForms : verbForms;
-    if (!allowed.includes(q.form) || usedWords.has(q.baseDict)) continue;
+  for (let seed = start; seed < start + 40 && questions.length < QUIZ_QUESTIONS; seed += 1) {
+    const q = buildQuestion(level, seed, drillForms);
+    if (!q || usedWords.has(q.baseDict)) continue;
     usedWords.add(q.baseDict);
     questions.push({
       id: `conj-${seed}`,
@@ -160,11 +136,12 @@ function pickText<T extends { level: JlptLevel }>(
   items: T[],
   textOf: (item: T) => string,
   keyOf: (item: T) => string,
-  { levelFilter, grammarProgress, vocabKnowledge, readingProgress }: DailyExtraInput,
+  { levelFilter, grammarProgress, vocabKnowledge, readingProgress, learnedForms }: DailyExtraInput,
 ): T | null {
   const reachedN4 = levelFilter === 'N4' || getRecommendedJlptLevel(grammarProgress) === 'N4';
   const fitting = items
     .filter((item) => (levelFilter === 'all' ? item.level === 'N5' || reachedN4 : item.level === levelFilter))
+    .filter((item) => findForms(textOf(item)).every((form) => learnedForms.has(form)))
     .map((item) => {
       const { unknownCount, totalWords } = assessJapaneseTextFit(
         textOf(item),

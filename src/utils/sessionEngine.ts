@@ -90,7 +90,9 @@ function arrangeAntiRepetition(items: Exercise[]): Exercise[] {
   return ordered;
 }
 
-import { generateExerciseForGrammar } from './sentenceGenerator';
+import { FormId } from '../data/formLessons';
+import { buildGeneratedExercise, GENERATOR_BANK, generateExerciseForGrammar } from './sentenceGenerator';
+import { formsOfExercise, formsOfSentence } from './verbForms';
 
 const GENERATED_ROTATION: ExerciseType[] = ['cloze', 'puzzle', 'translate'];
 
@@ -99,20 +101,45 @@ function nextGeneratedType(previous?: ExerciseType | null): ExerciseType {
   return shuffle(GENERATED_ROTATION.filter((t) => t !== previous))[0];
 }
 
+const topicFormsCache = new Map<string, { core: FormId[]; all: FormId[][] }>();
+
+/** Conjugations of all tasks of a topic; `core` are the ones it is really about, found in 4 of 10 tasks or more. */
+function getTopicForms(grammarId: string): { core: FormId[]; all: FormId[][] } {
+  let entry = topicFormsCache.get(grammarId);
+  if (!entry) {
+    const all = [
+      ...EXERCISES.filter((ex) => ex.grammarId === grammarId),
+      ...(GENERATOR_BANK[grammarId]?.sentences ?? []).map((s) => buildGeneratedExercise(grammarId, 'cloze', s, 0)),
+    ].map(formsOfExercise);
+    const core = [...new Set(all.flat())].filter(
+      (form) => all.filter((forms) => forms.includes(form)).length >= all.length * 0.4,
+    );
+    entry = { core, all };
+    topicFormsCache.set(grammarId, entry);
+  }
+  return entry;
+}
+
+/** Endless practice draws from at least so many topics; new ones fill up in teaching order. */
+const MIN_ENDLESS_TOPICS = 5;
+
+/**
+ * `learnedForms`: conjugations whose lesson is done. Tasks with other ones are only picked if the topic is about
+ * them; the session then shows the lesson first. Without it (level test) every task may come.
+ */
 export function buildSession(
   config: SessionConfig,
   progressMap: Record<string, GrammarProgress>,
   recentExerciseIds: string[] = [],
   completedStaticIds: string[] = [],
-  allGrammar = GRAMMAR_POINTS,
-  allExercises = EXERCISES,
+  learnedForms?: ReadonlySet<FormId>,
 ): Exercise[] {
   const targetCount = config.count ?? (config.mode === 'quick5' ? 5 : 8);
   const completedSet = new Set(completedStaticIds);
   const recentSet = new Set(recentExerciseIds.slice(-18));
   const now = Date.now();
 
-  const matchingGrammar = allGrammar.filter((gp) => {
+  const matchingGrammar = GRAMMAR_POINTS.filter((gp) => {
     if (config.topicId) return gp.id === config.topicId;
     if (config.categoryId && gp.category !== config.categoryId) return false;
     if (config.levelFilter !== 'all' && gp.level !== config.levelFilter) return false;
@@ -121,21 +148,50 @@ export function buildSession(
 
   if (matchingGrammar.length === 0) return [];
 
-  // Endless mode: 100% freshly generated varied sentences across matching N5/N4 grammar
+  // Lessons shown earlier in this session count as well.
+  const knownForms = new Set(learnedForms);
+  const areFormsOpen = (grammarId: string): ((forms: FormId[]) => boolean) => {
+    if (!learnedForms) return () => true;
+    const { core, all } = getTopicForms(grammarId);
+    const isOpen = (forms: FormId[]) => forms.every((f) => knownForms.has(f) || core.includes(f));
+    return all.some(isOpen) ? isOpen : () => true;
+  };
+  const generate = (grammarId: string, type: ExerciseType) => {
+    const isOpen = areFormsOpen(grammarId);
+    return generateExerciseForGrammar(grammarId, type, Math.random, (sentence, written) =>
+      isOpen(formsOfSentence(grammarId, sentence, written)),
+    );
+  };
+
+  // Endless mode: 100% freshly generated varied sentences across the grammar learned so far
   if (config.mode === 'endless') {
     const generated: Exercise[] = [];
-    const pool = shuffle(matchingGrammar);
+    const usedSentences = new Set<string>();
+    const germanOf = (ex: Exercise) => ('promptDe' in ex ? ex.promptDe.replace(/^[^„]*/, '') : ex.id);
+    const isStarted = (gp: GrammarPoint) => getGrammarProgress(progressMap, gp.id).lastPracticedAt !== null;
+    const started = matchingGrammar.filter(isStarted);
+    const fillUp = matchingGrammar
+      .filter((gp) => !isStarted(gp))
+      .slice(0, Math.max(0, MIN_ENDLESS_TOPICS - started.length));
+    const pool = shuffle([...started, ...fillUp]);
     for (let i = 0; i < targetCount; i += 1) {
       const gp = pool[i % pool.length];
       const prevType = generated.length > 0 ? generated[generated.length - 1].type : undefined;
-      const ex = generateExerciseForGrammar(gp.id, nextGeneratedType(prevType));
-      if (ex) generated.push(ex);
+      let ex = generate(gp.id, nextGeneratedType(prevType));
+      // With few topics a sentence could come up twice in one round.
+      for (let tries = 0; ex && usedSentences.has(germanOf(ex)) && tries < 6; tries += 1) {
+        ex = generate(gp.id, nextGeneratedType(prevType));
+      }
+      if (!ex) continue;
+      generated.push(ex);
+      usedSentences.add(germanOf(ex));
+      for (const form of formsOfExercise(ex)) knownForms.add(form);
     }
     return arrangeAntiRepetition(generated);
   }
 
   const exercisesByGrammar = new Map<string, Exercise[]>();
-  for (const ex of allExercises) {
+  for (const ex of EXERCISES) {
     if (!exercisesByGrammar.has(ex.grammarId)) {
       exercisesByGrammar.set(ex.grammarId, []);
     }
@@ -152,13 +208,15 @@ export function buildSession(
     const isFresh = p.correctCount === 0 && p.wrongCount === 0;
     const mastery = p.mastery;
 
-    const uncompletedStatic = (exercisesByGrammar.get(grammarId) ?? []).filter(
+    const isOpen = areFormsOpen(grammarId);
+    const statics = (exercisesByGrammar.get(grammarId) ?? []).filter((ex) => isOpen(formsOfExercise(ex)));
+    const uncompletedStatic = statics.filter(
       (ex) => !usedExerciseIds.has(ex.id) && !completedSet.has(ex.id),
     );
 
     // Fix and dialogue tasks only exist hand-written. Without repeats they would vanish for good once solved.
     if (config.mode === 'daily' && mastery >= 2 && Math.random() < 0.34) {
-      const repeatable = (exercisesByGrammar.get(grammarId) ?? []).filter(
+      const repeatable = statics.filter(
         (ex) =>
           (ex.type === 'fix' || ex.type === 'dialogue') &&
           ex.type !== avoidType &&
@@ -176,14 +234,14 @@ export function buildSession(
         mastery >= 3
           ? 'translate'
           : nextGeneratedType(avoidType);
-      const gen = generateExerciseForGrammar(grammarId, preferredType);
+      const gen = generate(grammarId, preferredType);
       if (gen) return gen;
     }
 
     const freshPool = uncompletedStatic.filter((ex) => !recentSet.has(ex.id));
     const basePool = freshPool.length > 0 ? freshPool : uncompletedStatic;
     if (basePool.length === 0) {
-      return generateExerciseForGrammar(grammarId, mastery >= 3 ? 'translate' : 'cloze');
+      return generate(grammarId, mastery >= 3 ? 'translate' : 'cloze');
     }
 
     let difficultyPool = basePool;
@@ -202,13 +260,16 @@ export function buildSession(
 
   // Topic mode: mix unseen static + generated (100% generated once topic static cards are done)
   if (config.mode === 'topic' && config.topicId) {
+    const isOpen = areFormsOpen(config.topicId);
     const uncompleted = shuffle(
-      (exercisesByGrammar.get(config.topicId) ?? []).filter((ex) => !completedSet.has(ex.id)),
+      (exercisesByGrammar.get(config.topicId) ?? [])
+        .filter((ex) => isOpen(formsOfExercise(ex)))
+        .filter((ex) => !completedSet.has(ex.id)),
     );
     const chosenTopic: Exercise[] = uncompleted.slice(0, targetCount);
     while (chosenTopic.length < targetCount) {
       const prevType = chosenTopic.length > 0 ? chosenTopic[chosenTopic.length - 1].type : undefined;
-      const gen = generateExerciseForGrammar(config.topicId, nextGeneratedType(prevType));
+      const gen = generate(config.topicId, nextGeneratedType(prevType));
       if (!gen) break;
       chosenTopic.push(gen);
     }
@@ -252,6 +313,7 @@ export function buildSession(
       if (ex) {
         out.push(ex);
         usedIds.add(ex.id);
+        for (const form of formsOfExercise(ex)) knownForms.add(form);
       }
     }
     return out;
@@ -278,7 +340,8 @@ export function buildSession(
     // Reviews keep their order, oldest first; the picker already varies the exercise types.
     ...dueChosen,
     ...weakChosen,
-    ...arrangeAntiRepetition(freshChosen),
+    // New topics build on each other, so they stay in teaching order.
+    ...freshChosen,
     ...arrangeAntiRepetition(restChosen),
   ];
 

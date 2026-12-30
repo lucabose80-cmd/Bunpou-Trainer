@@ -80,7 +80,7 @@ describe('curriculum integrity', () => {
         expect(ex.acceptedFixes.length).toBeGreaterThan(0);
       } else if (ex.type === 'puzzle') {
         expect(ex.tokens.length).toBeGreaterThanOrEqual(2);
-      } else {
+      } else if (ex.type !== 'own') {
         expect(ex.acceptedAnswers.length).toBeGreaterThan(0);
         expect(ex.acceptedKana.length).toBeGreaterThan(0);
       }

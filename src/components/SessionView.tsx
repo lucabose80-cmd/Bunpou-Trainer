@@ -9,6 +9,7 @@ import {
   VocabHelpMode,
   VocabProgress,
 } from '../types/grammar';
+import { checkOwnSentence, SentenceCheck } from '../utils/ownSentence/check';
 import { evaluateExerciseAnswer, getPoliteness } from '../utils/politeness';
 import { DailyExtra } from '../utils/dailyExtras';
 import { getGrammarProgress } from '../utils/sessionEngine';
@@ -21,6 +22,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CatchUpSummary } from './CatchUpSummary';
 import { DailyExtraCard } from './DailyExtraCard';
 import { JapaneseInput } from './JapaneseInput';
+import { OwnSentenceNotice, OwnSentenceResult } from './OwnSentence';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
 
@@ -30,6 +32,7 @@ const TYPE_LABELS: Record<ExerciseType, string> = {
   puzzle: 'Satz-Puzzle',
   fix: 'Fehler-Detektiv',
   dialogue: 'Mini-Dialog',
+  own: 'Eigener Satz',
 };
 
 function getFeedbackSpeakText(ex: Exercise): string {
@@ -38,6 +41,7 @@ function getFeedbackSpeakText(ex: Exercise): string {
       return `${ex.sentenceBefore}${ex.displayAnswer}${ex.sentenceAfter}`;
     case 'translate':
     case 'dialogue':
+    case 'own':
       return ex.displayAnswer;
     case 'puzzle':
       return ex.tokens.join('');
@@ -139,6 +143,7 @@ export function SessionView({
   const [showHiddenVocab, setShowHiddenVocab] = useState(false);
   const [lookedUpThisCard, setLookedUpThisCard] = useState<Set<string>>(() => new Set());
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  const [ownCheck, setOwnCheck] = useState<SentenceCheck | null>(null);
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionAnswered, setSessionAnswered] = useState(0);
   const [forgotten, setForgotten] = useState<string[]>([]);
@@ -184,6 +189,7 @@ export function SessionView({
     setShowHiddenVocab(false);
     setLookedUpThisCard(new Set());
     setFeedback(null);
+    setOwnCheck(null);
   }, [index]);
 
   useEffect(() => {
@@ -386,8 +392,32 @@ export function SessionView({
     );
   };
 
+  const finishOwnSentence = (isCorrect: boolean, feedbackDe: string, canOverride = false) =>
+    commitOutcome(isCorrect, {
+      verdict: isCorrect ? 'correct' : 'wrong',
+      feedbackDe,
+      answerDisplay: getSolution(current),
+      explanationDe: current.explanationDe,
+      canOverride,
+    });
+
   const handleCheckText = () => {
     if (feedback) return;
+
+    if (current.type === 'own') {
+      const helpers = current.vocabHints.map(({ jp, de }) => {
+        const [word, reading = word] = jp.split(/ \(|\)/);
+        return { jp: word, reading, de };
+      });
+      const check = checkOwnSentence(textInput, current.grammarId, helpers);
+      setOwnCheck(check);
+      if (check.verdict === 'correct') {
+        finishOwnSentence(true, 'Gut gebaut! Ich habe keinen Fehler gefunden.');
+      } else if (check.verdict === 'wrong') {
+        finishOwnSentence(false, check.issues.length > 1 ? 'Hier stimmt etwas noch nicht.' : 'Fast! Eine Stelle stimmt noch nicht.', true);
+      }
+      return;
+    }
 
     if (current.type === 'cloze' || current.type === 'translate' || current.type === 'dialogue') {
       const result = evaluateExerciseAnswer(current, textInput);
@@ -666,6 +696,57 @@ export function SessionView({
           </>
         )}
 
+        {current.type === 'own' && (
+          <>
+            <h2><RubyText text={current.promptDe} className="jp-prose" /></h2>
+            <p className="muted">
+              {current.vocabHints.length > 1
+                ? 'Benutze mindestens eins dieser Wörter. Der Rest ist deine Idee.'
+                : 'Worum es geht, ist deine Idee.'}
+            </p>
+            <div className="hint-chips">
+              {current.vocabHints.map((vh) => (
+                <span key={vh.jp} className="vocab-chip">
+                  <strong><RubyText text={hintToRuby(vh.jp)} /></strong> {vh.de}
+                </span>
+              ))}
+            </div>
+            <JapaneseInput
+              id={`input-${current.id}`}
+              label="Eigenen Satz schreiben"
+              value={textInput}
+              onChange={(next) => {
+                setTextInput(next);
+                setOwnCheck(null);
+              }}
+              onSubmit={handleCheckText}
+              romajiEnabled={romajiEnabled}
+              placeholder="Dein eigener Satz …"
+              disabled={!!feedback}
+            />
+            {ownCheck && !feedback && (
+              <OwnSentenceNotice
+                exercise={current}
+                grammar={grammar}
+                check={ownCheck}
+                onDecide={(ok) => finishOwnSentence(ok, ok ? 'Als richtig gewertet.' : 'Kein Problem, das kommt wieder dran.')}
+              />
+            )}
+            {!feedback && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setOwnCheck(null);
+                  finishOwnSentence(false, 'Hier ist ein Beispiel. Die Aufgabe kommt noch einmal.');
+                }}
+              >
+                Mir fällt nichts ein, Beispiel zeigen
+              </button>
+            )}
+          </>
+        )}
+
         {current.type === 'dialogue' && (
           <>
             <p className="muted">{current.contextDe}</p>
@@ -822,7 +903,9 @@ export function SessionView({
               <span>{feedback.feedbackDe}</span>
             </div>
             <div className="feedback-answer">
-              {politeness?.asked === 'both' ? (
+              {current.type === 'own' ? (
+                <OwnSentenceResult exercise={current} input={textInput} check={ownCheck} />
+              ) : politeness?.asked === 'both' ? (
                 <>
                   <div className="feedback-form-label">Höflich</div>
                   <RubyText text={feedback.answerDisplay} />
@@ -833,6 +916,11 @@ export function SessionView({
                 <RubyText text={feedback.answerDisplay} />
               )}
             </div>
+            {current.type === 'own' && ownCheck?.verdict === 'correct' && (
+              <p className="muted" style={{ fontSize: '0.82rem' }}>
+                Geprüft sind Regel, Formen und Partikeln, nicht ob der Satz inhaltlich passt.
+              </p>
+            )}
             <p className="muted" style={{ color: 'var(--ink)', fontSize: '0.88rem' }}><RubyText text={feedback.explanationDe} className="jp-prose" /></p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
               <SpeakButton text={feedbackSpeakText} speed="normal" label="Anhören" />

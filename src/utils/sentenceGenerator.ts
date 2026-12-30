@@ -2,8 +2,13 @@ import { GENERATOR_JLPT } from '../data/generatorBankJlpt';
 import { GENERATOR_N4 } from '../data/generatorBankN4';
 import { GENERATOR_N5 } from '../data/generatorBankN5';
 import { GeneratorPoint, GeneratorSentence } from '../data/generatorBankTypes';
-import { Exercise, ExerciseType } from '../types/grammar';
+import { getGrammarById } from '../data';
+import { FULL_VOCAB_LIST } from '../data/vocabBank';
+import { Exercise, ExerciseType, VocabHint } from '../types/grammar';
 import { withFreeVariants } from './answerVariants';
+import { verbForm } from './ownSentence/lexicon';
+import { Parsed, parseSentence } from './ownSentence/parser';
+import { ruleWords } from './ownSentence/rules';
 import { rubyToKana, stripRuby } from './rubyParser';
 import { findVocabHints } from './vocabHints';
 
@@ -120,6 +125,53 @@ export function buildGeneratedExercise(
     promptDe: `Baue den Satz: „${sentence.de}“`,
     tokens: parsed.tokens,
     distractor: sentence.distractor ?? point.distractor,
+  };
+}
+
+/** Words that say nothing about a topic. */
+const NO_HELPERS = new Set(['私', 'とても', 'もう', 'まだ', 'あまり', '全然', 'これ', 'それ', 'あれ', '前']);
+
+/** 話 found in 話して is the verb 話す. */
+function asUsedIn(sentence: Parsed, { jp, de }: VocabHint): VocabHint {
+  const [word, reading = word] = jp.split(/ \(|\)/);
+  if (sentence.tokens.some((t) => t.lemma === reading)) return { jp, de };
+  const verb = sentence.tokens.map((t) => t.form?.verb).find((v) => v && verbForm(v, 'masuStem') === reading);
+  const entry = verb && FULL_VOCAB_LIST.find((v) => v.reading === verb.kana && v.jp[0] === word[0]);
+  return entry ? { jp: `${entry.jp} (${entry.reading})`, de: entry.de } : { jp, de };
+}
+
+/** Task to write an own sentence. A sentence of the bank gives the helper words and the example. */
+export function generateOwnSentenceExercise(grammarId: string, rng: () => number = Math.random): Exercise | null {
+  const point = GENERATOR_BANK[grammarId];
+  const grammar = getGrammarById(grammarId);
+  if (!point || !grammar) return null;
+  // Words that belong to the rule itself would give it away.
+  const taken = ruleWords(grammarId);
+  let best: { sentence: GeneratorSentence; hints: VocabHint[] } | null = null;
+  for (let i = 0; i < 4 && (best?.hints.length ?? 0) < 2; i += 1) {
+    const sentence = nextSentence(grammarId, point, rng);
+    const { full } = parseGeneratorSentence(sentence.jp);
+    const parsed = parseSentence(stripRuby(full));
+    const hints = findVocabHints(full).map((hint) => asUsedIn(parsed, hint)).filter(({ jp }) => {
+      const [word, reading = word] = jp.split(/ \(|\)/);
+      return reading.length > 1 && !NO_HELPERS.has(word) && !taken.has(word) && !taken.has(reading);
+    });
+    if (!best || hints.length > best.hints.length) best = { sentence, hints };
+  }
+  if (!best) return null;
+  const { sentence, hints } = best;
+  return {
+    id: `gen-${grammarId}-own-${Math.floor(rng() * 1_000_000)}`,
+    grammarId,
+    type: 'own',
+    isGenerated: true,
+    hint: point.hint,
+    explanationDe: grammar.summaryDe,
+    promptDe: `Bau einen eigenen Satz mit „${grammar.pattern}“.`,
+    // The verb usually stands last, so it stays in.
+    vocabHints: hints.length > 3 ? [...hints.slice(0, 2), hints[hints.length - 1]] : hints,
+    displayAnswer: parseGeneratorSentence(sentence.jp).full,
+    exampleDe: sentence.de,
   };
 }
 

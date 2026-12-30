@@ -90,13 +90,33 @@ function arrangeAntiRepetition(items: Exercise[]): Exercise[] {
   return ordered;
 }
 
-import { generateExerciseForGrammar } from './sentenceGenerator';
+import { generateExerciseForGrammar, generateOwnSentenceExercise } from './sentenceGenerator';
 
 const GENERATED_ROTATION: ExerciseType[] = ['cloze', 'puzzle', 'translate'];
 
 /** Random generated exercise type that differs from the previous exercise. */
 function nextGeneratedType(previous?: ExerciseType | null): ExerciseType {
   return shuffle(GENERATED_ROTATION.filter((t) => t !== previous))[0];
+}
+
+/** From this mastery on (of 5) a grammar point is asked with a sentence of one's own. */
+export const OWN_SENTENCE_MASTERY = 4;
+
+/** Turns up to a third of the tasks, all of well-known grammar points, into own sentences. */
+function withOwnSentences(
+  exercises: Exercise[],
+  targetCount: number,
+  progressMap: Record<string, GrammarProgress>,
+): Exercise[] {
+  let left = Math.floor(targetCount / 3);
+  let previous = false;
+  return exercises.map((ex) => {
+    const isReady = getGrammarProgress(progressMap, ex.grammarId).mastery >= OWN_SENTENCE_MASTERY;
+    const own = isReady && left > 0 && !previous ? generateOwnSentenceExercise(ex.grammarId) : null;
+    previous = !!own;
+    if (own) left -= 1;
+    return own ?? ex;
+  });
 }
 
 export function buildSession(
@@ -212,7 +232,7 @@ export function buildSession(
       if (!gen) break;
       chosenTopic.push(gen);
     }
-    return arrangeAntiRepetition(chosenTopic);
+    return withOwnSentences(arrangeAntiRepetition(chosenTopic), targetCount, progressMap);
   }
 
   const byAge = (a: GrammarPoint, b: GrammarPoint) =>
@@ -295,7 +315,7 @@ export function buildSession(
     }
   }
 
-  return combined;
+  return config.mode === 'level_check' ? combined : withOwnSentences(combined, targetCount, progressMap);
 }
 
 /** Counts one answer towards today, history, totals and the daily streak. */

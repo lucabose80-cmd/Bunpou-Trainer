@@ -80,7 +80,7 @@ export function HomeView({
         <div>
           <h1>Grammatik aktiv üben, statt nur tippen</h1>
           <p className="muted" style={{ marginTop: 6 }}>
-            5 wechselnde Übungstypen + Offline-Satz-Generator für immer neue Sätze.
+            6 wechselnde Übungstypen + Offline-Satz-Generator für immer neue Sätze.
           </p>
         </div>
 

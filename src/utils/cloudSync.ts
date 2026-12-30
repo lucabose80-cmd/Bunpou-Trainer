@@ -8,14 +8,21 @@ import {
   UserState,
 } from '../types/grammar';
 import { grammarAppShares } from './examReadiness';
+import { OtherAppState } from './knownVocabSync';
+import { dropVocabBefore } from './sharedVocabCount';
 import { mergeVocabKnowledge } from './vocabKnowledge';
 
 export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
 
 let cloudTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPayload: { uid: string; state: UserState } | null = null;
-/** Nothing is written before the first cloud state arrived: an empty new device would overwrite it. */
+/**
+ * Nur beschreiben, solange der Stand vom Server aktuell ist. Vorher würde ein leeres neues Gerät ihn überschreiben
+ * oder ein lange nicht geöffnetes Gerät gelöschten Fortschritt zurückbringen.
+ */
 let readyUid: string | null = null;
+/** Letztes Zurücksetzen, das der Stand in der Cloud schon kennt. */
+let cloudResetAt = '';
 /** Content last seen on the server; pushing it again would only echo back through the listener. */
 let lastRemoteContent: { uid: string; key: string } | null = null;
 
@@ -73,7 +80,51 @@ export function buildBunpouCloudPayload(state: UserState) {
     examReadiness: grammarAppShares(state.progress ?? {}, state.readingProgress ?? {}),
     settings: state.settings,
     updatedAt: state.updatedAt ?? new Date().toISOString(),
+    // Nur mitschicken, wenn gesetzt: Ein Gerät, das nichts vom Zurücksetzen weiß, soll es nicht aufheben.
+    ...(state.resetAt ? { resetAt: state.resetAt } : {}),
   };
+}
+
+/** Entfernt Fortschritt, der vor einem Zurücksetzen auf einem anderen Gerät oder in der anderen App entstanden ist. */
+function dropProgressBefore<T extends Partial<UserState>>(state: T, resetAt: string): T {
+  const keepNewer = <E>(entries: Record<string, E> | undefined, getTime: (e: E) => string | null | undefined) =>
+    Object.fromEntries(Object.entries(entries ?? {}).filter(([, e]) => (getTime(e) ?? '') > resetAt));
+  return {
+    ...state,
+    vocabKnowledge: dropVocabBefore(state.vocabKnowledge ?? {}, resetAt),
+    progress: keepNewer(state.progress, (e) => e.lastPracticedAt),
+    readingProgress: keepNewer(state.readingProgress, (e) => e.completedAt),
+    seenIntroIds: [],
+    completedStaticIds: [],
+    recentExerciseIds: [],
+    passedChecks: [],
+    history: {},
+    streakDays: 0,
+    lastActiveDate: null,
+    totalAnswered: 0,
+    totalCorrect: 0,
+    todayStats: state.todayStats ? { ...state.todayStats, answered: 0, correct: 0 } : undefined,
+    resetAt,
+  };
+}
+
+/** Kennt nur eine Seite das letzte Zurücksetzen, verliert die andere zuerst ihren älteren Fortschritt. */
+function alignResets(
+  local: UserState,
+  remote: Partial<UserState>,
+): [UserState, Partial<UserState>] {
+  const localReset = local.resetAt ?? '';
+  const remoteReset = remote.resetAt ?? '';
+  if (remoteReset > localReset) return [dropProgressBefore(local, remoteReset), remote];
+  if (localReset > remoteReset) return [local, dropProgressBefore(remote, localReset)];
+  return [local, remote];
+}
+
+/** Übernimmt Vokabeln und Zurücksetzen aus der anderen App. Ohne Änderung kommt dasselbe Objekt zurück. */
+export function mergeOtherAppState(localState: UserState, remoteState: OtherAppState): UserState {
+  const [local, remote] = alignResets(localState, remoteState);
+  const vocabKnowledge = mergeVocabKnowledge(local.vocabKnowledge, remote.vocabKnowledge ?? {});
+  return vocabKnowledge === local.vocabKnowledge ? local : { ...local, vocabKnowledge };
 }
 
 /** The streak belongs to its last active day, so an expired one must not survive the merge. */
@@ -96,9 +147,10 @@ function mergeStreak(
 
 /** Returns the same `local` reference when the remote state adds nothing new. */
 export function mergeUserStateWithRemote(
-  local: UserState,
-  remote: Partial<UserState>,
+  localState: UserState,
+  remoteState: Partial<UserState>,
 ): UserState {
+  const [local, remote] = alignResets(localState, remoteState);
   const mergedProgress: Record<string, GrammarProgress> = { ...local.progress };
   if (remote.progress && typeof remote.progress === 'object') {
     for (const [id, r] of Object.entries(remote.progress)) {
@@ -213,7 +265,7 @@ export function mergeUserStateWithRemote(
         : local.settings,
     updatedAt: remoteIsNewer ? remoteUpdated : local.updatedAt,
   };
-  return stableStringify(merged) === stableStringify(local) ? local : merged;
+  return stableStringify(merged) === stableStringify(localState) ? localState : merged;
 }
 
 export function subscribeCloudState(
@@ -223,17 +275,22 @@ export function subscribeCloudState(
   onReady?: () => void,
 ): Unsubscribe {
   readyUid = null;
+  cloudResetAt = '';
   const ref = doc(db, 'users', uid, 'apps', 'bunpou-trainer');
   return onSnapshot(
     ref,
+    { includeMetadataChanges: true },
     (snap) => {
-      if (!snap.exists() && snap.metadata.fromCache) {
-        onStatus?.('offline');
+      const remote = snap.exists() ? (snap.data() as Partial<UserState>) : null;
+      if (snap.metadata.fromCache) {
+        readyUid = null;
+        onStatus?.(navigator.onLine === false ? 'offline' : 'syncing');
+        if (remote) onRemote(remote);
         return;
       }
       if (!snap.metadata.hasPendingWrites) onStatus?.('synced');
-      if (snap.exists()) {
-        const remote = snap.data() as Partial<UserState>;
+      cloudResetAt = remote?.resetAt ?? '';
+      if (remote) {
         lastRemoteContent = { uid, key: cloudContentKey(remote) };
         onRemote(remote);
       }
@@ -257,11 +314,11 @@ async function pushNow(
 ): Promise<void> {
   try {
     onStatus?.('syncing');
-    await setDoc(
-      doc(db, 'users', uid, 'apps', 'bunpou-trainer'),
-      buildBunpouCloudPayload(state),
-      { merge: true },
-    );
+    const ref = doc(db, 'users', uid, 'apps', 'bunpou-trainer');
+    const payload = buildBunpouCloudPayload(state);
+    // Nach dem Zurücksetzen muss der alte Stand ersetzt statt ergänzt werden.
+    if ((state.resetAt ?? '') > cloudResetAt) await setDoc(ref, payload);
+    else await setDoc(ref, payload, { merge: true });
     onStatus?.('synced');
   } catch (err) {
     console.warn('Cloud sync push deferred/offline:', err);
@@ -293,9 +350,11 @@ export function scheduleCloudStatePush(
   onStatus?.('syncing');
   if (readyUid !== uid) return;
   cloudTimer = setTimeout(() => {
+    cloudTimer = null;
+    // Inzwischen offline: bleibt vorgemerkt, bis der Server wieder antwortet.
+    if (readyUid !== uid) return;
     const job = pendingPayload;
     pendingPayload = null;
-    cloudTimer = null;
     if (job) {
       void pushNow(job.uid, job.state, onStatus);
     }
@@ -314,20 +373,4 @@ export function flushCloudStatePush(
   }
   pendingPayload = null;
   void pushNow(uid, state, onStatus);
-}
-
-/** Replaces the cloud copy completely; a merging write would bring the deleted progress back. */
-export async function overwriteCloudState(
-  uid: string,
-  state: UserState,
-  onStatus?: (status: CloudSyncStatus) => void,
-): Promise<void> {
-  try {
-    onStatus?.('syncing');
-    await setDoc(doc(db, 'users', uid, 'apps', 'bunpou-trainer'), buildBunpouCloudPayload(state));
-    onStatus?.('synced');
-  } catch (err) {
-    console.warn('Cloud reset deferred/offline:', err);
-    onStatus?.('offline');
-  }
 }

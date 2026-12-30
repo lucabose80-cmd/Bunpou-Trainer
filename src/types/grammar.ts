@@ -186,6 +186,8 @@ export interface UserState {
   passedChecks: JlptLevel[];
   readingProgress: Record<string, ReadingPassageProgress>;
   updatedAt: string;
+  /** Letztes Zurücksetzen, gilt für Kanji- und Bunpou-Trainer gemeinsam; älterer Fortschritt zählt nicht mehr. */
+  resetAt?: string | null;
   settings: AppSettings;
 }
 

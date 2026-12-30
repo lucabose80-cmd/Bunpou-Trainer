@@ -66,19 +66,26 @@ export function mergeRemoteKnownVocab(
   return next;
 }
 
+/** Was eine App vom gespeicherten Stand der anderen braucht. */
+export interface OtherAppState {
+  vocabKnowledge?: Record<string, VocabProgress>;
+  resetAt?: string | null;
+}
+
 /**
  * Follows the vocabulary in the backup of the Kanji-Trainer app. Unlike the plain lists in `shared/knownVocab`
  * it carries the counts, so reading or looking up a word there counts here as well.
  */
 export function subscribeOtherAppVocab(
   uid: string,
-  onChange: (vocab: Record<string, VocabProgress>) => void,
+  onChange: (remote: OtherAppState) => void,
 ): Unsubscribe {
   return onSnapshot(
     doc(db, 'users', uid, 'apps', 'kanji-trainer'),
     (snap) => {
-      const vocab: unknown = snap.exists() ? snap.data().vocabKnowledge : null;
-      if (vocab && typeof vocab === 'object') onChange(vocab as Record<string, VocabProgress>);
+      if (!snap.exists()) return;
+      const { vocabKnowledge, resetAt } = snap.data() as OtherAppState;
+      onChange({ vocabKnowledge, resetAt });
     },
     (err) => console.warn('Vocab listener paused/offline:', err),
   );

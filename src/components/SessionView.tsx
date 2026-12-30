@@ -23,6 +23,7 @@ import { DailyExtraCard } from './DailyExtraCard';
 import { JapaneseInput } from './JapaneseInput';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
+import { StageNote } from './StageNote';
 
 const TYPE_LABELS: Record<ExerciseType, string> = {
   cloze: 'Lückentext',
@@ -588,9 +589,12 @@ export function SessionView({
         <div className="progress-track" style={{ flex: 1 }}>
           <div className="progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
-        <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
-          {index + 1} / {total}
-        </span>
+        <div style={{ textAlign: 'right' }}>
+          <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
+            {index + 1} / {total}
+          </span>
+          {grammar && <StageNote stage={gpProgress?.mastery ?? 0} subject={grammar.titleDe} />}
+        </div>
       </div>
 
       <article className="card exercise-card">

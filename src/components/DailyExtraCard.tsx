@@ -1,25 +1,32 @@
 import { useContext, useMemo, useRef, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { DailyExtra, DailyExtraKind, DailyExtraQuestion } from '../utils/dailyExtras';
-import { stripRuby } from '../utils/rubyParser';
+import { countJapaneseChars, MAX_CHARS_PER_MINUTE, stripRuby } from '../utils/rubyParser';
 import { getTtsBackend, stopSpeaking } from '../utils/tts';
 import { normalizeVocabKey } from '../utils/vocabKnowledge';
 import { KnownKanjiContext } from './JapaneseText';
 import { RubyText } from './RubyText';
+import { ShadowingCard } from './ShadowingCard';
 import { SpeakButton } from './SpeakButton';
+import { TimedReading } from './TimedReading';
+import { WrittenVocabAnswer } from './WrittenVocabAnswer';
 
 const KIND_LABELS: Record<DailyExtraKind, string> = {
   vocab: 'Vokabel-Quiz',
   conjugation: 'Formen',
   listening: 'Hörverstehen',
   reading: 'Leseverstehen',
+  shadowing: 'Nachsprechen',
 };
 
 interface DailyExtraCardProps {
   extra: DailyExtra;
   nextLabel: string;
   onAnswer: (correct: boolean) => void;
+  romajiEnabled: boolean;
   onVocabLookup: (key: string) => void;
+  onVocabQuiz: (key: string, isCorrect: boolean, written: boolean) => void;
+  onReadTime: (key: string, sec: number) => void;
   onVocabUnassisted: (keys: string[]) => void;
   onComplete: (key: string, score: number, total: number) => void;
   onNext: () => void;
@@ -30,8 +37,11 @@ export function DailyExtraCard({
   extra,
   nextLabel,
   onAnswer,
+  romajiEnabled,
   onVocabLookup,
+  onVocabQuiz,
   onVocabUnassisted,
+  onReadTime,
   onComplete,
   onNext,
 }: DailyExtraCardProps) {
@@ -52,7 +62,8 @@ export function DailyExtraCard({
     [kanji],
   );
   const isListening = extra.kind === 'listening';
-  const done = extra.questions.every((q) => answers[q.id]);
+  const [spoken, setSpoken] = useState(false);
+  const done = extra.shadowing ? spoken : extra.questions.every((q) => answers[q.id]);
   const showText = !isListening || revealed || done || getTtsBackend() === 'unavailable';
 
   const handlePick = (q: DailyExtraQuestion, value: string) => {
@@ -61,7 +72,9 @@ export function DailyExtraCard({
     const ok = value === q.answer;
     setAnswers(next);
     onAnswer(ok);
-    if (q.vocabKey) {
+    if (q.vocabKey && extra.kind === 'vocab') {
+      onVocabQuiz(q.vocabKey, ok, Boolean(q.written));
+    } else if (q.vocabKey) {
       if (ok) onVocabUnassisted([q.vocabKey]);
       else onVocabLookup(q.vocabKey);
     }
@@ -88,7 +101,30 @@ export function DailyExtraCard({
         )}
       </div>
 
-      {extra.textRuby && (
+      {extra.shadowing &&
+        (spoken ? (
+          <strong role="status">Geschafft! Laut mitsprechen trainiert Aussprache und Hören zugleich.</strong>
+        ) : (
+          <ShadowingCard sentences={extra.shadowing} onSentenceDone={onAnswer} onComplete={() => setSpoken(true)} />
+        ))}
+
+      {extra.timed && extra.textRuby && !done && (
+        <TimedReading
+          units={countJapaneseChars(extra.textRuby)}
+          unitDe="Zeichen"
+          maxPerMinute={MAX_CHARS_PER_MINUTE}
+          times={extra.readTimes}
+          onFinish={(sec) => extra.progressKey && onReadTime(extra.progressKey, sec)}
+        >
+          <div style={{ fontSize: '1.12rem', lineHeight: 2.05 }}>
+            <KnownKanjiContext.Provider value={textKanji}>
+              <RubyText text={extra.textRuby} />
+            </KnownKanjiContext.Provider>
+          </div>
+        </TimedReading>
+      )}
+
+      {extra.textRuby && (!extra.timed || done) && (
         <div className="stack" style={{ gap: 10, padding: 16, borderRadius: 12, background: 'var(--surface-2)' }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <SpeakButton text={extra.spokenJp ?? stripRuby(extra.textRuby)} speed="normal" label={isListening ? 'Anhören' : 'Vorlesen'} />
@@ -117,7 +153,15 @@ export function DailyExtraCard({
               {extra.questions.length > 1 ? `${qi + 1}. ` : ''}
               {q.promptDe}
             </strong>
-            {q.wordRuby && (
+            {q.written && q.vocabKey && (
+              <WrittenVocabAnswer
+                vocabKey={q.vocabKey}
+                de={q.wordNote ?? ''}
+                romajiEnabled={romajiEnabled}
+                onAnswer={(ok, typed) => handlePick(q, ok ? q.answer : typed || '?')}
+              />
+            )}
+            {q.wordRuby && (!q.written || picked) && (
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
                 <strong style={{ fontSize: '1.5rem' }}>
                   <RubyText text={q.wordRuby} interactive={false} />
@@ -125,7 +169,7 @@ export function DailyExtraCard({
                 {q.wordNote && <span className="muted" style={{ fontSize: '0.88rem' }}>{q.wordNote}</span>}
               </div>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+            {q.choices.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
               {q.choices.map((c) => {
                 const mark = !picked ? null : c.value === q.answer ? 'matcha' : c.value === picked ? 'accent' : null;
                 return (
@@ -146,12 +190,12 @@ export function DailyExtraCard({
                   </button>
                 );
               })}
-            </div>
+            </div>}
             {picked && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem' }} role="status">
                 <span>
                   <strong style={{ color: picked === q.answer ? 'var(--matcha)' : 'var(--accent)' }}>
-                    {picked === q.answer ? 'Richtig!' : 'Nicht ganz, die richtige Antwort ist markiert.'}
+                    {picked === q.answer ? 'Richtig!' : q.written ? 'Nicht ganz, die richtige Antwort steht oben. Morgen kommt das Wort noch einmal.' : 'Nicht ganz, die richtige Antwort ist markiert.'}
                   </strong>{' '}
                   {q.explanationDe && (
                     <RubyText text={q.explanationDe} className="jp-prose muted" />

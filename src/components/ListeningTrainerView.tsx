@@ -1,5 +1,5 @@
 import { useContext, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, ChevronRight, Eye, EyeOff, Sparkles, Volume2 } from 'lucide-react';
+import { CheckCircle2, ChevronRight, ExternalLink, Eye, EyeOff, Sparkles, Volume2 } from 'lucide-react';
 import { LISTENING_BANK, ListeningExercise } from '../data/listeningBank';
 import {
   GrammarProgress,
@@ -14,10 +14,12 @@ import {
 } from '../utils/comprehensibleInput';
 import { triggerHaptic } from '../utils/haptics';
 import { generateJapaneseListening } from '../utils/practiceGenerators';
-import { speakJapanese } from '../utils/tts';
+import { pickShadowingSentences } from '../utils/shadowing';
+import { speakJapanese, stopSpeaking } from '../utils/tts';
 import { extractReadVocabKeys } from '../utils/vocabHints';
 import { normalizeVocabKey } from '../utils/vocabKnowledge';
 import { JapaneseText, KnownKanjiContext } from './JapaneseText';
+import { ShadowingCard } from './ShadowingCard';
 
 interface ListeningTrainerViewProps {
   defaultLevel: 'all' | JlptLevel;
@@ -30,6 +32,7 @@ interface ListeningTrainerViewProps {
   onVocabUnassisted: (keys: string[]) => void;
 }
 
+const SHADOWING_ROUND = 6;
 const FIT_ORDER: Record<TextFitTier, number> = { fit: 0, stretch: 1, hard: 2 };
 
 export function ListeningTrainerView({
@@ -47,6 +50,9 @@ export function ListeningTrainerView({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [generatedItem, setGeneratedItem] = useState<ListeningExercise | null>(null);
   const [genSeed, setGenSeed] = useState(() => Date.now());
+  const [mode, setMode] = useState<'understand' | 'shadowing'>('understand');
+  const [round, setRound] = useState(0);
+  const [roundDone, setRoundDone] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
   const lookedUpRef = useRef<Set<string>>(new Set());
@@ -72,6 +78,12 @@ export function ListeningTrainerView({
     // Answers change the ranking inputs. Re-sorting then would swap the item on screen,
     // so the order is fixed until the level changes.
   }, [level]);
+
+  // Ratings raise the counters while a round runs; the sentences must stay the same until the next one.
+  const sentences = useMemo(
+    () => (mode === 'shadowing' ? pickShadowingSentences(level, grammarProgress, SHADOWING_ROUND) : []),
+    [mode, level, round],
+  );
 
   const currentIdx = Math.max(0, pool.findIndex((i) => i.id === selectedId));
   const item = generatedItem ?? pool[currentIdx] ?? pool[0];
@@ -150,13 +162,21 @@ export function ListeningTrainerView({
   return (
     <div className="stack">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="muted" style={{ fontSize: '0.82rem' }}>
-            Erst anhören (ohne Text), dann antworten.
-          </span>
-          <button type="button" className="btn-secondary" style={{ padding: '5px 10px', fontSize: '0.78rem' }} onClick={generateFresh}>
-            <Sparkles size={13} /> Neu generieren
-          </button>
+        <div className="segmented" role="group" aria-label="Übungsart wählen">
+          {(['understand', 'shadowing'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              className={mode === m ? 'active' : ''}
+              onClick={() => {
+                stopSpeaking();
+                setMode(m);
+                setRoundDone(false);
+              }}
+            >
+              {m === 'understand' ? 'Verstehen' : 'Nachsprechen'}
+            </button>
+          ))}
         </div>
         <div className="segmented" role="group" aria-label="Level filtern">
           {(['all', 'N5', 'N4'] as const).map((lvl) => (
@@ -166,6 +186,7 @@ export function ListeningTrainerView({
               className={level === lvl ? 'active' : ''}
               onClick={() => {
                 setLevel(lvl);
+                setRoundDone(false);
                 setGeneratedItem(null);
                 setSelectedId(null);
                 setPicked(null);
@@ -178,6 +199,49 @@ export function ListeningTrainerView({
             </button>
           ))}
         </div>
+      </div>
+
+      {mode === 'shadowing' && (
+        <article className="card stack" style={{ gap: 14 }}>
+          <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Sätze nachsprechen</h2>
+          {sentences.length === 0 ? (
+            <p className="muted" style={{ margin: 0 }}>
+              Hier kommen Sätze aus Themen, die du schon geübt hast. Mach zuerst eine Tages-Session{level === 'all' ? '' : ` oder wähle eine andere Stufe als ${level}`}.
+            </p>
+          ) : roundDone ? (
+            <>
+              <p style={{ margin: 0 }}>Runde geschafft! Laut mitsprechen trainiert Aussprache und Hören zugleich.</p>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  setRound((r) => r + 1);
+                  setRoundDone(false);
+                }}
+              >
+                Neue Sätze <ChevronRight size={16} />
+              </button>
+            </>
+          ) : (
+            <ShadowingCard
+              key={`${level}-${round}`}
+              sentences={sentences}
+              onSentenceDone={onRecordAnswer}
+              onComplete={() => setRoundDone(true)}
+            />
+          )}
+        </article>
+      )}
+
+      {mode === 'understand' && (
+      <>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <span className="muted" style={{ fontSize: '0.82rem' }}>
+          Erst anhören (ohne Text), dann antworten.
+        </span>
+        <button type="button" className="btn-secondary" style={{ padding: '5px 10px', fontSize: '0.78rem' }} onClick={generateFresh}>
+          <Sparkles size={13} /> Neu generieren
+        </button>
       </div>
 
       <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
@@ -319,6 +383,16 @@ export function ListeningTrainerView({
           </div>
         )}
       </article>
+      </>
+      )}
+
+      <p className="muted" style={{ margin: 0, fontSize: '0.84rem' }}>
+        Hier spricht eine Computerstimme. Echte Stimmen hörst du kostenlos im Kurs{' '}
+        <a href="https://www.irodori.jpf.go.jp/" target="_blank" rel="noreferrer">
+          Irodori <ExternalLink size={12} />
+        </a>{' '}
+        der Japan Foundation: „Starter“ passt zu N5, „Elementary 1“ und „Elementary 2“ passen zu N4.
+      </p>
     </div>
   );
 }

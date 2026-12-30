@@ -42,6 +42,14 @@ export function rubyToKana(input: string): string {
   return input.replace(RUBY_PATTERN, '$2');
 }
 
+/** Faster than this nobody reads Japanese; native readers reach about 600. */
+export const MAX_CHARS_PER_MINUTE = 1000;
+
+/** Characters to read, without furigana, spaces and punctuation. */
+export function countJapaneseChars(input: string): number {
+  return stripRuby(input).replace(/[\s\p{P}]/gu, '').length;
+}
+
 const KANJI_RUN = /([\u4e00-\u9faf\u3400-\u4dbf々ヶ〆]+)/;
 
 /**

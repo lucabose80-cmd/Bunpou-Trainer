@@ -3,11 +3,14 @@ import { useMemo, useState } from 'react';
 import { FULL_VOCAB_LIST, VocabLevel } from '../data/vocabBank';
 import { VocabProgress, TtsSpeed } from '../types/grammar';
 import { triggerHaptic } from '../utils/haptics';
-import { getVocabProgress, isVocabKnown } from '../utils/vocabKnowledge';
+import { getVocabDueAt } from '../utils/sharedVocabCount';
+import { getVocabProgress, isVocabDue, isVocabKnown } from '../utils/vocabKnowledge';
+import { getGlossParts } from '../utils/vocabWriting';
 import { KanaCheatSheetModal } from './KanaCheatSheetModal';
 import { rubyToKana } from '../utils/rubyParser';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
+import { WrittenVocabAnswer } from './WrittenVocabAnswer';
 
 type StatusFilter = 'all' | 'known' | 'learning' | 'new';
 
@@ -17,8 +20,8 @@ interface VocabViewProps {
   onToggleKnown: (key: string, known: boolean) => void;
   synced: boolean;
   hapticsEnabled?: boolean;
-  onVocabUnassisted?: (keys: string[]) => void;
-  onVocabLookup?: (key: string) => void;
+  romajiEnabled: boolean;
+  onVocabQuiz: (key: string, isCorrect: boolean, written: boolean) => void;
   onRecordAnswer?: (correct: boolean) => void;
 }
 
@@ -29,6 +32,8 @@ export interface VocabRow {
   level: string;
   status: 'known' | 'learning' | 'new';
   progress: VocabProgress;
+  /** Known, but it is time to repeat it. */
+  due?: boolean;
 }
 
 interface VocabQuizQuestion {
@@ -36,19 +41,13 @@ interface VocabQuizQuestion {
   ruby: string;
   de: string;
   choices: string[];
+  /** A repeated word is asked the other way round: German to Japanese, written. */
+  written: boolean;
 }
 
 const levelLabel = (level: string) => (level === 'Extra' ? 'Zusatz' : level);
 
-/** Single meanings without remarks: „Essen (höflich)“ and „Reis / Essen“ share „essen“. */
-function getGlossParts(de: string): string[] {
-  return de
-    .replace(/\([^)]*\)/g, '')
-    .toLowerCase()
-    .split('/')
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
+const getSortDate = ({ due, progress }: VocabRow) => (due ? getVocabDueAt(progress) : progress.lastSeenAt) ?? '';
 
 /** Mehr noch nie gesehene Wörter stellt ein Quiz nicht auf einmal vor. */
 const MAX_NEW_QUIZ_WORDS = 5;
@@ -56,15 +55,15 @@ const MAX_NEW_QUIZ_WORDS = 5;
 export function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | VocabLevel, seed: number, count = 10, maxNew = count): VocabQuizQuestion[] {
   const pool = rows.filter((r) => r.level !== 'SYNC' && (levelFilter === 'all' || r.level === levelFilter));
   if (pool.length < 4) return [];
-  const rank = (s: VocabRow['status']) => (s === 'learning' ? 0 : s === 'new' ? 1 : 2);
+  const rank = (r: VocabRow) => (r.due ? 0 : r.status === 'learning' ? 1 : r.status === 'new' ? 2 : 3);
   // Inside each status the words not seen for longest come first. Ties are shuffled,
   // otherwise every quiz asks the same first new words.
   const sorted = pool
     .map((row) => ({ row, order: Math.random() }))
     .sort(
       (a, b) =>
-        rank(a.row.status) - rank(b.row.status) ||
-        (a.row.progress.lastSeenAt ?? '').localeCompare(b.row.progress.lastSeenAt ?? '') ||
+        rank(a.row) - rank(b.row) ||
+        getSortDate(a.row).localeCompare(getSortDate(b.row)) ||
         a.order - b.order,
     )
     .map((entry) => entry.row);
@@ -86,7 +85,7 @@ export function buildVocabQuiz(rows: VocabRow[], levelFilter: 'all' | VocabLevel
       guard += 1;
     }
     const choices = [item.de, ...distractors].sort((a, b) => a.localeCompare(b));
-    return { key: item.key, ruby: item.ruby, de: item.de, choices };
+    return { key: item.key, ruby: item.ruby, de: item.de, choices, written: Boolean(item.due && item.progress.review) };
   });
 }
 
@@ -96,8 +95,8 @@ export function VocabView({
   onToggleKnown,
   synced,
   hapticsEnabled = false,
-  onVocabUnassisted,
-  onVocabLookup,
+  romajiEnabled,
+  onVocabQuiz,
   onRecordAnswer,
 }: VocabViewProps) {
   const [filter, setFilter] = useState<StatusFilter>('all');
@@ -131,6 +130,7 @@ export function VocabView({
         level: item.level,
         status,
         progress,
+        due: isVocabDue(vocabKnowledge, item.jp),
       });
     }
 
@@ -161,6 +161,7 @@ export function VocabView({
       known: rows.filter((r) => r.status === 'known').length,
       learning: rows.filter((r) => r.status === 'learning').length,
       new: rows.filter((r) => r.status === 'new').length,
+      due: rows.filter((r) => r.due).length,
     }),
     [rows],
   );
@@ -198,12 +199,8 @@ export function VocabView({
     if (!currentQuizQ || quizPicked) return;
     const ok = choice === currentQuizQ.de;
     setQuizPicked(choice);
-    if (ok) {
-      setQuizScore((s) => s + 1);
-      onVocabUnassisted?.([currentQuizQ.key]);
-    } else {
-      onVocabLookup?.(currentQuizQ.key);
-    }
+    if (ok) setQuizScore((s) => s + 1);
+    onVocabQuiz(currentQuizQ.key, ok, currentQuizQ.written);
     onRecordAnswer?.(ok);
     triggerHaptic(ok ? 'success' : 'error', hapticsEnabled);
   };
@@ -215,6 +212,7 @@ export function VocabView({
           <h1>Vokabel-Status</h1>
           <p className="muted">
             {counts.known} bekannt · {counts.learning} am Lernen · {counts.new} neu
+            {counts.due > 0 && ` · ${counts.due} zur Wiederholung`}
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -284,11 +282,20 @@ export function VocabView({
                 <span className="eyebrow">
                   Vokabel-Quiz · {quizIdx + 1} / {quizQuestions.length}
                 </span>
-                <SpeakButton text={currentQuizQ.ruby} speed={ttsSpeed} compact />
+                {(!currentQuizQ.written || quizPicked) && <SpeakButton text={currentQuizQ.ruby} speed={ttsSpeed} compact />}
               </div>
               <div style={{ fontSize: '1.5rem', fontWeight: 700, textAlign: 'center', padding: '8px 0' }}>
-                <RubyText text={currentQuizQ.ruby} interactive={false} />
+                {currentQuizQ.written ? currentQuizQ.de : <RubyText text={currentQuizQ.ruby} interactive={false} />}
               </div>
+              {currentQuizQ.written ? (
+                <WrittenVocabAnswer
+                  key={currentQuizQ.key}
+                  vocabKey={currentQuizQ.key}
+                  de={currentQuizQ.de}
+                  romajiEnabled={romajiEnabled}
+                  onAnswer={(ok) => handleQuizPick(ok ? currentQuizQ.de : 'x')}
+                />
+              ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
                 {currentQuizQ.choices.map((c) => {
                   const isPicked = quizPicked === c;
@@ -323,10 +330,12 @@ export function VocabView({
                   );
                 })}
               </div>
+              )}
               {quizPicked && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontWeight: 700, color: quizPicked === currentQuizQ.de ? 'var(--matcha, #16a34a)' : 'var(--accent)' }}>
-                    {quizPicked === currentQuizQ.de ? '✓ Richtig!' : `✗ Richtig: ${currentQuizQ.de}`}
+                    {quizPicked === currentQuizQ.de ? '✓ Richtig! ' : currentQuizQ.written ? '✗ Richtig: ' : `✗ Richtig: ${currentQuizQ.de}`}
+                    {currentQuizQ.written && <RubyText text={currentQuizQ.ruby} interactive={false} />}
                   </span>
                   <button
                     type="button"

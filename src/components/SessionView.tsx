@@ -69,6 +69,7 @@ interface SessionViewProps {
   extras: DailyExtra[];
   onPracticeAnswer: (correct: boolean) => void;
   onCompletePractice: (key: string, score: number, total: number) => void;
+  onReadTime: (key: string, sec: number) => void;
   progressMap: Record<string, GrammarProgress>;
   seenIntroIds: string[];
   onMarkIntroSeen: (grammarId: string) => void;
@@ -78,9 +79,11 @@ interface SessionViewProps {
   ttsSpeed: TtsSpeed;
   autoSpeak: boolean;
   onVocabLookup: (key: string) => void;
+  onVocabQuiz: (key: string, isCorrect: boolean, written: boolean) => void;
   onVocabUnassisted: (keys: string[]) => void;
   onResult: (grammarId: string, exerciseId: string, isCorrect: boolean) => void;
-  onOverrideCorrect: (grammarId: string, before: GrammarProgress) => void;
+  /** `before` is null for repeats, they do not change the progress. */
+  onOverrideCorrect: (grammarId: string, before: GrammarProgress | null) => void;
   onOpenGrammar: (gp: GrammarPoint) => void;
   onExit: () => void;
   onRestart: () => void;
@@ -117,6 +120,7 @@ export function SessionView({
   extras,
   onPracticeAnswer,
   onCompletePractice,
+  onReadTime,
   progressMap,
   seenIntroIds,
   onMarkIntroSeen,
@@ -126,6 +130,7 @@ export function SessionView({
   ttsSpeed,
   autoSpeak,
   onVocabLookup,
+  onVocabQuiz,
   onVocabUnassisted,
   onResult,
   onOverrideCorrect,
@@ -269,11 +274,13 @@ export function SessionView({
             if (ok) setSessionCorrect((c) => c + 1);
             onPracticeAnswer(ok);
           }}
-          onVocabLookup={(key) => {
-            const word = extra.kind === 'vocab' && extra.questions.find((q) => q.vocabKey === key);
-            if (word) setForgotten((prev) => [...prev, word.wordRuby ?? key]);
-            onVocabLookup(key);
+          onVocabLookup={onVocabLookup}
+          onVocabQuiz={(key, ok, written) => {
+            if (!ok) setForgotten((prev) => [...prev, extra.questions.find((q) => q.vocabKey === key)?.wordRuby ?? key]);
+            onVocabQuiz(key, ok, written);
           }}
+          onReadTime={onReadTime}
+          romajiEnabled={romajiEnabled}
           onVocabUnassisted={onVocabUnassisted}
           onComplete={onCompletePractice}
           onNext={() => {
@@ -361,7 +368,8 @@ export function SessionView({
     if (unassisted.length > 0) {
       onVocabUnassisted(unassisted);
     }
-    onResult(current.grammarId, current.id, isCorrect);
+    if (isFirstAttempt) onResult(current.grammarId, current.id, isCorrect);
+    else onPracticeAnswer(isCorrect);
     if (autoSpeak) {
       speakJapanese(getFeedbackSpeakText(current), ttsSpeed);
     }
@@ -489,7 +497,7 @@ export function SessionView({
       setQueue((prev) => prev.filter((ex, i) => i <= index || ex !== current));
       if (isCatchUp) setForgotten((prev) => prev.slice(0, -1));
     }
-    onOverrideCorrect(current.grammarId, feedback.progressBefore);
+    onOverrideCorrect(current.grammarId, isRepeat ? null : feedback.progressBefore);
     setFeedback({
       ...feedback,
       verdict: 'correct',

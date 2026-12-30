@@ -17,8 +17,9 @@ import { generateJapaneseReading } from '../utils/practiceGenerators';
 import { extractReadVocabKeys } from '../utils/vocabHints';
 import { normalizeVocabKey } from '../utils/vocabKnowledge';
 import { JapaneseText, KnownKanjiContext } from './JapaneseText';
-import { annotateReading } from '../utils/rubyParser';
+import { annotateReading, countJapaneseChars, MAX_CHARS_PER_MINUTE } from '../utils/rubyParser';
 import { SpeakButton } from './SpeakButton';
+import { TimedReading } from './TimedReading';
 
 interface ReadingTrainerViewProps {
   defaultLevel: 'all' | JlptLevel;
@@ -28,6 +29,7 @@ interface ReadingTrainerViewProps {
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
+  onReadTime: (passageId: string, sec: number) => void;
   onVocabUnassisted: (keys: string[]) => void;
 }
 
@@ -47,6 +49,7 @@ export function ReadingTrainerView({
   hapticsEnabled,
   onRecordAnswer,
   onCompletePassage,
+  onReadTime,
   onVocabUnassisted,
 }: ReadingTrainerViewProps) {
   const parentCtx = useContext(KnownKanjiContext);
@@ -55,6 +58,7 @@ export function ReadingTrainerView({
   const [generatedPassage, setGeneratedPassage] = useState<ReadingPassage | null>(null);
   const [genSeed, setGenSeed] = useState(() => Date.now());
   const [step, setStep] = useState<Step>('read');
+  const [isTimed, setIsTimed] = useState(false);
   const [showGlossary, setShowGlossary] = useState(false);
   const [showTextInQuiz, setShowTextInQuiz] = useState(false);
   const [showAllFurigana, setShowAllFurigana] = useState(false);
@@ -104,6 +108,7 @@ export function ReadingTrainerView({
 
   const resetForPassage = (id: string) => {
     setGeneratedPassage(null);
+    setIsTimed(false);
     setSelectedId(id);
     setStep('read');
     setAnswers({});
@@ -123,6 +128,7 @@ export function ReadingTrainerView({
       fresh = generateJapaneseReading(target, seed);
     }
     setGeneratedPassage(fresh);
+    setIsTimed(false);
     setGenSeed(seed);
     setStep('read');
     setAnswers({});
@@ -197,6 +203,7 @@ export function ReadingTrainerView({
               onClick={() => {
                 setLevel(lvl);
                 setGeneratedPassage(null);
+                setIsTimed(false);
                 setSelectedId(null);
                 setStep('read');
                 setAnswers({});
@@ -269,7 +276,25 @@ export function ReadingTrainerView({
           </span>
         </div>
 
-        {step === 'read' && (
+        {step === 'read' && saved?.passed && (
+          <section style={{ padding: 14, borderRadius: 12, border: '1px solid var(--border)' }} aria-label="Auf Zeit lesen">
+            <TimedReading
+              key={passage.id}
+              units={countJapaneseChars(passage.textJp)}
+              unitDe="Zeichen"
+              maxPerMinute={MAX_CHARS_PER_MINUTE}
+              times={saved.readTimes}
+              onFinish={(sec) => onReadTime(passage.id, sec)}
+              onReadingChange={setIsTimed}
+            >
+              <div style={{ fontSize: '1.18rem', lineHeight: 2.1 }}>
+                <JapaneseText text={passage.textJp} />
+              </div>
+            </TimedReading>
+          </section>
+        )}
+
+        {step === 'read' && !isTimed && (
           <>
             <div
               style={{

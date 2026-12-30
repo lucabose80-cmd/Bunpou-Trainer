@@ -20,6 +20,7 @@ import { UpdateBanner } from './components/UpdateBanner';
 import { VocabView } from './components/VocabView';
 import { auth } from './firebase';
 import { signInWithGoogleUnified, signOutUnified } from './utils/nativeAuth';
+import { addReadTime } from './utils/readSpeed';
 import {
   AppSettings,
   Exercise,
@@ -99,6 +100,7 @@ import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY } from './utils/theme';
 import {
   countKnownVocab,
   recordVocabLookup,
+  recordVocabQuiz,
   recordVocabUnassistedExposure,
   setVocabKnownManual,
 } from './utils/vocabKnowledge';
@@ -454,7 +456,7 @@ export function App() {
   }, []);
 
   const handleOverrideCorrect = useCallback(
-    (grammarId: string, before: GrammarProgress) => {
+    (grammarId: string, before: GrammarProgress | null) => {
       setState((prev) => overrideResultAsCorrect(prev, grammarId, before));
     },
     [],
@@ -513,6 +515,25 @@ export function App() {
     }));
   }, []);
 
+  const handleVocabQuiz = useCallback((key: string, isCorrect: boolean, written: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      vocabKnowledge: recordVocabQuiz(prev.vocabKnowledge, key, isCorrect, written),
+    }));
+  }, []);
+
+  const handleReadTime = useCallback((id: string, sec: number) => {
+    setState((prev) => {
+      const existing = prev.readingProgress?.[id];
+      if (!existing) return prev;
+      return {
+        ...prev,
+        readingProgress: { ...prev.readingProgress, [id]: { ...existing, readTimes: addReadTime(existing.readTimes, sec) } },
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  }, []);
+
   const handleVocabUnassisted = useCallback((keys: string[]) => {
     setState((prev) => ({
       ...prev,
@@ -542,7 +563,7 @@ export function App() {
         ...prev,
         readingProgress: {
           ...(prev.readingProgress ?? {}),
-          [key]: { bestScore, total, passed, completedAt: new Date().toISOString() },
+          [key]: { ...existing, bestScore, total, passed, completedAt: new Date().toISOString() },
         },
         updatedAt: new Date().toISOString(),
       };
@@ -677,6 +698,7 @@ export function App() {
                 if (activeSession.config.catchUp) catchUp.update(countCatchUpAnswer(ok));
               }}
               onCompletePractice={handleCompletePractice}
+              onReadTime={handleReadTime}
               progressMap={state.progress}
               seenIntroIds={state.seenIntroIds}
               onMarkIntroSeen={handleMarkIntroSeen}
@@ -686,6 +708,7 @@ export function App() {
               ttsSpeed={state.settings.ttsSpeed}
               autoSpeak={state.settings.autoSpeak}
               onVocabLookup={handleVocabLookup}
+              onVocabQuiz={handleVocabQuiz}
               onVocabUnassisted={handleVocabUnassisted}
               onResult={(grammarId, exerciseId, ok) => {
                 triggerHaptic(ok ? 'success' : 'error', state.settings.hapticsEnabled);
@@ -789,6 +812,7 @@ export function App() {
               hapticsEnabled={state.settings.hapticsEnabled}
               onRecordAnswer={handlePracticeAnswer}
               onCompletePassage={handleCompletePractice}
+              onReadTime={handleReadTime}
               onCompleteListening={(key, ok) => handleCompletePractice(key, ok ? 1 : 0, 1)}
               onVocabUnassisted={handleVocabUnassisted}
               onVocabLookup={handleVocabLookup}
@@ -802,8 +826,8 @@ export function App() {
               onToggleKnown={handleToggleVocabKnown}
               synced={!!user}
               hapticsEnabled={state.settings.hapticsEnabled}
-              onVocabUnassisted={handleVocabUnassisted}
-              onVocabLookup={handleVocabLookup}
+              romajiEnabled={state.settings.romajiConverterEnabled}
+              onVocabQuiz={handleVocabQuiz}
               onRecordAnswer={handlePracticeAnswer}
             />
           )}

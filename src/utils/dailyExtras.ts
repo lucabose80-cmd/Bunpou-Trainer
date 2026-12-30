@@ -5,6 +5,7 @@ import { READING_BANK } from '../data/readingBank';
 import { FormId } from '../data/formLessons';
 import { FULL_VOCAB_LIST } from '../data/vocabBank';
 import {
+  GrammarExample,
   GrammarProgress,
   JlptLevel,
   ReadingPassageProgress,
@@ -13,9 +14,12 @@ import {
 import { assessJapaneseTextFit, getRecommendedJlptLevel } from './comprehensibleInput';
 import { extractReadVocabKeys } from './vocabHints';
 import { findForms } from './verbForms';
-import { getVocabProgress, isVocabKnown } from './vocabKnowledge';
+import type { ReadTime } from './readSpeed';
+import { pickShadowingSentences } from './shadowing';
+import { isTtsSupported } from './tts';
+import { getVocabProgress, isVocabDue, isVocabKnown } from './vocabKnowledge';
 
-export type DailyExtraKind = 'vocab' | 'conjugation' | 'listening' | 'reading';
+export type DailyExtraKind = 'vocab' | 'conjugation' | 'listening' | 'reading' | 'shadowing';
 
 export interface DailyExtraQuestion {
   id: string;
@@ -28,6 +32,8 @@ export interface DailyExtraQuestion {
   explanationDe?: string;
   speakText?: string;
   vocabKey?: string;
+  /** The word is written in Japanese; there are no choices. */
+  written?: boolean;
 }
 
 /** A task from „Üben“ or „Vokabeln“ that closes the daily session. */
@@ -45,6 +51,11 @@ export interface DailyExtra {
   progressKey?: string;
   /** Words that count as understood once the whole task is solved. */
   textVocabKeys?: string[];
+  /** A text solved before is read against the clock. */
+  timed?: boolean;
+  readTimes?: ReadTime[];
+  /** Sentences to speak along with, instead of questions. */
+  shadowing?: GrammarExample[];
 }
 
 export interface DailyExtraInput {
@@ -59,6 +70,9 @@ export interface DailyExtraInput {
 export const LISTENING_UNLOCK = 5;
 export const READING_UNLOCK = 8;
 const QUIZ_QUESTIONS = 2;
+/** At most so many due words are asked in one session. */
+const MAX_DUE_QUESTIONS = 6;
+const SHADOWING_SENTENCES = 3;
 
 function shuffled<T>(items: readonly T[], rng: () => number): T[] {
   return items
@@ -74,11 +88,11 @@ function buildVocabExtra({ levelFilter, vocabKnowledge }: DailyExtraInput, rng: 
     const seen = progress.known || progress.exposures > 0 || progress.lookups > 0;
     if (!seen || (levelFilter !== 'all' && item.level !== levelFilter)) return [];
     const status = isVocabKnown(vocabKnowledge, item.jp) ? 'known' : 'learning';
-    return [{ key: item.jp, ruby: item.ruby, de: item.de, level: item.level, status, progress }];
+    return [{ key: item.jp, ruby: item.ruby, de: item.de, level: item.level, status, progress, due: isVocabDue(vocabKnowledge, item.jp) }];
   });
   const questions = buildVocabQuiz(rows, levelFilter, Math.floor(rng() * 10_000))
     .filter((q) => q.choices.length >= 3)
-    .slice(0, QUIZ_QUESTIONS);
+    .slice(0, Math.max(QUIZ_QUESTIONS, Math.min(MAX_DUE_QUESTIONS, rows.filter((r) => r.due).length)));
   if (questions.length < QUIZ_QUESTIONS) return null;
   return {
     id: 'extra-vocab',
@@ -87,9 +101,10 @@ function buildVocabExtra({ levelFilter, vocabKnowledge }: DailyExtraInput, rng: 
     titleRuby: 'Wörter aus deinen Übungen',
     questions: questions.map((q) => ({
       id: `vocab-${q.key}`,
-      promptDe: 'Was bedeutet dieses Wort?',
+      promptDe: q.written ? `Schreib auf Japanisch: ${q.de}` : 'Was bedeutet dieses Wort?',
       wordRuby: q.ruby,
-      choices: q.choices.map((value) => ({ value })),
+      ...(q.written ? { written: true, wordNote: q.de } : {}),
+      choices: q.written ? [] : q.choices.map((value) => ({ value })),
       answer: q.de,
       speakText: q.ruby,
       vocabKey: q.key,
@@ -206,11 +221,29 @@ function buildReadingExtra(input: DailyExtraInput): DailyExtra | null {
       explanationDe: q.explanationDe,
     })),
     progressKey: passage.id,
+    ...(input.readingProgress[passage.id]?.passed
+      ? { timed: true, readTimes: input.readingProgress[passage.id].readTimes }
+      : {}),
     textVocabKeys: extractReadVocabKeys(passage.textJp),
   };
 }
 
-/** Picks up to `count` different kinds of tasks that fit what has been learned so far. */
+function buildShadowingExtra({ levelFilter, grammarProgress }: DailyExtraInput, rng: () => number): DailyExtra | null {
+  if (!isTtsSupported() || countPracticedTopics(grammarProgress) < LISTENING_UNLOCK) return null;
+  const sentences = pickShadowingSentences(levelFilter, grammarProgress, SHADOWING_SENTENCES, rng);
+  if (sentences.length < SHADOWING_SENTENCES) return null;
+  return {
+    id: 'extra-shadowing',
+    kind: 'shadowing',
+    level: levelFilter === 'N4' ? 'N4' : 'N5',
+    titleRuby: 'Sprich mit',
+    introDe: 'Sätze aus Themen, die du schon geübt hast.',
+    questions: [],
+    shadowing: sentences,
+  };
+}
+
+/** Picks up to `count` different kinds of tasks that fit what has been learned so far. Due words always come first. */
 export function buildDailyExtras(
   input: DailyExtraInput,
   count = 2,
@@ -221,9 +254,15 @@ export function buildDailyExtras(
     () => buildConjugationExtra(input, rng),
     () => buildListeningExtra(input),
     () => buildReadingExtra(input),
+    () => buildShadowingExtra(input, rng),
   ];
   const extras: DailyExtra[] = [];
-  for (const build of shuffled(builders, rng)) {
+  const hasDue = FULL_VOCAB_LIST.some(
+    (item) => (input.levelFilter === 'all' || item.level === input.levelFilter) && isVocabDue(input.vocabKnowledge, item.jp),
+  );
+  const [vocab, ...others] = builders;
+  const order = hasDue ? [vocab, ...shuffled(others, rng)] : shuffled(builders, rng);
+  for (const build of order) {
     if (extras.length >= count) break;
     const extra = build();
     if (extra) extras.push(extra);

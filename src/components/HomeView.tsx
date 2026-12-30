@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { GRAMMAR_CATEGORIES, GRAMMAR_POINTS } from '../data';
 import { GrammarCategoryId, JlptLevel, UserState } from '../types/grammar';
 import { examReadiness } from '../utils/examReadiness';
@@ -11,6 +11,7 @@ import { WeeklySummaryStrip } from './WeeklySummaryStrip';
 
 interface HomeViewProps {
   state: UserState;
+  catchUpCard: ReactNode;
   knownKanji: Set<string>;
   onOpenExam: () => void;
   onChangeLevel: (level: 'all' | JlptLevel) => void;
@@ -24,6 +25,7 @@ interface HomeViewProps {
 
 export function HomeView({
   state,
+  catchUpCard,
   knownKanji,
   onOpenExam,
   onChangeLevel,
@@ -57,6 +59,7 @@ export function HomeView({
 
   return (
     <div className="stack">
+      {catchUpCard}
       <section className="card hero-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <span className="eyebrow">JLPT N5 &amp; N4 · Aktiv schreiben</span>

@@ -18,6 +18,7 @@ import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
 import { getProvenVocab, partitionVocabHints } from '../utils/vocabKnowledge';
 import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CatchUpSummary } from './CatchUpSummary';
 import { DailyExtraCard } from './DailyExtraCard';
 import { JapaneseInput } from './JapaneseInput';
 import { RubyText } from './RubyText';
@@ -43,6 +44,11 @@ function getFeedbackSpeakText(ex: Exercise): string {
     case 'fix':
       return ex.correctedFullSentence;
   }
+}
+
+function getSolution(ex: Exercise): string {
+  if (ex.type === 'puzzle') return ex.tokens.join('');
+  return ex.type === 'fix' ? ex.correctedFullSentence : ex.displayAnswer;
 }
 
 function getExerciseAppearSpeakText(ex: Exercise): string | null {
@@ -71,6 +77,8 @@ interface SessionViewProps {
   onExit: () => void;
   onRestart: () => void;
   levelCheckLevel?: JlptLevel;
+  /** Catch-up round after a long break: how much is left to check afterwards. */
+  catchUpPending?: number;
   onPassLevelCheck?: (level: JlptLevel) => void;
 }
 
@@ -117,6 +125,7 @@ export function SessionView({
   onExit,
   onRestart,
   levelCheckLevel,
+  catchUpPending,
   onPassLevelCheck,
 }: SessionViewProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
@@ -132,6 +141,8 @@ export function SessionView({
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [sessionAnswered, setSessionAnswered] = useState(0);
+  const [forgotten, setForgotten] = useState<string[]>([]);
+  const isCatchUp = catchUpPending !== undefined;
   const lastAutoSpokenKeyRef = useRef<string | null>(null);
   const checkSavedRef = useRef(false);
 
@@ -239,7 +250,11 @@ export function SessionView({
             if (ok) setSessionCorrect((c) => c + 1);
             onPracticeAnswer(ok);
           }}
-          onVocabLookup={onVocabLookup}
+          onVocabLookup={(key) => {
+            const word = extra.kind === 'vocab' && extra.questions.find((q) => q.vocabKey === key);
+            if (word) setForgotten((prev) => [...prev, word.wordRuby ?? key]);
+            onVocabLookup(key);
+          }}
           onVocabUnassisted={onVocabUnassisted}
           onComplete={onCompletePractice}
           onNext={() => {
@@ -257,6 +272,20 @@ export function SessionView({
         <h2>Keine Aufgaben gefunden</h2>
         <button type="button" className="btn-primary" onClick={handleExit}>Zurück</button>
       </div>
+    );
+  }
+
+  if (isFinished && isCatchUp) {
+    return (
+      <CatchUpSummary
+        answered={sessionAnswered}
+        correct={sessionCorrect}
+        forgotten={forgotten}
+        renderLabel={(label) => <RubyText text={label} />}
+        pendingCount={catchUpPending}
+        onContinue={handleRestart}
+        onExit={handleExit}
+      />
     );
   }
 
@@ -300,7 +329,10 @@ export function SessionView({
       setSessionAnswered((c) => c + 1);
       if (isCorrect) setSessionCorrect((c) => c + 1);
     }
-    if (!isCorrect && isFirstAttempt) {
+    if (!isCorrect && isCatchUp) {
+      // No repeat here: a second try right after the solution says nothing about what is still known.
+      setForgotten((prev) => [...prev, grammar?.titleDe ?? current.grammarId]);
+    } else if (!isCorrect && isFirstAttempt) {
       setRetriedIds((prev) => new Set(prev).add(current.id));
       setQueue((prev) => [...prev, current]);
     }
@@ -412,6 +444,7 @@ export function SessionView({
       setSessionCorrect((c) => c + 1);
       // Drop the repeat that was queued when the answer first counted as wrong.
       setQueue((prev) => prev.filter((ex, i) => i <= index || ex !== current));
+      if (isCatchUp) setForgotten((prev) => prev.slice(0, -1));
     }
     onOverrideCorrect(current.grammarId, feedback.progressBefore);
     setFeedback({
@@ -758,6 +791,24 @@ export function SessionView({
           <div className="formation-box" style={{ fontFamily: 'var(--font-sans)' }}>
             <strong>Tipp:</strong> <RubyText text={current.hint} className="jp-prose" />
           </div>
+        )}
+
+        {isCatchUp && !feedback && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() =>
+              commitOutcome(false, {
+                verdict: 'wrong',
+                feedbackDe: 'Kein Problem, das kommt wieder dran.',
+                answerDisplay: getSolution(current),
+                explanationDe: current.explanationDe,
+                canOverride: false,
+              })
+            }
+          >
+            Weiß ich nicht mehr
+          </button>
         )}
 
         {feedback && (

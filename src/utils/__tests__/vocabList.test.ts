@@ -7,8 +7,8 @@ const { extractKnownAndLearningLists, mergeRemoteKnownVocab } = await import('..
 const { mergeVocabKnowledge, recordVocabLookup, setVocabKnownManual } = await import('../vocabKnowledge');
 
 /** Identical in Kanji-Trainer's vocabList.test.ts. Change a word in both apps, then both values here and there. */
-const SHARED_COUNT = 1921;
-const SHARED_FINGERPRINT = '435b4ebd';
+const SHARED_COUNT = 2036;
+const SHARED_FINGERPRINT = 'b9c3cbc0';
 
 function fingerprint(rows: string[]): string {
   let hash = 0x811c9dc5;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES, GRAMMAR_POINTS } from '../../data';
 import { OwnSentenceExercise } from '../../types/grammar';
+import { buildAiQuestion } from '../ownSentence/aiQuestion';
 import { checkOwnSentence } from '../ownSentence/check';
 import { SENTENCE_RULES } from '../ownSentence/rules';
 import { rubyToKana, stripRuby } from '../rubyParser';
@@ -119,6 +120,17 @@ describe('Eigene Sätze in den Übungen', () => {
         return { jp: word, reading, de };
       });
       expect([ex.displayAnswer, checkOwnSentence(stripRuby(ex.displayAnswer), id, helpers).verdict]).toEqual([ex.displayAnswer, 'correct']);
+    }
+  });
+});
+
+describe('Frage für eine KI-App', () => {
+  it('enthält Satz und Regel ohne Furigana-Klammern', () => {
+    for (const grammar of GRAMMAR_POINTS) {
+      const question = buildAiQuestion(grammar, ' ねこがすきです ');
+      expect(question).toContain('Mein Satz: ねこがすきです\n');
+      expect(question).toContain(`Stufe ${grammar.level}`);
+      expect(question).not.toMatch(/\p{Script=Han}\[/u);
     }
   });
 });

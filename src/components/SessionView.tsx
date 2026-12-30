@@ -1,4 +1,5 @@
 import { getGrammarById } from '../data';
+import { FORM_LESSON_BY_ID } from '../data/formLessons';
 import {
   Exercise,
   ExerciseType,
@@ -13,6 +14,7 @@ import { checkOwnSentence, SentenceCheck } from '../utils/ownSentence/check';
 import { evaluateExerciseAnswer, getPoliteness } from '../utils/politeness';
 import { DailyExtra } from '../utils/dailyExtras';
 import { getGrammarProgress } from '../utils/sessionEngine';
+import { formIntroId, formsOfExercise, getLearnedForms } from '../utils/verbForms';
 import { hintToRuby, stripRuby } from '../utils/rubyParser';
 import { acceptedPuzzleSentences } from '../utils/puzzleOrder';
 import { speakJapanese, stopSpeaking, unlockWebTts } from '../utils/tts';
@@ -21,10 +23,12 @@ import { ArrowLeft, BookOpen, CheckCircle2, HelpCircle, RotateCcw, Sparkles, XCi
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CatchUpSummary } from './CatchUpSummary';
 import { DailyExtraCard } from './DailyExtraCard';
+import { FormLessonCard } from './FormLessonCard';
 import { JapaneseInput } from './JapaneseInput';
 import { OwnSentenceNotice, OwnSentenceResult } from './OwnSentence';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
+import { StageNote } from './StageNote';
 
 const TYPE_LABELS: Record<ExerciseType, string> = {
   cloze: 'Lückentext',
@@ -157,9 +161,18 @@ export function SessionView({
   const extra = index >= queue.length ? extras[index - queue.length] : undefined;
   const isFinished = index >= total;
   const gpProgress = grammar ? progressMap[grammar.id] : undefined;
+  // Tests only check what is known; everywhere else a conjugation is explained before it is asked.
+  const findFormLesson = (ex: Exercise | undefined) => {
+    if (!ex || levelCheckLevel || isCatchUp) return undefined;
+    const learned = getLearnedForms(seenIntroIds, progressMap);
+    const missing = formsOfExercise(ex).find((form) => !learned.has(form));
+    return missing && FORM_LESSON_BY_ID.get(missing);
+  };
+  const formLesson = feedback ? undefined : findFormLesson(current);
   const needsLessonIntro =
     !levelCheckLevel &&
     !!grammar &&
+    !formLesson &&
     !feedback &&
     !introducedGrammarIds.has(grammar.id) &&
     !seenIntroIds.includes(grammar.id) &&
@@ -193,7 +206,7 @@ export function SessionView({
   }, [index]);
 
   useEffect(() => {
-    if (isFinished || !autoSpeak) return;
+    if (isFinished || !autoSpeak || formLesson) return;
     if (needsLessonIntro && grammar) {
       const key = `intro:${grammar.id}:${index}`;
       if (lastAutoSpokenKeyRef.current === key) return;
@@ -213,7 +226,7 @@ export function SessionView({
         speakJapanese(appearText, ttsSpeed);
       }
     }
-  }, [autoSpeak, current, grammar, index, isFinished, needsLessonIntro, ttsSpeed]);
+  }, [autoSpeak, current, grammar, index, isFinished, needsLessonIntro, formLesson, ttsSpeed]);
 
   const puzzleBank = useMemo(() => {
     if (!current || current.type !== 'puzzle') return [];
@@ -499,7 +512,7 @@ export function SessionView({
     const nextIndex = index + 1;
     const upcoming = queue[nextIndex];
     setIndex(nextIndex);
-    if (!upcoming || !autoSpeak) return;
+    if (!upcoming || !autoSpeak || findFormLesson(upcoming)) return;
 
     const upcomingGrammar = getGrammarById(upcoming.grammarId);
     const upcomingProg = upcomingGrammar ? progressMap[upcomingGrammar.id] : undefined;
@@ -524,6 +537,34 @@ export function SessionView({
       speakJapanese(appearText, ttsSpeed);
     }
   };
+
+  if (formLesson) {
+    return (
+      <div className="stack">
+        <div className="session-top">
+          <button type="button" className="icon-btn" onClick={handleExit} aria-label="Session beenden">
+            <ArrowLeft size={18} />
+          </button>
+          <div className="progress-track" style={{ flex: 1 }}>
+            <div className="progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+          <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
+            {index + 1} / {total}
+          </span>
+        </div>
+        <FormLessonCard
+          key={formLesson.id}
+          lesson={formLesson}
+          ttsSpeed={ttsSpeed}
+          doneLabel="Weiter zur Aufgabe"
+          onDone={() => {
+            onMarkIntroSeen(formIntroId(formLesson.id));
+            window.scrollTo(0, 0);
+          }}
+        />
+      </div>
+    );
+  }
 
   if (needsLessonIntro && grammar) {
     return (
@@ -618,9 +659,12 @@ export function SessionView({
         <div className="progress-track" style={{ flex: 1 }}>
           <div className="progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
-        <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
-          {index + 1} / {total}
-        </span>
+        <div style={{ textAlign: 'right' }}>
+          <span className="muted" style={{ fontWeight: 700, fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
+            {index + 1} / {total}
+          </span>
+          {grammar && <StageNote stage={gpProgress?.mastery ?? 0} subject={grammar.titleDe} />}
+        </div>
       </div>
 
       <article className="card exercise-card">

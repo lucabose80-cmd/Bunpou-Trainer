@@ -64,13 +64,19 @@ function fillExplanation(point: GeneratorPoint, sentence: GeneratorSentence, par
 /** Remaining sentence order per grammar point, so no sentence repeats before all had their turn. */
 const remaining = new Map<string, number[]>();
 
-function nextSentence(grammarId: string, point: GeneratorPoint, rng: () => number): GeneratorSentence {
-  let bag = remaining.get(grammarId);
-  if (!bag || bag.length === 0) {
-    bag = point.sentences.map((_, i) => i);
-    remaining.set(grammarId, bag);
-  }
-  const [index] = bag.splice(Math.floor(rng() * bag.length) % bag.length, 1);
+function nextSentence(
+  grammarId: string,
+  point: GeneratorPoint,
+  rng: () => number,
+  accepts: (sentence: GeneratorSentence) => boolean,
+): GeneratorSentence | null {
+  const usable = point.sentences.map((_, i) => i).filter((i) => accepts(point.sentences[i]));
+  if (usable.length === 0) return null;
+  let bag = remaining.get(grammarId) ?? [];
+  if (!bag.some((i) => usable.includes(i))) bag = [...new Set([...bag, ...usable])];
+  const open = bag.filter((i) => usable.includes(i));
+  const index = open[Math.floor(rng() * open.length) % open.length];
+  remaining.set(grammarId, bag.filter((i) => i !== index));
   return point.sentences[index];
 }
 
@@ -141,7 +147,11 @@ function asUsedIn(sentence: Parsed, { jp, de }: VocabHint): VocabHint {
 }
 
 /** Task to write an own sentence. A sentence of the bank gives the helper words and the example. */
-export function generateOwnSentenceExercise(grammarId: string, rng: () => number = Math.random): Exercise | null {
+export function generateOwnSentenceExercise(
+  grammarId: string,
+  rng: () => number = Math.random,
+  accepts: (sentence: string) => boolean = () => true,
+): Exercise | null {
   const point = GENERATOR_BANK[grammarId];
   const grammar = getGrammarById(grammarId);
   if (!point || !grammar) return null;
@@ -149,7 +159,8 @@ export function generateOwnSentenceExercise(grammarId: string, rng: () => number
   const taken = ruleWords(grammarId);
   let best: { sentence: GeneratorSentence; hints: VocabHint[] } | null = null;
   for (let i = 0; i < 4 && (best?.hints.length ?? 0) < 2; i += 1) {
-    const sentence = nextSentence(grammarId, point, rng);
+    const sentence = nextSentence(grammarId, point, rng, ({ jp }) => accepts(parseGeneratorSentence(jp).full));
+    if (!sentence) return null;
     const { full } = parseGeneratorSentence(sentence.jp);
     const parsed = parseSentence(stripRuby(full));
     const hints = findVocabHints(full).map((hint) => asUsedIn(parsed, hint)).filter(({ jp }) => {
@@ -178,21 +189,23 @@ export function generateOwnSentenceExercise(grammarId: string, rng: () => number
 /**
  * Creates a fresh exercise for a grammar point from the sentence bank.
  * Without a preferred type (or for one that cannot be generated) the type is random.
+ * `accepts` gets the sentence and the part to be written and leaves out what does not fit yet; null if none is left.
  */
 export function generateExerciseForGrammar(
   grammarId: string,
   preferredType?: ExerciseType,
   rng: () => number = Math.random,
+  accepts?: (sentence: string, written: string) => boolean,
 ): Exercise | null {
   const point = GENERATOR_BANK[grammarId];
   if (!point) return null;
   const type =
     GENERATED_TYPES.find((t) => t === preferredType) ??
     GENERATED_TYPES[Math.floor(rng() * GENERATED_TYPES.length) % GENERATED_TYPES.length];
-  return buildGeneratedExercise(
-    grammarId,
-    type,
-    nextSentence(grammarId, point, rng),
-    Math.floor(rng() * 1_000_000),
-  );
+  const sentence = nextSentence(grammarId, point, rng, (s) => {
+    if (!accepts) return true;
+    const { full, answers } = parseGeneratorSentence(s.jp);
+    return accepts(full, type === 'puzzle' ? '' : type === 'cloze' ? answers[0] : full);
+  });
+  return sentence && buildGeneratedExercise(grammarId, type, sentence, Math.floor(rng() * 1_000_000));
 }

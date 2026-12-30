@@ -3,6 +3,7 @@ import {
   GrammarProgress,
   JlptLevel,
   ReadingPassageProgress,
+  TtsSpeed,
   VocabProgress,
 } from '../types/grammar';
 import { ConjugationDrillView } from './ConjugationDrillView';
@@ -19,6 +20,9 @@ interface PracticeHubViewProps {
   knownKanji: Set<string>;
   vocabKnowledge: Record<string, VocabProgress>;
   grammarProgress: Record<string, GrammarProgress>;
+  seenIntroIds: string[];
+  onMarkIntroSeen: (introId: string) => void;
+  ttsSpeed: TtsSpeed;
   hapticsEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
@@ -34,6 +38,9 @@ export function PracticeHubView({
   knownKanji,
   vocabKnowledge,
   grammarProgress,
+  seenIntroIds,
+  onMarkIntroSeen,
+  ttsSpeed,
   hapticsEnabled,
   onRecordAnswer,
   onCompletePassage,
@@ -127,6 +134,9 @@ export function PracticeHubView({
         <ConjugationDrillView
           defaultLevel={defaultLevel}
           grammarProgress={grammarProgress}
+          seenIntroIds={seenIntroIds}
+          onMarkIntroSeen={onMarkIntroSeen}
+          ttsSpeed={ttsSpeed}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}
           onVocabUnassisted={onVocabUnassisted}

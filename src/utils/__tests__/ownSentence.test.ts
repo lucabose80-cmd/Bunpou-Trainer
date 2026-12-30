@@ -5,6 +5,8 @@ import { checkOwnSentence } from '../ownSentence/check';
 import { SENTENCE_RULES } from '../ownSentence/rules';
 import { rubyToKana, stripRuby } from '../rubyParser';
 import { generateOwnSentenceExercise, GENERATOR_BANK, parseGeneratorSentence } from '../sentenceGenerator';
+import { FormId } from '../../data/formLessons';
+import { formsOfExercise } from '../verbForms';
 import { buildSession, getGrammarProgress } from '../sessionEngine';
 
 const check = (grammarId: string, sentence: string) => checkOwnSentence(sentence, grammarId, []);
@@ -90,6 +92,16 @@ describe('Eigene Sätze in den Übungen', () => {
     expect(count({ mode: 'daily', levelFilter: 'all' }, 3)).toBe(0);
     expect(count({ mode: 'daily', levelFilter: 'all' }, 4)).toBe(2);
     expect(count({ mode: 'topic', levelFilter: 'all', topicId: 'n5-tai' }, 5)).toBe(2);
+  });
+
+  it('zeigen im Beispiel keine Verbform, die noch nicht dran war', () => {
+    const known = new Set<FormId>(['masu']);
+    for (let i = 0; i < 20; i += 1) {
+      const own = buildSession({ mode: 'topic', levelFilter: 'all', topicId: 'n5-kara' }, at(5), [], [], known)
+        .filter((ex) => ex.type === 'own');
+      expect(own.length).toBeGreaterThan(0);
+      expect(own.flatMap(formsOfExercise).filter((form) => !known.has(form))).toEqual([]);
+    }
   });
 
   it('kommen nicht in Endlos, Stufentest und Aufholrunde', () => {

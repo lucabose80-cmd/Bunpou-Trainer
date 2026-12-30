@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES, GRAMMAR_POINTS } from '../../data';
-import { buildQuestion } from '../../components/ConjugationDrillView';
+import { FORM_LESSONS } from '../../data/formLessons';
+import { buildQuestion, getDrillForms } from '../../components/ConjugationDrillView';
 import { evaluateJapaneseAnswer } from '../japaneseEvaluator';
 import { acceptedPuzzleSentences } from '../puzzleOrder';
 import { parseRuby, rubyToKana, stripRuby } from '../rubyParser';
@@ -130,9 +131,18 @@ describe('static exercises', () => {
 });
 
 describe('conjugation drill', () => {
+  const allForms = getDrillForms(new Set(FORM_LESSONS.map((l) => l.id)));
+
+  it('only asks forms whose lesson is done', () => {
+    expect(buildQuestion('all', 1, getDrillForms(new Set()))).toBeNull();
+    for (let i = 0; i < 60; i += 1) {
+      expect(buildQuestion('all', i, getDrillForms(new Set(['te'])))?.form).toBe('te');
+    }
+  });
+
   it('always offers four different choices including the answer', () => {
     for (let i = 0; i < 200; i += 1) {
-      const q = buildQuestion((['all', 'N5', 'N4'] as const)[i % 3], i);
+      const q = buildQuestion((['all', 'N5', 'N4'] as const)[i % 3], i, allForms)!;
       expect(new Set(q.choices.map((c) => c.dict)).size).toBe(4);
       expect(q.choices.map((c) => c.dict)).toContain(q.answerDict);
     }

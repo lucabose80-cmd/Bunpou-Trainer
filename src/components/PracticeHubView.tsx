@@ -6,6 +6,7 @@ import {
   TtsSpeed,
   VocabProgress,
 } from '../types/grammar';
+import { FormId } from '../data/formLessons';
 import { ConjugationDrillView } from './ConjugationDrillView';
 import { ExamView } from './ExamView';
 import { ListeningTrainerView } from './ListeningTrainerView';
@@ -24,7 +25,9 @@ interface PracticeHubViewProps {
   onMarkIntroSeen: (introId: string) => void;
   ttsSpeed: TtsSpeed;
   hapticsEnabled: boolean;
+  romajiEnabled: boolean;
   onRecordAnswer: (correct: boolean) => void;
+  onFormAnswer: (form: FormId, correct: boolean) => void;
   onCompletePassage: (passageId: string, score: number, total: number) => void;
   onReadTime: (passageId: string, sec: number) => void;
   onCompleteListening: (key: string, correct: boolean) => void;
@@ -43,7 +46,9 @@ export function PracticeHubView({
   onMarkIntroSeen,
   ttsSpeed,
   hapticsEnabled,
+  romajiEnabled,
   onRecordAnswer,
+  onFormAnswer,
   onCompletePassage,
   onReadTime,
   onCompleteListening,
@@ -139,6 +144,8 @@ export function PracticeHubView({
           grammarProgress={grammarProgress}
           seenIntroIds={seenIntroIds}
           onMarkIntroSeen={onMarkIntroSeen}
+          romajiEnabled={romajiEnabled}
+          onFormAnswer={onFormAnswer}
           ttsSpeed={ttsSpeed}
           hapticsEnabled={hapticsEnabled}
           onRecordAnswer={onRecordAnswer}

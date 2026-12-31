@@ -18,6 +18,7 @@ import { SessionView } from './components/SessionView';
 import { SettingsDialog } from './components/SettingsDialog';
 import { UpdateBanner } from './components/UpdateBanner';
 import { VocabView } from './components/VocabView';
+import { FormId } from './data/formLessons';
 import { auth } from './firebase';
 import { signInWithGoogleUnified, signOutUnified } from './utils/nativeAuth';
 import { addReadTime } from './utils/readSpeed';
@@ -85,6 +86,7 @@ import {
   buildSession,
   overrideResultAsCorrect,
   recordExerciseResult,
+  recordFormAnswer,
   recordPracticeAnswer,
 } from './utils/sessionEngine';
 import {
@@ -552,6 +554,10 @@ export function App() {
     setState((prev) => recordPracticeAnswer(prev, ok));
   }, []);
 
+  const handleFormAnswer = useCallback((form: FormId, ok: boolean) => {
+    setState((prev) => recordFormAnswer(prev, form, ok));
+  }, []);
+
   const handleCompletePractice = useCallback((key: string, score: number, total: number) => {
     // Generated texts have a one-time id; storing each would grow the synced state forever.
     if (/^(listen:)?gen-/.test(key)) return;
@@ -697,6 +703,7 @@ export function App() {
                 handlePracticeAnswer(ok);
                 if (activeSession.config.catchUp) catchUp.update(countCatchUpAnswer(ok));
               }}
+              onFormAnswer={handleFormAnswer}
               onCompletePractice={handleCompletePractice}
               onReadTime={handleReadTime}
               progressMap={state.progress}
@@ -810,7 +817,9 @@ export function App() {
               onMarkIntroSeen={handleMarkIntroSeen}
               ttsSpeed={state.settings.ttsSpeed}
               hapticsEnabled={state.settings.hapticsEnabled}
+              romajiEnabled={state.settings.romajiConverterEnabled}
               onRecordAnswer={handlePracticeAnswer}
+              onFormAnswer={handleFormAnswer}
               onCompletePassage={handleCompletePractice}
               onReadTime={handleReadTime}
               onCompleteListening={(key, ok) => handleCompletePractice(key, ok ? 1 : 0, 1)}

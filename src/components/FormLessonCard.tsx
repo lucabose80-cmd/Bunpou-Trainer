@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FormLesson } from '../data/formLessons';
+import { FormLesson, FormRule } from '../data/formLessons';
 import { TtsSpeed } from '../types/grammar';
 import { buildFormPractice } from '../utils/formPractice';
 import { stopSpeaking } from '../utils/tts';
@@ -12,6 +12,30 @@ interface FormLessonCardProps {
   doneLabel: string;
   /** Called after every practice question was answered correctly once. */
   onDone: () => void;
+}
+
+function Rule({ rule, ttsSpeed, isException }: { rule: FormRule; ttsSpeed: TtsSpeed; isException?: boolean }) {
+  return (
+    <section className={isException ? 'form-rule exception' : 'form-rule'}>
+      <strong><RubyText text={rule.labelDe} interactive={false} /></strong>
+      <p className="muted"><RubyText text={rule.ruleDe} interactive={false} /></p>
+      {rule.examples.length > 0 && (
+        <ul>
+          {rule.examples.map(([base, result, meaningDe]) => (
+            <li key={result}>
+              <span>
+                <RubyText text={base} interactive={false} />
+                {meaningDe && <small className="muted"> {meaningDe}</small>}
+              </span>
+              <span aria-hidden="true">→</span>
+              <strong><RubyText text={result} interactive={false} /></strong>
+              <SpeakButton text={result} speed={ttsSpeed} compact />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 /** Explains one conjugation and lets the learner try it. Change `key` for a new lesson. */
@@ -47,22 +71,9 @@ export function FormLessonCard({ lesson, ttsSpeed, doneLabel, onDone }: FormLess
       {!practicing ? (
         <>
           <p style={{ lineHeight: 1.55 }}><RubyText text={lesson.summaryDe} className="jp-prose" /></p>
-          {lesson.rules.map((rule) => (
-            <section key={rule.labelDe} className="form-rule">
-              <strong>{rule.labelDe}</strong>
-              <p className="muted"><RubyText text={rule.ruleDe} interactive={false} /></p>
-              <ul>
-                {rule.examples.map(([base, result]) => (
-                  <li key={result}>
-                    <span><RubyText text={base} interactive={false} /></span>
-                    <span aria-hidden="true">→</span>
-                    <strong><RubyText text={result} interactive={false} /></strong>
-                    <SpeakButton text={result} speed={ttsSpeed} compact />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {lesson.rules.map((rule) => <Rule key={rule.labelDe} rule={rule} ttsSpeed={ttsSpeed} />)}
+          <h2 style={{ margin: '4px 0 0', fontSize: '1.05rem' }}>Ausnahmen &amp; Stolperfallen</h2>
+          {lesson.exceptions.map((rule) => <Rule key={rule.labelDe} rule={rule} ttsSpeed={ttsSpeed} isException />)}
           <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
             <strong>Merkhilfe:</strong> <RubyText text={lesson.tipDe} className="jp-prose" />
           </div>
@@ -107,11 +118,16 @@ export function FormLessonCard({ lesson, ttsSpeed, doneLabel, onDone }: FormLess
             })}
           </div>
           {picked && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} role="status">
-              <strong style={{ color: picked === question.answer ? 'var(--matcha)' : 'var(--accent)' }}>
-                {picked === question.answer ? 'Richtig!' : 'Nicht ganz, das kommt gleich noch einmal.'}
-              </strong>
-              <SpeakButton text={question.answer} speed={ttsSpeed} compact />
+            <div role="status">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <strong style={{ color: picked === question.answer ? 'var(--matcha)' : 'var(--accent)' }}>
+                  {picked === question.answer ? 'Richtig!' : 'Nicht ganz, das kommt gleich noch einmal.'}
+                </strong>
+                <SpeakButton text={question.answer} speed={ttsSpeed} compact />
+              </div>
+              <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.9rem' }}>
+                <RubyText text={question.explanationDe} className="jp-prose" interactive={false} />
+              </p>
             </div>
           )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

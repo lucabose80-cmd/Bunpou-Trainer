@@ -130,8 +130,9 @@ export function formsOfExercise(ex: Exercise): FormId[] {
   return formsOfSentence(ex.grammarId, sentenceOf(ex), writtenPart(ex));
 }
 
-/** Kept in `seenIntroIds` next to the grammar topics, so it is synced and reset with them. */
-export const formIntroId = (form: FormId) => `form-${form}`;
+/** Used in `seenIntroIds` and `progress` next to the grammar topics, so both are synced and reset with them. */
+export const FORM_ID_PREFIX = 'form-';
+export const formIntroId = (form: FormId) => `${FORM_ID_PREFIX}${form}`;
 
 /** Topics that cannot be mastered without the form. */
 const FORM_TOPICS: Record<FormId, string[]> = {
@@ -155,6 +156,7 @@ export function getLearnedForms(seenIntroIds: string[], progress: Record<string,
     FORM_LESSONS.map((lesson) => lesson.id).filter(
       (id) =>
         seenIntroIds.includes(formIntroId(id)) ||
+        formIntroId(id) in progress ||
         FORM_TOPICS[id].some((topic) => (progress[topic]?.mastery ?? 0) >= MASTERED),
     ),
   );

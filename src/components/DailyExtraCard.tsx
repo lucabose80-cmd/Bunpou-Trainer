@@ -1,5 +1,8 @@
 import { useContext, useMemo, useRef, useState } from 'react';
 import { Eye } from 'lucide-react';
+import { FORM_LESSON_BY_ID, FormId } from '../data/formLessons';
+import { GrammarProgress } from '../types/grammar';
+import { getFormProgress, isWrittenFormCorrect } from '../utils/formDrill';
 import { DailyExtra, DailyExtraKind, DailyExtraQuestion } from '../utils/dailyExtras';
 import { countJapaneseChars, MAX_CHARS_PER_MINUTE, stripRuby } from '../utils/rubyParser';
 import { getTtsBackend, stopSpeaking } from '../utils/tts';
@@ -8,6 +11,7 @@ import { KnownKanjiContext } from './JapaneseText';
 import { RubyText } from './RubyText';
 import { ShadowingCard } from './ShadowingCard';
 import { SpeakButton } from './SpeakButton';
+import { StageNote } from './StageNote';
 import { TimedReading } from './TimedReading';
 import { WrittenVocabAnswer } from './WrittenVocabAnswer';
 
@@ -23,6 +27,9 @@ interface DailyExtraCardProps {
   extra: DailyExtra;
   nextLabel: string;
   onAnswer: (correct: boolean) => void;
+  /** Moves the level of a conjugation, in addition to `onAnswer`. */
+  onFormAnswer: (form: FormId, correct: boolean) => void;
+  progressMap: Record<string, GrammarProgress>;
   romajiEnabled: boolean;
   onVocabLookup: (key: string) => void;
   onVocabQuiz: (key: string, isCorrect: boolean, written: boolean) => void;
@@ -37,6 +44,8 @@ export function DailyExtraCard({
   extra,
   nextLabel,
   onAnswer,
+  onFormAnswer,
+  progressMap,
   romajiEnabled,
   onVocabLookup,
   onVocabQuiz,
@@ -72,6 +81,7 @@ export function DailyExtraCard({
     const ok = value === q.answer;
     setAnswers(next);
     onAnswer(ok);
+    if (q.form) onFormAnswer(q.form, ok);
     if (q.vocabKey && extra.kind === 'vocab') {
       onVocabQuiz(q.vocabKey, ok, Boolean(q.written));
     } else if (q.vocabKey) {
@@ -85,6 +95,15 @@ export function DailyExtraCard({
       onVocabUnassisted((extra.textVocabKeys ?? []).filter((key) => !lookedUpRef.current.has(key)));
     }
   };
+
+  const wordRow = (q: DailyExtraQuestion) => (
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+      <strong style={{ fontSize: '1.5rem' }}>
+        <RubyText text={q.wordRuby!} interactive={false} />
+      </strong>
+      {q.wordNote && <span className="muted" style={{ fontSize: '0.88rem' }}>{q.wordNote}</span>}
+    </div>
+  );
 
   return (
     <article className="card stack" style={{ gap: 14 }}>
@@ -149,26 +168,26 @@ export function DailyExtraCard({
         const picked = answers[q.id];
         return (
           <div key={q.id} className="stack" style={{ gap: 8 }}>
-            <strong style={{ fontSize: '0.94rem' }}>
-              {extra.questions.length > 1 ? `${qi + 1}. ` : ''}
-              {q.promptDe}
-            </strong>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+              <strong style={{ fontSize: '0.94rem' }}>
+                {extra.questions.length > 1 ? `${qi + 1}. ` : ''}
+                {q.promptDe}
+              </strong>
+              {q.form && (
+                <StageNote stage={getFormProgress(progressMap, q.form).mastery} subject={FORM_LESSON_BY_ID.get(q.form)!.titleDe} />
+              )}
+            </div>
+            {q.wordRuby && q.form && wordRow(q)}
             {q.written && q.vocabKey && (
               <WrittenVocabAnswer
                 vocabKey={q.vocabKey}
                 de={q.wordNote ?? ''}
                 romajiEnabled={romajiEnabled}
+                check={q.accepted && ((typed) => isWrittenFormCorrect(typed, q.accepted!))}
                 onAnswer={(ok, typed) => handlePick(q, ok ? q.answer : typed || '?')}
               />
             )}
-            {q.wordRuby && (!q.written || picked) && (
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                <strong style={{ fontSize: '1.5rem' }}>
-                  <RubyText text={q.wordRuby} interactive={false} />
-                </strong>
-                {q.wordNote && <span className="muted" style={{ fontSize: '0.88rem' }}>{q.wordNote}</span>}
-              </div>
-            )}
+            {q.wordRuby && !q.form && (!q.written || picked) && wordRow(q)}
             {q.choices.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
               {q.choices.map((c) => {
                 const mark = !picked ? null : c.value === q.answer ? 'matcha' : c.value === picked ? 'accent' : null;
@@ -195,8 +214,17 @@ export function DailyExtraCard({
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem' }} role="status">
                 <span>
                   <strong style={{ color: picked === q.answer ? 'var(--matcha)' : 'var(--accent)' }}>
-                    {picked === q.answer ? 'Richtig!' : q.written ? 'Nicht ganz, die richtige Antwort steht oben. Morgen kommt das Wort noch einmal.' : 'Nicht ganz, die richtige Antwort ist markiert.'}
+                    {picked === q.answer
+                      ? 'Richtig!'
+                      : !q.written
+                        ? 'Nicht ganz, die richtige Antwort ist markiert.'
+                        : q.form
+                          ? 'Nicht ganz.'
+                          : 'Nicht ganz, die richtige Antwort steht oben. Morgen kommt das Wort noch einmal.'}
                   </strong>{' '}
+                  {q.written && q.answerRuby && (
+                    <>Richtig ist <strong><RubyText text={q.answerRuby} interactive={false} /></strong>. </>
+                  )}
                   {q.explanationDe && (
                     <RubyText text={q.explanationDe} className="jp-prose muted" />
                   )}

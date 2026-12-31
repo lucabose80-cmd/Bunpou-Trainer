@@ -59,6 +59,7 @@ describe('Übungen am Ende der Tages-Session', () => {
       expect(new Set(extras.map((e) => e.kind)).size).toBe(2);
       for (const q of extras.flatMap((e) => e.questions)) {
         const values = q.choices.map((c) => c.value);
+        if (q.written) continue;
         expect(values).toContain(q.answer);
         expect(new Set(values).size).toBe(values.length);
         expect(values.length).toBeGreaterThanOrEqual(3);
@@ -68,9 +69,9 @@ describe('Übungen am Ende der Tages-Session', () => {
 
   it('fragen nur Formen ab, deren Lektion schon dran war', () => {
     const extras = sample(input({ learnedForms: new Set(['te']) })).flat();
-    expect(extras.flatMap((e) => e.questions).every((q) => q.promptDe.includes('て-Form'))).toBe(true);
+    expect(extras.flatMap((e) => e.questions).every((q) => q.form === 'te')).toBe(true);
     const adj = sample(input({ learnedForms: new Set(['adj']) })).flat();
-    expect(adj.flatMap((e) => e.questions).every((q) => /Verneinung \(nicht|Vergangenheit \(war/.test(q.promptDe))).toBe(true);
+    expect(adj.flatMap((e) => e.questions).every((q) => q.form === 'adj')).toBe(true);
   });
 
   it('zeigen nur Texte, deren Formen alle schon gelernt sind', () => {

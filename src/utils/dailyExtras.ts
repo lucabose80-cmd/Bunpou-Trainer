@@ -1,4 +1,3 @@
-import { buildQuestion, getDrillForms } from '../components/ConjugationDrillView';
 import { buildVocabQuiz, VocabRow } from '../components/VocabView';
 import { LISTENING_BANK } from '../data/listeningBank';
 import { READING_BANK } from '../data/readingBank';
@@ -13,7 +12,8 @@ import {
 } from '../types/grammar';
 import { assessJapaneseTextFit, getRecommendedJlptLevel } from './comprehensibleInput';
 import { extractReadVocabKeys } from './vocabHints';
-import { findForms } from './verbForms';
+import { acceptedForms, buildFormQuestion, getFormProgress, getReviewForms, isFormDue } from './formDrill';
+import { findForms, FORM_ID_PREFIX } from './verbForms';
 import type { ReadTime } from './readSpeed';
 import { pickShadowingSentences } from './shadowing';
 import { isTtsSupported } from './tts';
@@ -34,6 +34,11 @@ export interface DailyExtraQuestion {
   vocabKey?: string;
   /** The word is written in Japanese; there are no choices. */
   written?: boolean;
+  /** Conjugation the answer counts for. */
+  form?: FormId;
+  answerRuby?: string;
+  /** Right answers of a written conjugation. */
+  accepted?: string[];
 }
 
 /** A task from „Üben“ or „Vokabeln“ that closes the daily session. */
@@ -72,6 +77,8 @@ export const READING_UNLOCK = 8;
 const QUIZ_QUESTIONS = 2;
 /** At most so many due words are asked in one session. */
 const MAX_DUE_QUESTIONS = 6;
+/** The same for due conjugations. */
+const MAX_FORM_QUESTIONS = 6;
 const SHADOWING_SENTENCES = 3;
 
 function shuffled<T>(items: readonly T[], rng: () => number): T[] {
@@ -112,31 +119,43 @@ function buildVocabExtra({ levelFilter, vocabKnowledge }: DailyExtraInput, rng: 
   };
 }
 
-function buildConjugationExtra(
-  { levelFilter, grammarProgress, learnedForms }: DailyExtraInput,
-  rng: () => number,
-): DailyExtra | null {
-  const drillForms = getDrillForms(learnedForms);
-  const level = levelFilter === 'N5' || getRecommendedJlptLevel(grammarProgress) === 'N5' ? 'N5' : 'all';
-  const questions: DailyExtraQuestion[] = [];
+const conjugationLevel = ({ levelFilter, grammarProgress }: DailyExtraInput) =>
+  levelFilter === 'N5' || getRecommendedJlptLevel(grammarProgress) === 'N5' ? 'N5' : levelFilter;
+
+/** Every due form once, the longest overdue first; one or two forms are asked with two words each. */
+function buildConjugationExtra(input: DailyExtraInput, rng: () => number): DailyExtra | null {
+  const { grammarProgress, learnedForms } = input;
+  const level = conjugationLevel(input);
+  const forms = getReviewForms(learnedForms, grammarProgress, level);
+  if (forms.length === 0) return null;
+  const due = forms.filter((id) => isFormDue(grammarProgress, id));
+  const asked = due.length > 0 ? due.slice(0, MAX_FORM_QUESTIONS) : forms.slice(0, 1);
+  const rounds = asked.length <= 2 ? [true, false] : [undefined];
   const usedWords = new Set<string>();
-  const start = Math.floor(rng() * 10_000);
-  for (let seed = start; seed < start + 40 && questions.length < QUIZ_QUESTIONS; seed += 1) {
-    const q = buildQuestion(level, seed, drillForms);
-    if (!q || usedWords.has(q.baseDict)) continue;
-    usedWords.add(q.baseDict);
-    questions.push({
-      id: `conj-${seed}`,
-      promptDe: `Bilde die ${q.targetLabel} von:`,
-      wordRuby: q.baseRuby,
-      wordNote: `${q.meaningDe} · ${q.kindLabel}`,
-      choices: q.choices.map((c) => ({ value: c.dict, ruby: c.ruby })),
-      answer: q.answerDict,
-      speakText: q.answerKana,
-      vocabKey: q.baseDict,
-    });
-  }
-  if (questions.length === 0) return null;
+  const questions = asked.flatMap((id) =>
+    rounds.map((exception): DailyExtraQuestion => {
+      const q = buildFormQuestion(
+        id,
+        { level, stage: getFormProgress(grammarProgress, id).mastery, avoid: usedWords, exception },
+        rng,
+      );
+      usedWords.add(q.base.dict);
+      return {
+        id: `conj-${id}-${q.base.dict}`,
+        promptDe: `Bilde die ${q.targetLabel} von:`,
+        wordRuby: q.base.ruby,
+        wordNote: q.meaningDe,
+        choices: q.written ? [] : q.choices.map((c) => ({ value: c.dict, ruby: c.ruby })),
+        answer: q.answer.dict,
+        answerRuby: q.answer.ruby,
+        explanationDe: q.explanation.textDe,
+        speakText: q.answer.kana,
+        vocabKey: q.base.dict,
+        form: id,
+        ...(q.written ? { written: true, accepted: acceptedForms(q) } : {}),
+      };
+    }),
+  );
   return {
     id: 'extra-conjugation',
     kind: 'conjugation',
@@ -173,7 +192,8 @@ function pickText<T extends { level: JlptLevel }>(
 }
 
 function countPracticedTopics(grammarProgress: Record<string, GrammarProgress>): number {
-  return Object.values(grammarProgress).filter((p) => p.mastery >= 1).length;
+  // Conjugations are kept in the same map, but are no topics.
+  return Object.entries(grammarProgress).filter(([id, p]) => p.mastery >= 1 && !id.startsWith(FORM_ID_PREFIX)).length;
 }
 
 function buildListeningExtra(input: DailyExtraInput): DailyExtra | null {
@@ -243,27 +263,34 @@ function buildShadowingExtra({ levelFilter, grammarProgress }: DailyExtraInput, 
   };
 }
 
-/** Picks up to `count` different kinds of tasks that fit what has been learned so far. Due words always come first. */
+/**
+ * Picks different kinds of tasks that fit what has been learned so far. Due words and conjugations always come
+ * first; if both are due, there is one task more, so that listening and reading still get their turn.
+ */
 export function buildDailyExtras(
   input: DailyExtraInput,
   count = 2,
   rng: () => number = Math.random,
 ): DailyExtra[] {
-  const builders = [
-    () => buildVocabExtra(input, rng),
-    () => buildConjugationExtra(input, rng),
+  const vocab = () => buildVocabExtra(input, rng);
+  const conjugation = () => buildConjugationExtra(input, rng);
+  const texts = [
     () => buildListeningExtra(input),
     () => buildReadingExtra(input),
     () => buildShadowingExtra(input, rng),
   ];
-  const extras: DailyExtra[] = [];
-  const hasDue = FULL_VOCAB_LIST.some(
+  const hasDueWords = FULL_VOCAB_LIST.some(
     (item) => (input.levelFilter === 'all' || item.level === input.levelFilter) && isVocabDue(input.vocabKnowledge, item.jp),
   );
-  const [vocab, ...others] = builders;
-  const order = hasDue ? [vocab, ...shuffled(others, rng)] : shuffled(builders, rng);
-  for (const build of order) {
-    if (extras.length >= count) break;
+  const hasDueForms = getReviewForms(input.learnedForms, input.grammarProgress, conjugationLevel(input)).some((id) =>
+    isFormDue(input.grammarProgress, id),
+  );
+  const due = [...(hasDueWords ? [vocab] : []), ...(hasDueForms ? [conjugation] : [])];
+  const rest = [...(hasDueWords ? [] : [vocab]), ...(hasDueForms ? [] : [conjugation]), ...texts];
+  const limit = Math.max(count, due.length + 1);
+  const extras: DailyExtra[] = [];
+  for (const build of [...due, ...shuffled(rest, rng)]) {
+    if (extras.length >= limit) break;
     const extra = build();
     if (extra) extras.push(extra);
   }

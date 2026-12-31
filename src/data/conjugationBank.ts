@@ -1,14 +1,20 @@
 import { JlptLevel } from '../types/grammar';
 import { AdjForm, AdjInput, VerbForm, VerbInput } from '../utils/japaneseConjugator';
+import type { FormId } from './formLessons';
 
 export interface ConjugationVerbItem extends VerbInput {
   level: JlptLevel;
   meaningDe: string;
+  /** Lessons whose forms nobody uses with this verb. */
+  skip?: FormId[];
+  /** Added to the explanation, for words that are easily mixed up. Ruby allowed. */
+  noteDe?: string;
 }
 
 export interface ConjugationAdjItem extends AdjInput {
   level: JlptLevel;
   meaningDe: string;
+  noteDe?: string;
 }
 
 export const CONJUGATION_VERBS: ConjugationVerbItem[] = [
@@ -36,6 +42,25 @@ export const CONJUGATION_VERBS: ConjugationVerbItem[] = [
   { dict: '忘れる', kana: 'わすれる', ruby: '忘[わす]れる', verbClass: 'ichidan', level: 'N4', meaningDe: 'vergessen' },
   { dict: '調べる', kana: 'しらべる', ruby: '調[しら]べる', verbClass: 'ichidan', level: 'N4', meaningDe: 'nachschlagen / prüfen' },
   { dict: '始める', kana: 'はじめる', ruby: '始[はじ]める', verbClass: 'ichidan', level: 'N4', meaningDe: 'anfangen' },
+  { dict: '着る', kana: 'きる', ruby: '着[き]る', verbClass: 'ichidan', level: 'N5', meaningDe: 'anziehen', noteDe: 'Nicht verwechseln: 切[き]る (schneiden) klingt gleich, ist aber ein u-Verb.' },
+  { dict: '出る', kana: 'でる', ruby: '出[で]る', verbClass: 'ichidan', level: 'N5', meaningDe: 'hinausgehen' },
+  { dict: 'いる', kana: 'いる', ruby: 'いる', verbClass: 'ichidan', level: 'N5', meaningDe: 'da sein (Menschen, Tiere)', skip: ['potential', 'passive', 'causative', 'causativePassive'] },
+  { dict: '入る', kana: 'はいる', ruby: '入[はい]る', verbClass: 'godan', level: 'N5', meaningDe: 'hineingehen' },
+  { dict: '走る', kana: 'はしる', ruby: '走[はし]る', verbClass: 'godan', level: 'N5', meaningDe: 'laufen / rennen' },
+  { dict: '知る', kana: 'しる', ruby: '知[し]る', verbClass: 'godan', level: 'N5', meaningDe: 'wissen / kennen', skip: ['potential', 'volitional', 'causativePassive'] },
+  { dict: '切る', kana: 'きる', ruby: '切[き]る', verbClass: 'godan', level: 'N5', meaningDe: 'schneiden', noteDe: 'Nicht verwechseln: 着[き]る (anziehen) klingt gleich, ist aber ein ru-Verb.' },
+  { dict: 'ある', kana: 'ある', ruby: 'ある', verbClass: 'godan', level: 'N5', meaningDe: 'es gibt / haben (Dinge)', skip: ['potential', 'volitional', 'passive', 'causative', 'causativePassive'] },
+  { dict: '遊ぶ', kana: 'あそぶ', ruby: '遊[あそ]ぶ', verbClass: 'godan', level: 'N5', meaningDe: 'spielen / ausgehen' },
+  { dict: '呼ぶ', kana: 'よぶ', ruby: '呼[よ]ぶ', verbClass: 'godan', level: 'N5', meaningDe: 'rufen / einladen' },
+  { dict: '死ぬ', kana: 'しぬ', ruby: '死[し]ぬ', verbClass: 'godan', level: 'N5', meaningDe: 'sterben', skip: ['potential', 'volitional', 'passive', 'causative', 'causativePassive'] },
+  { dict: '言う', kana: 'いう', ruby: '言[い]う', verbClass: 'godan', level: 'N5', meaningDe: 'sagen' },
+  { dict: '習う', kana: 'ならう', ruby: '習[なら]う', verbClass: 'godan', level: 'N5', meaningDe: 'lernen (von jemandem)' },
+  { dict: '持つ', kana: 'もつ', ruby: '持[も]つ', verbClass: 'godan', level: 'N5', meaningDe: 'halten / tragen' },
+  { dict: '貸す', kana: 'かす', ruby: '貸[か]す', verbClass: 'godan', level: 'N5', meaningDe: 'verleihen' },
+  { dict: '作る', kana: 'つくる', ruby: '作[つく]る', verbClass: 'godan', level: 'N5', meaningDe: 'machen / kochen' },
+  { dict: '急ぐ', kana: 'いそぐ', ruby: '急[いそ]ぐ', verbClass: 'godan', level: 'N4', meaningDe: 'sich beeilen', skip: ['passive'] },
+  { dict: '直す', kana: 'なおす', ruby: '直[なお]す', verbClass: 'godan', level: 'N4', meaningDe: 'reparieren / korrigieren' },
+  { dict: '決める', kana: 'きめる', ruby: '決[き]める', verbClass: 'ichidan', level: 'N4', meaningDe: 'entscheiden' },
 ];
 
 export const CONJUGATION_ADJS: ConjugationAdjItem[] = [
@@ -44,28 +69,50 @@ export const CONJUGATION_ADJS: ConjugationAdjItem[] = [
   { dict: '新しい', kana: 'あたらしい', ruby: '新[あたら]しい', adjClass: 'i', level: 'N5', meaningDe: 'neu' },
   { dict: '高い', kana: 'たかい', ruby: '高[たか]い', adjClass: 'i', level: 'N5', meaningDe: 'teuer / hoch' },
   { dict: '寒い', kana: 'さむい', ruby: '寒[さむ]い', adjClass: 'i', level: 'N5', meaningDe: 'kalt' },
-  { dict: 'いい', kana: 'いい', ruby: 'いい', adjClass: 'i', level: 'N5', meaningDe: 'gut (unregelmäßig)' },
+  { dict: 'いい', kana: 'いい', ruby: 'いい', adjClass: 'i', level: 'N5', meaningDe: 'gut' },
   { dict: '静か', kana: 'しずか', ruby: '静[しず]か', adjClass: 'na', level: 'N5', meaningDe: 'ruhig' },
   { dict: '元気', kana: 'げんき', ruby: '元気[げんき]', adjClass: 'na', level: 'N5', meaningDe: 'gesund / munter' },
   { dict: '便利', kana: 'べんり', ruby: '便利[べんり]', adjClass: 'na', level: 'N4', meaningDe: 'praktisch' },
   { dict: '親切', kana: 'しんせつ', ruby: '親切[しんせつ]', adjClass: 'na', level: 'N4', meaningDe: 'freundlich' },
+  { dict: '忙しい', kana: 'いそがしい', ruby: '忙[いそが]しい', adjClass: 'i', level: 'N5', meaningDe: 'beschäftigt' },
+  { dict: '可愛い', kana: 'かわいい', ruby: '可愛[かわい]い', adjClass: 'i', level: 'N5', meaningDe: 'süß / niedlich', noteDe: 'Mit いい (gut) hat das Wort nichts zu tun, es wird ganz normal gebeugt.' },
+  { dict: 'きれい', kana: 'きれい', ruby: 'きれい', adjClass: 'na', level: 'N5', meaningDe: 'schön / sauber' },
+  { dict: '嫌い', kana: 'きらい', ruby: '嫌[きら]い', adjClass: 'na', level: 'N5', meaningDe: 'nicht mögen' },
+  { dict: '有名', kana: 'ゆうめい', ruby: '有名[ゆうめい]', adjClass: 'na', level: 'N5', meaningDe: 'berühmt' },
+  { dict: '暇', kana: 'ひま', ruby: '暇[ひま]', adjClass: 'na', level: 'N5', meaningDe: 'frei / unbeschäftigt' },
 ];
 
-export const VERB_FORM_LABELS: { form: VerbForm; labelDe: string; level: JlptLevel }[] = [
-  { form: 'masu', labelDe: 'ます-Form (höflich)', level: 'N5' },
-  { form: 'te', labelDe: 'て-Form (verbinden / bitte)', level: 'N5' },
-  { form: 'nai', labelDe: 'ない-Form (Verneinung)', level: 'N5' },
-  { form: 'ta', labelDe: 'た-Form (Vergangenheit)', level: 'N5' },
-  { form: 'potential', labelDe: 'Potential (kann …)', level: 'N4' },
-  { form: 'ba', labelDe: 'ば-Form (wenn …)', level: 'N4' },
-  { form: 'volitional', labelDe: 'Absichtsform (lass uns …)', level: 'N4' },
-  { form: 'passive', labelDe: 'Passivform (… wird gemacht)', level: 'N4' },
-  { form: 'causative', labelDe: 'Kausativform (… machen lassen)', level: 'N4' },
+export interface FormLabel<F> {
+  form: F;
+  /** Lesson that explains the form; its level and progress count here as well. */
+  lesson: FormId;
+  labelDe: string;
+}
+
+export const VERB_FORM_LABELS: FormLabel<VerbForm>[] = [
+  { form: 'masu', lesson: 'masu', labelDe: 'ます-Form (höflich)' },
+  { form: 'masen', lesson: 'masu', labelDe: 'höfliche Verneinung (nicht …)' },
+  { form: 'mashita', lesson: 'masu', labelDe: 'höfliche Vergangenheit' },
+  { form: 'masendeshita', lesson: 'masu', labelDe: 'höfliche Vergangenheit, verneint' },
+  { form: 'te', lesson: 'te', labelDe: 'て-Form (verbinden / bitte)' },
+  { form: 'nai', lesson: 'nai', labelDe: 'ない-Form (einfache Verneinung)' },
+  { form: 'nakatta', lesson: 'nai', labelDe: 'einfache Vergangenheit, verneint' },
+  { form: 'nakute', lesson: 'nai', labelDe: 'なくて-Form (und nicht …)' },
+  { form: 'ta', lesson: 'ta', labelDe: 'た-Form (einfache Vergangenheit)' },
+  { form: 'potential', lesson: 'potential', labelDe: 'Potentialform (kann …)' },
+  { form: 'volitional', lesson: 'volitional', labelDe: 'Absichtsform (lass uns …)' },
+  { form: 'ba', lesson: 'ba', labelDe: 'ば-Form (wenn …)' },
+  { form: 'nakereba', lesson: 'ba', labelDe: 'verneinte ば-Form (wenn nicht …)' },
+  { form: 'passive', lesson: 'passive', labelDe: 'Passivform (… wird gemacht)' },
+  { form: 'causative', lesson: 'causative', labelDe: 'Kausativform (… machen lassen)' },
+  { form: 'causativePassive', lesson: 'causativePassive', labelDe: 'Kausativ-Passiv-Form (gezwungen werden)' },
 ];
 
-export const ADJ_FORM_LABELS: { form: AdjForm; labelDe: string; level: JlptLevel }[] = [
-  { form: 'negative', labelDe: 'Verneinung (nicht …)', level: 'N5' },
-  { form: 'past', labelDe: 'Vergangenheit (war …)', level: 'N5' },
-  { form: 'adverb', labelDe: 'Adverb-Form', level: 'N4' },
-  { form: 'ba', labelDe: 'ば-Form (wenn …)', level: 'N4' },
+export const ADJ_FORM_LABELS: FormLabel<AdjForm>[] = [
+  { form: 'negative', lesson: 'adj', labelDe: 'Verneinung (nicht …)' },
+  { form: 'past', lesson: 'adj', labelDe: 'Vergangenheit (war …)' },
+  { form: 'pastNegative', lesson: 'adj', labelDe: 'verneinte Vergangenheit (war nicht …)' },
+  { form: 'te', lesson: 'adj', labelDe: 'て-Form (… und …)' },
+  { form: 'adverb', lesson: 'adj', labelDe: 'Adverb-Form' },
+  { form: 'ba', lesson: 'ba', labelDe: 'Bedingung (wenn …)' },
 ];

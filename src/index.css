@@ -1073,6 +1073,10 @@ dialog.app-dialog::backdrop {
   padding: 12px 14px;
 }
 
+.form-rule.exception {
+  background: var(--accent-soft);
+}
+
 .form-rule p {
   margin: 2px 0 8px;
   font-size: 0.88rem;

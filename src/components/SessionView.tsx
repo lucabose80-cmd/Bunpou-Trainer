@@ -1,5 +1,5 @@
 import { getGrammarById } from '../data';
-import { FORM_LESSON_BY_ID } from '../data/formLessons';
+import { FORM_LESSON_BY_ID, FormId } from '../data/formLessons';
 import {
   Exercise,
   ExerciseType,
@@ -70,6 +70,7 @@ interface SessionViewProps {
   /** Practice tasks after the grammar cards, only in the daily session. */
   extras: DailyExtra[];
   onPracticeAnswer: (correct: boolean) => void;
+  onFormAnswer: (form: FormId, correct: boolean) => void;
   onCompletePractice: (key: string, score: number, total: number) => void;
   onReadTime: (key: string, sec: number) => void;
   progressMap: Record<string, GrammarProgress>;
@@ -121,6 +122,7 @@ export function SessionView({
   exercises,
   extras,
   onPracticeAnswer,
+  onFormAnswer,
   onCompletePractice,
   onReadTime,
   progressMap,
@@ -276,6 +278,8 @@ export function SessionView({
             if (ok) setSessionCorrect((c) => c + 1);
             onPracticeAnswer(ok);
           }}
+          onFormAnswer={onFormAnswer}
+          progressMap={progressMap}
           onVocabLookup={onVocabLookup}
           onVocabQuiz={(key, ok, written) => {
             if (!ok) setForgotten((prev) => [...prev, extra.questions.find((q) => q.vocabKey === key)?.wordRuby ?? key]);

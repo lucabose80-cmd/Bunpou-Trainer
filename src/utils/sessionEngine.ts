@@ -98,7 +98,7 @@ function arrangeAntiRepetition(items: Exercise[]): Exercise[] {
 
 import { FormId } from '../data/formLessons';
 import { buildGeneratedExercise, GENERATOR_BANK, generateExerciseForGrammar, generateOwnSentenceExercise } from './sentenceGenerator';
-import { formsOfExercise, formsOfSentence } from './verbForms';
+import { formIntroId, formsOfExercise, formsOfSentence } from './verbForms';
 
 const GENERATED_ROTATION: ExerciseType[] = ['cloze', 'puzzle', 'translate'];
 
@@ -498,6 +498,16 @@ export function recordExerciseResult(
     },
     completedStaticIds,
     recentExerciseIds,
+  };
+}
+
+/** Level and next date of a conjugation; the answer itself is counted by `recordPracticeAnswer`. */
+export function recordFormAnswer(state: UserState, form: FormId, isCorrect: boolean): UserState {
+  const id = formIntroId(form);
+  return {
+    ...state,
+    progress: { ...state.progress, [id]: nextGrammarProgress(getGrammarProgress(state.progress, id), isCorrect) },
+    updatedAt: new Date().toISOString(),
   };
 }
 

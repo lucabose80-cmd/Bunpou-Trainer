@@ -11,6 +11,8 @@ export type VerbForm =
   | 'te'
   | 'ta'
   | 'nai'
+  | 'nakatta'
+  | 'nakute'
   | 'nakereba'
   | 'nakutemoii'
   | 'potential'
@@ -31,6 +33,8 @@ export type AdjForm =
   | 'plain'
   | 'negative'
   | 'past'
+  | 'pastNegative'
+  | 'te'
   | 'adverb'
   | 'ba'
   | 'tara'
@@ -78,6 +82,10 @@ const GODAN_TA: Record<string, string> = {
   う: 'った', つ: 'った', る: 'った', む: 'んだ', ぶ: 'んだ', ぬ: 'んだ', く: 'いた', ぐ: 'いだ', す: 'した',
 };
 
+const ARU_NEGATIVE: Partial<Record<VerbForm, string>> = {
+  nai: 'ない', nakatta: 'なかった', nakute: 'なくて', nakereba: 'なければ', nakutemoii: 'なくてもいい',
+};
+
 function replaceSuffix(base: string, oldSuffixLen: number, nextSuffix: string): string {
   return base.slice(0, base.length - oldSuffixLen) + nextSuffix;
 }
@@ -106,6 +114,8 @@ function conjByClass(
       te: 'して',
       ta: 'した',
       nai: 'しない',
+      nakatta: 'しなかった',
+      nakute: 'しなくて',
       nakereba: 'しなければ',
       nakutemoii: 'しなくてもいい',
       potential: 'できる',
@@ -140,6 +150,8 @@ function conjByClass(
       te: { k: 'きて', d: '来て', r: isAnnotatedKuru ? '来[き]て' : 'きて' },
       ta: { k: 'きた', d: '来た', r: isAnnotatedKuru ? '来[き]た' : 'きた' },
       nai: { k: 'こない', d: '来ない', r: isAnnotatedKuru ? '来[こ]ない' : 'こない' },
+      nakatta: { k: 'こなかった', d: '来なかった', r: isAnnotatedKuru ? '来[こ]なかった' : 'こなかった' },
+      nakute: { k: 'こなくて', d: '来なくて', r: isAnnotatedKuru ? '来[こ]なくて' : 'こなくて' },
       nakereba: { k: 'こなければ', d: '来なければ', r: isAnnotatedKuru ? '来[こ]なければ' : 'こなければ' },
       nakutemoii: { k: 'こなくてもいい', d: '来なくてもいい', r: isAnnotatedKuru ? '来[こ]なくてもいい' : 'こなくてもいい' },
       potential: { k: 'こられる', d: '来られる', r: isAnnotatedKuru ? '来[こ]られる' : 'こられる' },
@@ -170,6 +182,8 @@ function conjByClass(
       te: 'て',
       ta: 'た',
       nai: 'ない',
+      nakatta: 'なかった',
+      nakute: 'なくて',
       nakereba: 'なければ',
       nakutemoii: 'なくてもいい',
       potential: 'られる',
@@ -192,6 +206,12 @@ function conjByClass(
     };
   }
 
+  // The plain negative of ある is ない alone, never あらない.
+  if (kana === 'ある' && ARU_NEGATIVE[form]) {
+    const value = ARU_NEGATIVE[form];
+    return { dict: value, kana: value, ruby: value };
+  }
+
   // Godan (u-verbs)
   const last = dict[dict.length - 1];
   const isIku = dict.endsWith('行く') || kana === 'いく';
@@ -205,6 +225,8 @@ function conjByClass(
     te: isIku && last === 'く' ? 'って' : GODAN_TE[last],
     ta: isIku && last === 'く' ? 'った' : GODAN_TA[last],
     nai: `${GODAN_A[last]}ない`,
+    nakatta: `${GODAN_A[last]}なかった`,
+    nakute: `${GODAN_A[last]}なくて`,
     nakereba: `${GODAN_A[last]}なければ`,
     nakutemoii: `${GODAN_A[last]}なくてもいい`,
     potential: `${GODAN_E[last]}る`,
@@ -239,6 +261,8 @@ export function conjugateAdj(adj: AdjInput, form: AdjForm): ConjugatedSurface {
       plain: '',
       negative: 'じゃない',
       past: 'だった',
+      pastNegative: 'じゃなかった',
+      te: 'で',
       adverb: 'に',
       ba: 'なら',
       tara: 'だったら',
@@ -257,6 +281,8 @@ export function conjugateAdj(adj: AdjInput, form: AdjForm): ConjugatedSurface {
       plain: 'いい',
       negative: 'よくない',
       past: 'よかった',
+      pastNegative: 'よくなかった',
+      te: 'よくて',
       adverb: 'よく',
       ba: 'よければ',
       tara: 'よかったら',
@@ -274,6 +300,8 @@ export function conjugateAdj(adj: AdjInput, form: AdjForm): ConjugatedSurface {
     plain: { drop: 0, suf: '' },
     negative: { drop: 1, suf: 'くない' },
     past: { drop: 1, suf: 'かった' },
+    pastNegative: { drop: 1, suf: 'くなかった' },
+    te: { drop: 1, suf: 'くて' },
     adverb: { drop: 1, suf: 'く' },
     ba: { drop: 1, suf: 'ければ' },
     tara: { drop: 1, suf: 'かったら' },

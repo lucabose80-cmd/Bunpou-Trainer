@@ -1731,3 +1731,15 @@ button.exam-choice {
   gap: 10px;
   cursor: pointer;
 }
+
+.form-table-odd {
+  color: var(--accent);
+}
+
+.particle-table td {
+  white-space: normal;
+}
+
+.particle-table td > * {
+  display: block;
+}

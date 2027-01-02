@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react';
 import { GRAMMAR_CATEGORIES, GRAMMAR_POINTS } from '../data';
-import { GrammarPoint, JlptLevel, UserState } from '../types/grammar';
+import { GrammarPoint, JlptLevel, TtsSpeed, UserState } from '../types/grammar';
 import { stripRuby } from '../utils/rubyParser';
 import { getGrammarProgress } from '../utils/sessionEngine';
+import { FormTablesView } from './FormTablesView';
 import { RubyText } from './RubyText';
 
 interface LibraryViewProps {
   state: UserState;
+  ttsSpeed: TtsSpeed;
   onSelectGrammar: (gp: GrammarPoint) => void;
 }
 
-export function LibraryView({ state, onSelectGrammar }: LibraryViewProps) {
+export function LibraryView({ state, ttsSpeed, onSelectGrammar }: LibraryViewProps) {
+  const [view, setView] = useState<'grammar' | 'tables'>('grammar');
   const [level, setLevel] = useState<'all' | JlptLevel>('all');
   const [query, setQuery] = useState('');
 
@@ -28,8 +31,33 @@ export function LibraryView({ state, onSelectGrammar }: LibraryViewProps) {
     });
   }, [level, query]);
 
+  const viewSwitch = (
+    <div className="segmented" role="group" aria-label="Ansicht wählen">
+      <button type="button" className={view === 'grammar' ? 'active' : ''} onClick={() => setView('grammar')}>
+        Grammatik
+      </button>
+      <button type="button" className={view === 'tables' ? 'active' : ''} onClick={() => setView('tables')}>
+        Tabellen
+      </button>
+    </div>
+  );
+
+  if (view === 'tables') {
+    return (
+      <div className="stack">
+        {viewSwitch}
+        <div>
+          <h1>Konjugationstabellen</h1>
+          <p className="muted">Nur zum Nachschlagen, ohne Abfrage.</p>
+        </div>
+        <FormTablesView ttsSpeed={ttsSpeed} />
+      </div>
+    );
+  }
+
   return (
     <div className="stack">
+      {viewSwitch}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h1>Grammatik-Übersicht</h1>

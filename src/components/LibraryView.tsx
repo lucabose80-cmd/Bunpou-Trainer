@@ -47,7 +47,7 @@ export function LibraryView({ state, ttsSpeed, onSelectGrammar }: LibraryViewPro
       <div className="stack">
         {viewSwitch}
         <div>
-          <h1>Konjugationstabellen</h1>
+          <h1>Tabellen</h1>
           <p className="muted">Nur zum Nachschlagen, ohne Abfrage.</p>
         </div>
         <FormTablesView ttsSpeed={ttsSpeed} />

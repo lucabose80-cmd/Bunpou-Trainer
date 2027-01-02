@@ -15,14 +15,17 @@ import { resolveKanjiToken } from '../utils/knownKanjiSync';
 import { parseRuby } from '../utils/rubyParser';
 import { FormRuleBlock } from './FormLessonCard';
 import { KnownKanjiContext } from './JapaneseText';
+import { CounterSection, ParticleSection } from './ReferenceSections';
 import { RubyText } from './RubyText';
 import { SpeakButton } from './SpeakButton';
 
-type Section = 'verbs' | 'adjectives' | 'rules';
+type Section = 'verbs' | 'adjectives' | 'counters' | 'particles' | 'rules';
 
 const SECTIONS: [Section, string][] = [
   ['verbs', 'Verben'],
   ['adjectives', 'Adjektive'],
+  ['counters', 'Zählen'],
+  ['particles', 'Partikeln'],
   ['rules', 'Regeln'],
 ];
 
@@ -154,7 +157,7 @@ export function FormTablesView({ ttsSpeed }: { ttsSpeed: TtsSpeed }) {
 
   return (
     <div className="stack">
-      <div className="segmented" role="group" aria-label="Tabellen wählen">
+      <div className="segmented" style={{ flexWrap: 'wrap' }} role="group" aria-label="Tabellen wählen">
         {SECTIONS.map(([id, label]) => (
           <button key={id} type="button" className={section === id ? 'active' : ''} onClick={() => setSection(id)}>
             {label}
@@ -202,6 +205,9 @@ export function FormTablesView({ ttsSpeed }: { ttsSpeed: TtsSpeed }) {
           <WordTable label="Alle Formen eines Adjektivs" words={CONJUGATION_ADJS} groups={ADJ_ROW_GROUPS} ttsSpeed={ttsSpeed} />
         </>
       )}
+
+      {section === 'counters' && <CounterSection ttsSpeed={ttsSpeed} />}
+      {section === 'particles' && <ParticleSection ttsSpeed={ttsSpeed} />}
 
       {section === 'rules' &&
         FORM_LESSONS.map((lesson) => (

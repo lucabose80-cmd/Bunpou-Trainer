@@ -14,7 +14,7 @@ interface FormLessonCardProps {
   onDone: () => void;
 }
 
-function Rule({ rule, ttsSpeed, isException }: { rule: FormRule; ttsSpeed: TtsSpeed; isException?: boolean }) {
+export function FormRuleBlock({ rule, ttsSpeed, isException }: { rule: FormRule; ttsSpeed: TtsSpeed; isException?: boolean }) {
   return (
     <section className={isException ? 'form-rule exception' : 'form-rule'}>
       <strong><RubyText text={rule.labelDe} interactive={false} /></strong>
@@ -71,9 +71,9 @@ export function FormLessonCard({ lesson, ttsSpeed, doneLabel, onDone }: FormLess
       {!practicing ? (
         <>
           <p style={{ lineHeight: 1.55 }}><RubyText text={lesson.summaryDe} className="jp-prose" /></p>
-          {lesson.rules.map((rule) => <Rule key={rule.labelDe} rule={rule} ttsSpeed={ttsSpeed} />)}
+          {lesson.rules.map((rule) => <FormRuleBlock key={rule.labelDe} rule={rule} ttsSpeed={ttsSpeed} />)}
           <h2 style={{ margin: '4px 0 0', fontSize: '1.05rem' }}>Ausnahmen &amp; Stolperfallen</h2>
-          {lesson.exceptions.map((rule) => <Rule key={rule.labelDe} rule={rule} ttsSpeed={ttsSpeed} isException />)}
+          {lesson.exceptions.map((rule) => <FormRuleBlock key={rule.labelDe} rule={rule} ttsSpeed={ttsSpeed} isException />)}
           <div style={{ fontSize: '0.9rem', lineHeight: 1.5 }}>
             <strong>Merkhilfe:</strong> <RubyText text={lesson.tipDe} className="jp-prose" />
           </div>

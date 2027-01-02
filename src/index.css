@@ -1661,3 +1661,73 @@ button.exam-choice {
 .ai-check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; font-size: 0.82rem; }
 .ai-check .btn-secondary { display: inline-flex; align-items: center; gap: 6px; }
 .ai-check-text { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, #fff); color: inherit; font: inherit; }
+
+/* Nachschlage-Tabellen */
+.form-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.form-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.form-table th,
+.form-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.form-table thead th small,
+.form-table tbody th[scope='row'] small {
+  display: block;
+  font-size: 0.72rem;
+}
+
+/* The name of the form stays in sight while the table is pushed sideways. */
+.form-table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  max-width: 10rem;
+  white-space: normal;
+  font-weight: 600;
+}
+
+.form-table .form-table-group > th {
+  background: var(--surface-2);
+  max-width: none;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.form-table-group span {
+  position: sticky;
+  left: 10px;
+}
+
+.form-table-jp {
+  font-family: var(--font-jp);
+  font-size: 1rem;
+}
+
+.form-table .form-table-speak {
+  width: 1%;
+  padding-left: 0;
+}
+
+.form-reference summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
